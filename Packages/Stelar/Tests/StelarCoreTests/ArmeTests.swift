@@ -29,7 +29,7 @@ import Testing
 @Suite struct ToateUltimatele {
     @Test(arguments: Ult.allCases) func porneste(_ u: Ult) {
         // răspuns în același cadru, durată cunoscută, revenire curată
-        var l = ToateArmele.tinta(.impuls, u, la: [V2(104, 140)]); l.ultimata.incarcare = 1; l.nava.viata = 1; #expect(l.ultimataGata); l.atinge(); #expect(l.ultimata.activa)
+        var l = ToateArmele.tinta(.impuls, u, la: [V2(104, 140)]); if u == .ecou { _ = ToateArmele.dauna(&l, 3) }; l.ultimata.incarcare = 1; l.nava.viata = 1; #expect(l.ultimataGata); l.atinge(); #expect(l.ultimata.activa)
         var g = ToateArmele.tinta(.impuls, .timp, la: [V2(104, 140)]); let fara = ToateArmele.dauna(&g, u.tine + 1.2)[0], d = ToateArmele.dauna(&l, u.tine + 1.2)[0]; #expect(!l.ultimata.activa)
         if u != .timp, u != .fenix { #expect(d > fara, "\(u) nu adaugă nimic") }
     }

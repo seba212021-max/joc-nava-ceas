@@ -15,7 +15,6 @@
 | Atingerea răspunde când degetul ajunge pe ecran, nu când se ridică | Ultimata începe vizual imediat |
 | Primul exercițiu: cum rotești tu ca să ajungi la lumina din dreapta, aceea devine „dreapta” | Sensul natural este ales de mână, nu de o întrebare |
 | După exercițiu începe direct nivelul 1 | Mai puține ecrane până la joc |
-| Endless și Hangarul **nu apar** în meniu până la etapa 2 | Fără butoane care nu fac nimic |
 | Monedele luptei neterminate se scriu separat la pauză și se adună la pornirea următoare | Nu se pierd și nu se numără de două ori |
 | Muzica: 4 straturi sincrone de 29 s, amestecate după intensitatea luptei; al patrulea intră la boss | Crește fără tăieturi |
 | Identificatori: `ro.coroanastelara.joc` și `ro.coroanastelara.joc.watchkitapp` | Definitivi. Schimbarea lor ar însemna alt joc, fără progres |
@@ -25,6 +24,14 @@
 | O rotație lentă a coroanei = 3,2 unități SwiftUI, iar accelerarea o face doar sistemul | Măsurat în simulator cu testul `testCoroana` (30 decembrie 2026): 3,2 la 0,5 rotații/s, 6,7 la 3 rotații/s. Presupunerea de dinainte (100) făcea nava aproape nemișcată. Se confirmă pe ceas |
 | Viețile și monedele stau sus, sub pauză și sub ceas | Jos rămâne doar nava |
 | Singularitatea trage doar inamicii apropiați, nu tot ecranul | Altfel golea fiecare val dintr-o atingere |
-
+| Tot ce se vede în joc, pe ceas și pe iPhone, este în engleză; titlul afișat este „Stellar Crown” | Cerut de proprietar. Documentele, codul și scriptul de instalare rămân în română; identificatorii aplicației nu se schimbă, deci progresul rămâne |
+| Endless: jucătorul alege înainte de start ce numără, **Time** sau **Kills**; același trofeu se câștigă pe oricare drum, cu recorduri și clasament separate | Cerut de proprietar (SPEC.md, secțiunea 18). Scorul rămâne doar pentru serii și Carieră |
+| Greutatea din Endless crește cu sectorul **și** cu timpul, fără plafon la viața inamicilor, ritmul și viteza focului | Cine stă pe loc în fața unui boss nu câștigă timp ușor. Rămân limita de 30 de proiectile și locul de scăpare |
+| Pragurile trofeelor (2 min / 200, 4 min / 420, 6,5 min / 680…) vin din robot | Bronz: un începător, în primele încercări. Aur: un jucător bun cu nava de început |
+| Provocarea zilei numără timpul într-o zi și distrugerile în următoarea; are record separat și nu dă trofee | Echipamentul ei este ales de zi, deci nu ar fi drept față de rundele normale |
+| O rundă întreruptă se reia de la începutul valului | O singură stare mică de salvat, scrisă la fiecare val |
+| O navă nouă primește gratuit jumătate din treptele celei mai bune nave; la vânzare nu se plătesc | Fără ele, nava nouă ar fi mai slabă decât cea veche și cumpărarea ar dezamăgi. Echilibrul este verificat pe 500 de niveluri |
+| Vopselele și cozile de lumină se cumpără cu cristale, într-o a patra secțiune a Hangarului, „Looks” | Cristalele au nevoie de un loc unde se cheltuiesc |
+| Fiecare navă are pagina ei de imagini, încărcată când o privești; în memorie rămân cel mult trei | 12 nave deodată ar ocupa prea mult pe ceas |
 ## Presupuneri de confirmat
 - 100 de unități pe rotație pentru coroană. Se măsoară în simulator (testul `testCoroana`); valoarea de pe ceas se confirmă acasă.

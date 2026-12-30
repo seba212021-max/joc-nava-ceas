@@ -119,3 +119,8 @@ m0 = max(np.abs(sum(mix.values())).max(), 1e-6)
 for k, x in mix.items():
     x = sat(x / m0 * 1.35, 1.2) * .8
     with wave.open(f"{out}/{k}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x * 32767).astype("<i2").tobytes())
+# --- glasul fiecărei nave: un al doilea sunet, scurt, peste cel al armei (frecvență, coborâre, modulație, zgomot, coadă)
+for n, (f, k, md, z, d) in dict(scanteia=(1450, .45, 0, .2, .030), viespea=(2500, .8, 6, .15, .018), berbecul=(520, .5, 1.5, .9, .060), prisma=(2093, .98, .8, 0, .070), umbra=(900, 1.7, .5, .35, .035), roiul=(1760, .7, 9, .1, .022), forja=(420, .6, 2.6, 1.2, .070), bastionul=(700, .9, 3.2, .4, .055), fulgerul=(3100, .3, 12, .6, .020), cometa=(1200, .35, .3, .7, .045), eclipsa=(620, 1.4, 4, .1, .060), coroana=(1568, .995, 1.2, .1, .085)).items():
+    t = T(.05 + d * 2.6); ph = sweep(t, f, f * k, d); x = np.sin(ph + md * .4 * np.sin(ph * 1.51) * np.exp(-t / d)) + .4 * np.sin(ph * 2.01); scrie("voce_" + n, sat(x * env(t, .0008, d) + z * .5 * filt(zg(len(t)), max(700, f * .8), 6500) * env(t, .0005, d * .7), 1.5), .7)
+# --- trofeul: fanfară scurtă de alamă, peste o explozie de lumină
+t = T(1.5); x = sum(alama(f, t, o, d) * a for f, o, d, a in ((392, 0, .22, .8), (523, .11, .22, .8), (659, .22, .3, .9), (784, .33, .75, 1), (1047, .33, .7, .7), (1568, .33, .5, .25))); b = bum(1.2, 5200, 700, .10, .7, .3); x[:len(b)] += b * .35; scrie("trofeu", sala(sat(x, 1.2), .8, .34), .9)

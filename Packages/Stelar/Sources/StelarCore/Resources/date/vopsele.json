@@ -1,0 +1,98 @@
+[
+ {
+  "id": "originala",
+  "nume": "Factory",
+  "cristale": 0,
+  "trofeu": null,
+  "culoare": [
+   1,
+   1,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "mercur",
+  "nume": "Mercury",
+  "cristale": 0,
+  "trofeu": "argint",
+  "culoare": [
+   0.86,
+   0.92,
+   1
+  ],
+  "fel": 1
+ },
+ {
+  "id": "cobalt",
+  "nume": "Cobalt",
+  "cristale": 4,
+  "trofeu": null,
+  "culoare": [
+   0.35,
+   0.55,
+   1.15
+  ],
+  "fel": 2
+ },
+ {
+  "id": "jad",
+  "nume": "Jade",
+  "cristale": 6,
+  "trofeu": null,
+  "culoare": [
+   0.35,
+   1.0,
+   0.72
+  ],
+  "fel": 2
+ },
+ {
+  "id": "ametist",
+  "nume": "Amethyst",
+  "cristale": 8,
+  "trofeu": null,
+  "culoare": [
+   0.72,
+   0.5,
+   1.15
+  ],
+  "fel": 2
+ },
+ {
+  "id": "ivoriu",
+  "nume": "Ivory",
+  "cristale": 10,
+  "trofeu": null,
+  "culoare": [
+   1.12,
+   1.06,
+   0.94
+  ],
+  "fel": 2
+ },
+ {
+  "id": "noapte",
+  "nume": "Midnight",
+  "cristale": 12,
+  "trofeu": null,
+  "culoare": [
+   0.3,
+   0.34,
+   0.46
+  ],
+  "fel": 2
+ },
+ {
+  "id": "aurie",
+  "nume": "Royal Gold",
+  "cristale": 18,
+  "trofeu": null,
+  "culoare": [
+   1.25,
+   0.92,
+   0.42
+  ],
+  "fel": 2
+ }
+]

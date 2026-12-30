@@ -6,15 +6,33 @@ for f in os.listdir(A + 'Arta'):
     if f.endswith('.png'):
         w, h = marime(A + 'Arta/' + f)
         if max(w, h) > 2048: rau.append(f'{f}: {w} × {h}')
-for n, w, h in J['pagini']:
-    if marime(A + f'Arta/{n}.png') != (w, h): rau.append(f'pagina {n} nu are mărimea din tabel')
-S = {}
-for k, (p, x, y, w, h, *_) in J['cadre'].items():
-    if x < 0 or y < 0 or x + w > J['pagini'][p][1] or y + h > J['pagini'][p][2]: rau.append(f'{k} iese din pagină')
-    if '.' in k: a, b = k.split('.'); S.setdefault(a, []).append(int(b))
+S = {}; NAVE = [n['id'] for n in json.load(open('Packages/Stelar/Sources/StelarCore/Resources/date/nave.json'))]; tot = 0
+def tabel(J, cine):
+    global tot; tot += len(J['cadre'])
+    for n, w, h in J['pagini']:
+        n = cine or n
+        for f in [n] + ([] if n == 'fx' else [n + '_h']):
+            if not os.path.exists(A + f'Arta/{f}.png') or marime(A + f'Arta/{f}.png') != (w, h): rau.append(f'pagina {f} lipsește sau nu are mărimea din tabel')
+    for k, (p, x, y, w, h, *_) in J['cadre'].items():
+        if x < 0 or y < 0 or x + w > J['pagini'][p][1] or y + h > J['pagini'][p][2]: rau.append(f'{cine} {k} iese din pagină')
+        if '.' in k: a, b = k.split('.'); S.setdefault(cine + a, []).append(int(b))
+tabel(J, '')
+for n in NAVE:
+    f = A + f'Arta/nava_{n}.json'
+    if not os.path.exists(f): rau.append(f'lipsește imaginea navei {n}'); continue
+    N = json.load(open(f)); tabel(N, 'nava_' + n)
+    for o in range(N['trepte']):
+        for b in range(N['viraje']):
+            for c in ['corp', 'tunst', 'tundr'] + ['ranit'] * (o == 0):
+                if f'{c}_{b}_{o}' not in N['cadre']: rau.append(f'{n}: lipsește {c}_{b}_{o}')
+for t in json.load(open('Packages/Stelar/Sources/StelarCore/Resources/date/trofee.json')):
+    if t['gata']:
+        f = A + f"Arta/nava_trofeu_{t['id']}.json"
+        if not os.path.exists(f): rau.append(f"lipsește trofeul {t['id']}")
+        else: tabel(json.load(open(f)), 'nava_trofeu_' + t['id'])
 for a, b in S.items():
     if sorted(b) != list(range(len(b))): rau.append(f'secvența {a} are goluri')
 cod = ''.join(open(os.path.join(d, f)).read() for d, _, F in os.walk('Packages/Stelar/Sources') for f in F if f.endswith('.swift'))
 for n in set(re.findall(r'(?:suna|canta)\("(\w+)"', cod)):
     if not os.path.exists(A + f'Sunete/{n}.wav'): rau.append(f'lipsește sunetul {n}')
-print(len(J['cadre']), 'cadre,', len(S), 'secvențe'); print('\n'.join(rau) or 'în regulă'); sys.exit(bool(rau))
+print(tot, 'cadre,', len(S), 'secvențe'); print('\n'.join(rau) or 'în regulă'); sys.exit(bool(rau))

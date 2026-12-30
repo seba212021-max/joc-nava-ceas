@@ -58,6 +58,11 @@ public struct Robot: Sendable {
         let vrea = clamp((tinta - x0) * 14, -vitezaMax, vitezaMax); v += clamp(vrea - v, -vitezaMax * 9 * dt, vitezaMax * 9 * dt)
         return (v * dt, tap)
     }
+    /// O rundă Endless întreagă, cel mult 25 de minute. Puterile sunt alese la întâmplare: un jucător nu știe din prima care este bună.
+    public static func endless(_ f: Fel, seed s: UInt64, echipare e: Echipare = Echipare(), nivel n: Int = 6) -> Lupta {
+        var l = Lupta(runda: Runda(samanta: s, echipare: e, nivel: n)), r = Robot(f, seed: s), z = Zar(s &+ 9)
+        while l.faza != .infrangere, l.timp < 1500 { let a = r.pas(l); l.muta(a.dx); if a.atinge { l.atinge() }; if l.faza == .alegere { l.alege(z.below(3)) }; l.pas(); l.evenimente.removeAll(keepingCapacity: true) }; return l
+    }
     public static func joaca(nivel: Int, _ f: Fel, seed: UInt64 = 1, echipare: Echipare = Echipare(), limita: Double = 200, fiecare: ((Lupta) -> Void)? = nil) -> Rezultat {
         var l = Lupta(nivel: nivel, echipare: echipare, seed: seed &* 131 &+ UInt64(nivel)), r = Robot(f, seed: seed)
         while l.timp < limita {

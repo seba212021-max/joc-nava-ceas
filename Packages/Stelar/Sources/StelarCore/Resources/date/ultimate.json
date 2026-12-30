@@ -1,8 +1,8 @@
 [
  {
   "id": "nova",
-  "nume": "Rază Nova",
-  "descriere": "fascicul gros timp de 2 s",
+  "nume": "Nova Beam",
+  "descriere": "a wide beam for 2 s",
   "reincarcare": 18,
   "folosiri": null,
   "pret": 0,
@@ -11,8 +11,8 @@
  },
  {
   "id": "salva",
-  "nume": "Salvă",
-  "descriere": "24 de rachete ghidate",
+  "nume": "Salvo",
+  "descriere": "24 homing missiles",
   "reincarcare": 12,
   "folosiri": null,
   "pret": 1000,
@@ -21,8 +21,8 @@
  },
  {
   "id": "puls",
-  "nume": "Puls",
-  "descriere": "șterge proiectilele din jur",
+  "nume": "Pulse",
+  "descriere": "wipes out nearby shots",
   "reincarcare": 10,
   "folosiri": null,
   "pret": 3000,
@@ -31,8 +31,8 @@
  },
  {
   "id": "timp",
-  "nume": "Timp Rece",
-  "descriere": "inamicii încetinesc 3 s",
+  "nume": "Cold Time",
+  "descriere": "enemies slow down for 3 s",
   "reincarcare": 22,
   "folosiri": null,
   "pret": 7500,
@@ -41,8 +41,8 @@
  },
  {
   "id": "dublura",
-  "nume": "Dublura",
-  "descriere": "o copie de lumină trage 6 s",
+  "nume": "Double",
+  "descriere": "a copy made of light fires for 6 s",
   "reincarcare": 25,
   "folosiri": null,
   "pret": 16000,
@@ -51,8 +51,8 @@
  },
  {
   "id": "singularitate",
-  "nume": "Singularitate",
-  "descriere": "trage inamicii la centru și explodează",
+  "nume": "Singularity",
+  "descriere": "pulls enemies in, then explodes",
   "reincarcare": null,
   "folosiri": 3,
   "pret": 30000,
@@ -61,8 +61,8 @@
  },
  {
   "id": "meteori",
-  "nume": "Ploaie de Meteori",
-  "descriere": "lovituri pe tot ecranul",
+  "nume": "Meteor Rain",
+  "descriere": "strikes the whole screen",
   "reincarcare": null,
   "folosiri": 3,
   "pret": 50000,
@@ -71,8 +71,8 @@
  },
  {
   "id": "lancea",
-  "nume": "Lancea Solară",
-  "descriere": "damage uriaș pe o coloană",
+  "nume": "Solar Lance",
+  "descriere": "huge damage in one column",
   "reincarcare": null,
   "folosiri": 2,
   "pret": 75000,
@@ -81,8 +81,8 @@
  },
  {
   "id": "fenix",
-  "nume": "Fenix",
-  "descriere": "te readuce la viață cu explozie",
+  "nume": "Phoenix",
+  "descriere": "brings you back with a blast",
   "reincarcare": null,
   "folosiri": 1,
   "pret": 105000,
@@ -92,11 +92,22 @@
  {
   "id": "supernova",
   "nume": "Supernova",
-  "descriere": "curăță ecranul, rănește greu bossul",
+  "descriere": "clears the screen, wounds the boss",
   "reincarcare": null,
   "folosiri": 1,
   "pret": 0,
   "nivel": 400,
   "gata": true
+ },
+ {
+  "id": "ecou",
+  "nume": "Echo",
+  "descriere": "repeats your last 3 s of fire",
+  "reincarcare": 16,
+  "folosiri": null,
+  "pret": 0,
+  "nivel": null,
+  "gata": true,
+  "trofeu": "aur"
  }
 ]

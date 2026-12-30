@@ -22,7 +22,7 @@ struct Raft {
     var fisiere: [URL] { ((try? FileManager.default.contentsOfDirectory(at: dosar, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "stelarsave" }.sorted { $0.lastPathComponent > $1.lastPathComponent } }
     func pune(_ d: Data) {
         if let u = fisiere.first, (try? Data(contentsOf: u)) == d { return }; let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        try? d.write(to: dosar.appendingPathComponent("Coroana \(f.string(from: Date())).stelarsave"), options: .atomic); for u in fisiere.dropFirst(3) { try? FileManager.default.removeItem(at: u) }
+        try? d.write(to: dosar.appendingPathComponent("Stellar Crown \(f.string(from: Date())).stelarsave"), options: .atomic); for u in fisiere.dropFirst(3) { try? FileManager.default.removeItem(at: u) }
     }
 }
 
@@ -34,21 +34,21 @@ public struct StelarPhoneView: View {
     public var body: some View {
         NavigationStack {
             List {
-                Section { Label(gata ? "Ceasul are jocul instalat" : "Nu găsesc jocul pe ceas", systemImage: gata ? "checkmark.circle.fill" : "applewatch.slash").foregroundStyle(gata ? .green : .secondary); if !gata { Text("Deschide aplicația Watch de pe iPhone și instalează „Coroana” din lista de jos. Jocul se joacă doar pe ceas.").font(.footnote) } }
-                Section("Copia progresului") {
-                    Button { asteapta = true; link?.request(); Task { try? await Task.sleep(for: .seconds(20)); if asteapta { asteapta = false; nota = "Ceasul nu a răspuns. Deschide jocul pe ceas și încearcă din nou." } } } label: { HStack { Text("Ia o copie de pe ceas"); if asteapta { Spacer(); ProgressView() } } }.disabled(!gata || asteapta)
-                    ForEach(copii, id: \.self) { u in let p = (try? Data(contentsOf: u)).flatMap(Depozit.citesteDate); HStack { VStack(alignment: .leading) { Text(u.deletingPathExtension().lastPathComponent); if let p { Text("\(p.steleTotal) stele · \(p.monede) monede").font(.footnote).foregroundStyle(.secondary) } }; Spacer(); ShareLink(item: u) { Image(systemName: "square.and.arrow.up") }.buttonStyle(.borderless).accessibilityLabel("Trimite sau salvează copia") } }
+                Section { Label(gata ? "The game is on your watch" : "The game is not on your watch", systemImage: gata ? "checkmark.circle.fill" : "applewatch.slash").foregroundStyle(gata ? .green : .secondary); if !gata { Text("Open the Watch app on your iPhone and install “Stellar Crown” from the list at the bottom. The game is played only on the watch.").font(.footnote) } }
+                Section("Progress backup") {
+                    Button { asteapta = true; link?.request(); Task { try? await Task.sleep(for: .seconds(20)); if asteapta { asteapta = false; nota = "The watch did not answer. Open the game on the watch and try again." } } } label: { HStack { Text("Back up from the watch"); if asteapta { Spacer(); ProgressView() } } }.disabled(!gata || asteapta)
+                    ForEach(copii, id: \.self) { u in let p = (try? Data(contentsOf: u)).flatMap(Depozit.citesteDate); HStack { VStack(alignment: .leading) { Text(u.deletingPathExtension().lastPathComponent); if let p { Text("\(p.steleTotal) stars · \(p.monede) coins").font(.footnote).foregroundStyle(.secondary) } }; Spacer(); ShareLink(item: u) { Image(systemName: "square.and.arrow.up") }.buttonStyle(.borderless).accessibilityLabel("Share or save this backup") } }
                 }
-                Section { Button("Pune un progres pe ceas…") { alege = true }.disabled(!gata) } footer: { Text("Alege un fișier .stelarsave. Ceasul te întreabă înainte să înlocuiască progresul de pe el.") }
-            }.navigationTitle("Coroana Stelară")
+                Section { Button("Send progress to the watch…") { alege = true }.disabled(!gata) } footer: { Text("Choose a .stelarsave file. The watch asks before it replaces its own progress.") }
+            }.navigationTitle("Stellar Crown")
         }
-        .onAppear { citeste(); link?.onChange = { citeste() }; link?.onSave = { d in guard Depozit.citesteDate(d) != nil else { nota = "Copia primită este stricată."; return }; raft.pune(d); if asteapta { asteapta = false; nota = "Copia a fost salvată." }; citeste() } }
+        .onAppear { citeste(); link?.onChange = { citeste() }; link?.onSave = { d in guard Depozit.citesteDate(d) != nil else { nota = "The backup that arrived is damaged."; return }; raft.pune(d); if asteapta { asteapta = false; nota = "Backup saved." }; citeste() } }
         .onDisappear { link?.onChange = nil; link?.onSave = nil }
         .fileImporter(isPresented: $alege, allowedContentTypes: [UTType(exportedAs: "ro.coroanastelara.salvare"), .data]) { r in
             guard case .success(let u) = r else { return }; let deschis = u.startAccessingSecurityScopedResource(); defer { if deschis { u.stopAccessingSecurityScopedResource() } }
-            guard let d = try? Data(contentsOf: u), let p = Depozit.citesteDate(d) else { nota = "Fișierul nu este un progres bun."; return }; link?.send(save: d); nota = "Am trimis progresul cu \(p.steleTotal) stele. Deschide jocul pe ceas și confirmă."
+            guard let d = try? Data(contentsOf: u), let p = Depozit.citesteDate(d) else { nota = "This file is not a valid save."; return }; link?.send(save: d); nota = "Sent the progress with \(p.steleTotal) stars. Open the game on the watch and confirm."
         }
-        .alert(nota ?? "", isPresented: Binding(get: { nota != nil }, set: { if !$0 { nota = nil } })) { Button("Bine", role: .cancel) {} }
+        .alert(nota ?? "", isPresented: Binding(get: { nota != nil }, set: { if !$0 { nota = nil } })) { Button("OK", role: .cancel) {} }
     }
     private func citeste() { gata = link?.ready ?? false; copii = raft.fisiere }
 }

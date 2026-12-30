@@ -1,7 +1,7 @@
 [
  {
   "nr": 1,
-  "nume": "Prima patrulă",
+  "nume": "First Patrol",
   "viata": 0.5,
   "foc": 1.0,
   "timp": 48,
@@ -99,7 +99,7 @@
  },
  {
   "nr": 2,
-  "nume": "Tunarii",
+  "nume": "Gunners",
   "viata": 0.75,
   "foc": 1.0,
   "timp": 56,
@@ -197,7 +197,7 @@
  },
  {
   "nr": 3,
-  "nume": "Sulițele",
+  "nume": "Lancers",
   "viata": 0.8,
   "foc": 1.05,
   "timp": 60,
@@ -295,7 +295,7 @@
  },
  {
   "nr": 4,
-  "nume": "Zidul de scuturi",
+  "nume": "Shield Wall",
   "viata": 0.85,
   "foc": 1.05,
   "timp": 66,
@@ -393,7 +393,7 @@
  },
  {
   "nr": 5,
-  "nume": "Straja",
+  "nume": "The Warden",
   "viata": 1.0,
   "foc": 1.05,
   "timp": 110,

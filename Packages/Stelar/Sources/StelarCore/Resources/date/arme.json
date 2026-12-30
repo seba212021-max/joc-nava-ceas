@@ -1,57 +1,57 @@
 [
  {
   "id": "impuls",
-  "nume": "Impuls",
-  "descriere": "două tunuri rapide, drept înainte",
+  "nume": "Pulse Cannons",
+  "descriere": "two fast guns, straight ahead",
   "pret": 0,
   "gata": true
  },
  {
   "id": "evantai",
-  "nume": "Evantai",
-  "descriere": "acoperă lateralele",
+  "nume": "Spread",
+  "descriere": "covers the sides",
   "pret": 1200,
   "gata": true
  },
  {
   "id": "laser",
-  "nume": "Laser continuu",
-  "descriere": "crește cât stă pe țintă",
+  "nume": "Beam Laser",
+  "descriere": "grows while it stays on target",
   "pret": 4000,
   "gata": true
  },
  {
   "id": "rachete",
-  "nume": "Rachete ghidate",
-  "descriere": "găsesc singure ținta",
+  "nume": "Homing Missiles",
+  "descriere": "find targets on their own",
   "pret": 11000,
   "gata": true
  },
  {
   "id": "plasma",
-  "nume": "Plasmă grea",
-  "descriere": "trece prin inamici",
+  "nume": "Heavy Plasma",
+  "descriere": "goes through enemies",
   "pret": 25000,
   "gata": true
  },
  {
   "id": "arc",
-  "nume": "Arc electric",
-  "descriere": "sare între inamici apropiați",
+  "nume": "Electric Arc",
+  "descriere": "jumps between close enemies",
   "pret": 47000,
   "gata": true
  },
  {
   "id": "bumerang",
-  "nume": "Bumerang",
-  "descriere": "lovește și la întoarcere",
+  "nume": "Boomerang",
+  "descriere": "hits again on its way back",
   "pret": 80000,
   "gata": true
  },
  {
   "id": "gravitatie",
-  "nume": "Tun gravitațional",
-  "descriere": "adună inamicii",
+  "nume": "Gravity Gun",
+  "descriere": "pulls enemies together",
   "pret": 120000,
   "gata": true
  }

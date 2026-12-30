@@ -1,6 +1,6 @@
 # Stadiu
 
-**Etapa 0 și etapa 1 sunt în lucru, împreună.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
+**Etapele 0 și 1 așteaptă instalarea pe ceas; etapa 2 este în lucru.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
 
 | Ce | Stare |
 |---|---|
@@ -11,3 +11,7 @@
 | Aplicația de ceas: meniuri, luptă, pauză, rezultat, setări, teste ascunse | compilează; meniurile nu au fost încă văzute în simulator |
 | IPA, REINNOIESTE.bat | trec verificările din CI; neîncercate pe un telefon și un PC real |
 | Capturi din simulator și autocritica | urmează |
+| Etapa 2, reguli: 12 nave, 8 arme, 11 ultimate, trepte, economie, Endless fără sfârșit cu 3 trofee, provocarea zilei | gata, testate pe Linux |
+| Etapa 2, imagini: navele | 8 din 12 împachetate, restul se randează |
+| Etapa 2, ecrane: Hangar, îmbunătățiri, camera trofeului, alegerea puterii, finalul rundei | scrise; prima compilare pe Mac urmează |
+| Testul de haos (apăsări la întâmplare) | nu s-a încheiat la ultima rulare; cauza încă necunoscută |

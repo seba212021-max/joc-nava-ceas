@@ -16,6 +16,10 @@ public enum Economie {
         let plin = [Ramura.damage: 1.0, .atac: 0.55, .viata: 0, .magnet: 1.6][r]!; guard k > 0 else { return 1 }
         let q = 0.93, s = (1 - pow(q, Double(k))) / (1 - pow(q, Double(trepte))); return 1 + plin * s
     }
+    /// Fiecare treaptă a armei: +3,5%.
+    public static func putereArma(_ k: Int) -> Double { 1 + 0.035 * Double(min(trepteArma, k)) }
+    /// O navă nouă pornește cu jumătate din treptele celei mai îmbunătățite, gratuit: nu este niciodată mai slabă decât cea veche la jumătate din drum.
+    public static func mostenire(_ t: Int) -> Int { min(trepte, max(0, t)) / 2 }
     /// Inimi în plus: la treptele 5, 10, 15 și 20.
     public static func vieti(_ k: Int) -> Int { k / 5 }
 }

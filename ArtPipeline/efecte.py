@@ -73,7 +73,7 @@ def marunte(out):
     H, W, N = 88, 32, 10; no = fbm((N * 8, H * 2, W * 2), (2, 6, 3), 1234, 3)
     for k in range(N):
         x, y = radial(W, H); d = (1 - y) / 2; q = np.roll(no[k * 8], k * (H * 2) // N, 0)[:H, :W]; w = (.40 * (1 - d) ** .75 + .04) * (1 + q * .55 * d * 1.6); v = np.exp(-(x / np.maximum(w, .03)) ** 2) * (1 - step(.55 + q * .25, 1.0, d)) * step(0, .05, d); ring = .22 * np.cos(d * 26) * np.exp(-d * 3.2) + 1
-        core = np.exp(-(x / np.maximum(w * .45, .02)) ** 2) * (1 - step(.25, .72 + q * .2, d)) * step(0, .05, d) * ring; save(out, f"flacara.{k}", col(np.clip(core, 0, 1.2), "#e6fbff") + col(np.clip(v, 0, 1), "#1c8dff") * .85)
+        core = np.exp(-(x / np.maximum(w * .45, .02)) ** 2) * (1 - step(.25, .72 + q * .2, d)) * step(0, .05, d) * ring; save(out, f"flacara.{k}", col(np.clip(core, 0, 1.2), "#e6fbff") + col(np.clip(v, 0, 1), "#1c8dff") * .85); save(out, f"flacara_n.{k}", col(np.clip(core, 0, 1.2), "#ffffff") + col(np.clip(v, 0, 1), "#a8a8a8") * .85)
     x, y = radial(40, 40); save(out, "dara", col(np.exp(-(x / .34) ** 2) * (1 - step(.85, 1, np.abs(x))) * np.exp(-(y / .52) ** 2) * (1 - step(.8, 1, np.abs(y))), "#ffffff"))
     # rază subțire: anunțul lăncii și liniile de energie
     x, y = radial(16, 64); save(out, "linie", col(np.exp(-(x / .22) ** 2) * (1 - step(.8, 1, np.abs(x))), "#ffffff"))
@@ -84,7 +84,7 @@ def interfata(out):
     def text(n, t, s, w="SemiBold", c="#ffffff"):
         f = F(s, w); b = f.getbbox(t); W, H = int(f.getlength(t)) // 4 + 6, int(s * 1.25); im = Image.new("L", (W * 4, H * 4)); ImageDraw.Draw(im).text((12, H * 2), t, font=f, fill=255, anchor="lm"); m = np.asarray(im.resize((W, H), Image.LANCZOS)) / 255.0; sh = gaussian_filter(m, 1.4) * .75; save(out, n, m[..., None] * lin(c), np.clip(m + sh * (1 - m), 0, 1))
     for k in "0123456789": text(f"c{k}", k, 24)
-    text("c_x", "×", 24); text("c_p", "+", 24); text("c_v", ",", 24)
+    text("c_x", "×", 24); text("c_p", "+", 24); text("c_v", ".", 24)
     def forma(n, W, H, fn, glow=None):
         im = Image.new("L", (W * 8, H * 8)); fn(ImageDraw.Draw(im), 8); m = np.asarray(im.resize((W, H), Image.LANCZOS)) / 255.0; return m
     # viața: siluetă mică de navă, plină sau goală

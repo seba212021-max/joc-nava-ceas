@@ -17,7 +17,7 @@ public struct Simulare: Sendable {
     static func putere(_ s: TipNava, _ d: Int, _ a: Int, arma: Int, treaptaArma: Int, ultimata: Int) -> Double { s.damage * s.atac * Economie.efect(d, .damage) * Economie.efect(a, .atac) * (1 + 0.06 * Double(arma)) * (1 + 0.035 * Double(treaptaArma)) * (1 + 0.02 * Double(ultimata)) }
 
     public static func ruleaza(_ stil: Stil, seed: UInt64 = 1, cat: Catalog = .comun) -> Raport {
-        var z = Zar(seed), r = Raport(), bani = 0.0, nava = 0, arma = 0, ult = 0, tr = [Int](repeating: 0, count: 4), ta = 0, tu = 0, n = 1, gol = 0, esecuri = 0; r.stil = stil
+        var z = Zar(seed), r = Raport(), bani = 0.0, nava = 0, arma = 0, ult = 0, tr = [Int](repeating: 0, count: 4), gr = [Int](repeating: 0, count: 4), ta = 0, tu = 0, n = 1, gol = 0, esecuri = 0; r.stil = stil
         let nave = cat.nave.filter { $0.nivel == nil }
         func acum() -> Double { putere(nave[nava], tr[0], tr[1], arma: arma, treaptaArma: ta, ultimata: ult) }
         while n <= 500, r.incercari < 6000 {
@@ -27,17 +27,17 @@ public struct Simulare: Sendable {
             if reusit { n += 1; esecuri = 0 } else { r.repetate += 1; esecuri += 1 }
             // Endless: o rundă plătește puțin mai bine pe minut decât Cariera, dar nu te duce înainte
             if z.unit() < (stil == .multEndless ? 0.45 : 0.12) { let e = Economie.recompensa(nivel: max(1, n / 5 * 5 + 1)) * z.range(2.2, 3.6); bani += e; r.castigat += Int(e); r.minute += 3 }
-            let inainte = r.cheltuit; cumpara(&r, &bani, stil, nave, cat, &nava, &arma, &ult, &tr, &ta, &tu, n); gol = r.cheltuit == inainte ? gol + 1 : 0; r.golMaxim = max(r.golMaxim, gol)
+            let inainte = r.cheltuit; cumpara(&r, &bani, stil, nave, cat, &nava, &arma, &ult, &tr, &gr, &ta, &tu, n); gol = r.cheltuit == inainte ? gol + 1 : 0; r.golMaxim = max(r.golMaxim, gol)
         }
         r.ramas = Int(bani); r.nave = nava + 1; r.arme = arma + 1; r.ultimate = ult + 1; r.treptelePline = Double(tr.reduce(0, +)) / 80; return r
     }
-    private static func cumpara(_ r: inout Raport, _ bani: inout Double, _ stil: Stil, _ nave: [TipNava], _ cat: Catalog, _ nava: inout Int, _ arma: inout Int, _ ult: inout Int, _ tr: inout [Int], _ ta: inout Int, _ tu: inout Int, _ n: Int) {
-        let ultimate = cat.ultimate.filter { $0.nivel == nil }
+    private static func cumpara(_ r: inout Raport, _ bani: inout Double, _ stil: Stil, _ nave: [TipNava], _ cat: Catalog, _ nava: inout Int, _ arma: inout Int, _ ult: inout Int, _ tr: inout [Int], _ gr: inout [Int], _ ta: inout Int, _ tu: inout Int, _ n: Int) {
+        let ultimate = cat.ultimate.filter { $0.nivel == nil && $0.trofeu == nil }
         func plata(_ c: Int, _ ce: String?) { bani -= Double(c); r.cheltuit += c; if let ce, r.primul[ce] == nil { r.primul[ce] = n } }
         for _ in 0..<12 {
             // o navă nouă primește înapoi 80% din ce s-a pus în cea veche
             if stil != .oNava, nava + 1 < nave.count, bani >= Double(nave[nava + 1].pret) {
-                var inapoi = 0.0; for b in 0..<4 { for k in 0..<tr[b] { inapoi += Double(Economie.costNava(nava, treapta: k + 1)) * Economie.vanzare } }; plata(nave[nava + 1].pret, "nava"); bani += inapoi; r.cheltuit -= Int(inapoi); nava += 1; tr = [0, 0, 0, 0]; continue
+                var inapoi = 0.0; for b in 0..<4 { for k in gr[b]..<max(gr[b], tr[b]) { inapoi += Double(Economie.costNava(nava, treapta: k + 1)) * Economie.vanzare } }; plata(nave[nava + 1].pret, "nava"); bani += inapoi; r.cheltuit -= Int(inapoi); nava += 1; tr = tr.map(Economie.mostenire); gr = tr; continue
             }
             if ult + 1 < ultimate.count, bani >= Double(ultimate[ult + 1].pret) * (stil == .oNava ? 1.5 : 1) { plata(ultimate[ult + 1].pret, "ultimata"); ult += 1; tu = 0; continue }
             if arma + 1 < cat.arme.count, bani >= Double(cat.arme[arma + 1].pret) * (stil == .oNava ? 1.5 : 1) { plata(cat.arme[arma + 1].pret, "arma"); arma += 1; ta = 0; continue }

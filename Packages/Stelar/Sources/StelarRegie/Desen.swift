@@ -29,14 +29,25 @@ public struct Semnal: Sendable { public var sunet: String?, volum: Float = 1, to
 public struct Tabel: Sendable {
     public struct Cadru: Sendable { public let pagina: Int, x, y, w, h, ax, ay: Double }
     public struct Ancore: Codable, Sendable { public let tun, motor, varf: [[Double]], bot, miez: [Double] }
-    public let pagini: [(nume: String, w: Double, h: Double)], cadre: [Cadru], nume: [String: Int], ancore: [Ancore]
-    private struct F: Decodable { let pagini: [P], cadre: [String: [Double]], ancore: [String: Ancore]; struct P: Decodable { let n: String, w, h: Double; init(from d: Decoder) throws { var u = try d.unkeyedContainer(); n = try u.decode(String.self); w = try u.decode(Double.self); h = try u.decode(Double.self) } } }
-    public init(_ d: Data) throws {
-        let f = try JSONDecoder().decode(F.self, from: d); pagini = f.pagini.map { ($0.n, $0.w, $0.h) }
-        var c: [Cadru] = [], n: [String: Int] = [:]; // ordine firească: „foc_a.2” înaintea lui „foc_a.10”, altfel secvențele sar cadre
+    public private(set) var pagini: [(nume: String, w: Double, h: Double)], cadre: [Cadru], nume: [String: Int], ancore: [Ancore] = []
+    /// Nava a cărei pagină este în tabel, câte viraje și câte trepte de deschidere are. Cadrele ei stau după cele comune.
+    public private(set) var nava = "", viraje = 1, trepte = 1; public let comune: Int
+    private struct F: Decodable { let pagini: [P], cadre: [String: [Double]], ancore: [String: Ancore]?, viraje: Int?, trepte: Int?; struct P: Decodable { let n: String, w, h: Double; init(from d: Decoder) throws { var u = try d.unkeyedContainer(); n = try u.decode(String.self); w = try u.decode(Double.self); h = try u.decode(Double.self) } } }
+    /// Tabelul comun (`atlas.json`) și cel al unei nave (`nava_<id>.json`).
+    public init(_ d: Data, nava id: String, _ n: Data) throws {
+        let f = try JSONDecoder().decode(F.self, from: d); pagini = []; cadre = []; nume = [:]; comune = f.cadre.count; adauga(f); try schimba(id, n)
+    }
+    /// Același tabel, cu altă navă.
+    public func cu(nava id: String, _ d: Data) throws -> Tabel { var t = self; for (k, i) in t.nume where i >= comune { t.nume[k] = nil }; t.cadre.removeLast(t.cadre.count - comune); t.pagini.removeLast(); try t.schimba(id, d); return t }
+    private mutating func schimba(_ id: String, _ d: Data) throws {
+        let f = try JSONDecoder().decode(F.self, from: d); adauga(f); nava = id; viraje = f.viraje ?? 1; trepte = f.trepte ?? 1; ancore = []
+        for o in 0..<trepte { for b in 0..<viraje { guard let a = f.ancore?["\(b),\(o)"] else { throw CocoaError(.coderReadCorrupt) }; ancore.append(a) } }
+    }
+    private mutating func adauga(_ f: F) {
+        let p0 = Double(pagini.count); pagini += f.pagini.map { ($0.n, $0.w, $0.h) }
+        // ordine firească: „foc_a.2” înaintea lui „foc_a.10”, altfel secvențele sar cadre
         func cheie(_ k: String) -> (String, Int) { let p = k.split(separator: "."); return (String(p[0]), p.count > 1 ? Int(p[1])! : -1) }
-        for (k, v) in f.cadre.sorted(by: { cheie($0.key) < cheie($1.key) }) { n[k] = c.count; c.append(Cadru(pagina: Int(v[0]), x: v[1], y: v[2], w: v[3], h: v[4], ax: v[5], ay: v[6])) }
-        cadre = c; nume = n; var a: [Ancore] = []; for o in 0..<Regie.trepte { for b in 0..<Regie.viraje { a.append(f.ancore["\(b),\(o)"]!) } }; ancore = a
+        for (k, v) in f.cadre.sorted(by: { cheie($0.key) < cheie($1.key) }) { nume[k] = cadre.count; cadre.append(Cadru(pagina: Int(v[0] + p0), x: v[1], y: v[2], w: v[3], h: v[4], ax: v[5], ay: v[6])) }
     }
     public func unul(_ n: String) -> Int { guard let i = nume[n] else { fatalError("Lipsește cadrul \(n)") }; return i }
     public func sir(_ n: String) -> [Int] { var r: [Int] = []; while let i = nume["\(n).\(r.count)"] { r.append(i) }; precondition(!r.isEmpty && r.last! - r[0] == r.count - 1, "Cadrele \(n) lipsesc sau nu sunt la rând"); return r }

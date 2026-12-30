@@ -22,7 +22,7 @@ Ai nevoie de: un PC cu Windows 10 sau 11, un cablu pentru iPhone, iPhone cu iOS 
 6. Pornește **Developer Mode** (vezi mai jos).
 7. Conectează-te cu Apple ID-ul, alege fișierul `CoroanaStelara.ipa` (calea este deja copiată: `Ctrl+V`) și pornește instalarea.
 8. Pe iPhone: **Configurări > General > VPN și gestionare dispozitiv**, apasă pe Apple ID-ul tău, apoi **Ai încredere**.
-9. Deschide **Coroana** pe ceas.
+9. Deschide **Stellar Crown** pe ceas. (Jocul este în engleză.)
 
 ## Developer Mode
 
@@ -61,6 +61,6 @@ Aplicația de pe iPhone păstrează ultimele 3 copii ale progresului. Apasă **I
 | **iPhone-ul nu apare în unealtă** | Deblochează-l, apasă „Ai încredere”, schimbă cablul (unele doar încarcă) și verifică dacă este instalat Apple Devices. |
 | **Ceasul nu apare** | Ține-l deblocat pe mână, pe aceeași rețea Wi-Fi cu telefonul și cu Bluetooth pornit. Verifică Developer Mode. Dacă tot nu apare, repornește ceasul și telefonul. |
 | **Lipsește opțiunea Developer Mode** | Conectează dispozitivul la WatchBridge sau Xcode, apoi închide și redeschide Configurări. |
-| **„Maximum number of apps” / limita de 3 aplicații** | Șterge o altă aplicație instalată cu același Apple ID gratuit. Nu Coroana. |
+| **„Maximum number of apps” / limita de 3 aplicații** | Șterge o altă aplicație instalată cu același Apple ID gratuit. Nu Stellar Crown. |
 | **„Maximum App IDs” / limita de 10 identificatoare** | Așteaptă până la 7 zile. Nu schimba identificatorul jocului: ar fi o aplicație nouă, fără progresul tău. |
-| **S-a instalat pe iPhone, dar nu și pe ceas** | Aplicația Watch > lista „Aplicații disponibile” > Coroana > Instalează. Dacă lipsește de acolo, unealta a scos aplicația de ceas din IPA; folosește WatchBridge, nu o altă unealtă. |
+| **S-a instalat pe iPhone, dar nu și pe ceas** | Aplicația Watch > lista „Aplicații disponibile” > Stellar Crown > Instalează. Dacă lipsește de acolo, unealta a scos aplicația de ceas din IPA; folosește WatchBridge, nu o altă unealtă. |

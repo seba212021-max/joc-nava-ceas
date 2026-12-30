@@ -31,16 +31,28 @@ import XCTest
     }
     func testMeniuri() {
         start("acasa"); astept("acasa")
-        for (k, n) in ["Niveluri", "Ultimata", "Setări"].enumerated() {
+        for (k, n) in ["Hangar", "Levels", "Settings"].enumerated() {
             for _ in 0..<5 where !buton(n).isHittable || abs(buton(n).frame.midX - a.frame.midX) > 20 { XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); usleep(400_000) }
-            deschide(n, ["niveluri", "ultimate", "setari"][k]); poza("meniu " + n); if n == "Ultimata" { sleep(2); poza("meniu ultimata 2"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(3); poza("meniu ultimata 3") }
-            if n == "Setări" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; apasa("Înapoi"); astept("acasa")
+            deschide(n, ["hangar", "niveluri", "setari"][k]); poza("meniu " + n); if n == "Hangar" { sleep(1); poza("hangar 1"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(2); poza("hangar 2"); for s in ["Weapons", "Ultimates", "Looks"] { apasa(s); sleep(2); poza("hangar " + s) } }
+            if n == "Settings" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; apasa("Back"); astept("acasa")
         }
     }
+    /// Cumpără o navă, o echipează, îi pune o treaptă; monedele se văd scăzând.
+    func testCumparare() {
+        start("hangar"); astept("hangar"); sleep(1); XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); sleep(2); if a.buttons["obiect"].label != "Wasp" { XCUIDevice.shared.rotateDigitalCrown(delta: a.buttons["obiect"].label == "Spark" ? 0.14 : -0.14, velocity: 0.5); sleep(2) }
+        XCTAssertEqual(a.buttons["obiect"].label, "Wasp"); a.buttons["obiect"].tap(); astept("obiect"); sleep(1); poza("obiect"); apasa("Buy"); usleep(400_000); poza("obiect confirmare"); apasa("Buy"); astept("hangar"); usleep(900_000); poza("cumparat 1"); sleep(2); poza("cumparat 2")
+        a.buttons["obiect"].tap(); sleep(1); a.buttons["obiect"].tap(); astept("obiect"); XCTAssertTrue(buton("Equipped").exists); apasa("Upgrade"); astept("trepte"); sleep(1); apasa("Damage"); sleep(1); poza("trepte"); XCTAssertEqual(buton("Damage").value as? String, "4"); apasa("Back"); astept("obiect"); apasa("Back"); astept("hangar"); apasa("Back"); astept("acasa")
+    }
+    /// Endless: camera trofeului, ce se numără, o rundă, întreruperea și continuarea ei, alegerea unei puteri.
+    func testEndless() {
+        start("trofee"); astept("trofee"); sleep(2); poza("trofee 1"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.4, velocity: 0.8); sleep(1); poza("trofee 2"); apasa("Kills"); sleep(1); poza("trofee 3"); apasa("Time"); a.buttons["porneste runda"].tap(); astept("lupta"); sleep(5); poza("endless 1")
+        punct(24, 22).tap(); astept("pauza"); poza("endless pauza"); apasa("Save & quit"); astept("acasa"); a.terminate()
+        start("alegere"); astept("alegere"); sleep(1); poza("endless alegere"); a.buttons["putere 0"].tap(); astept("lupta"); sleep(3); poza("endless 2")
+    }
     func testLupta() {
-        start("acasa"); astept("acasa"); deschide("Niveluri", "niveluri"); apasa("Nivelul 2"); let b = a.buttons["joaca"]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); astept("lupta"); usleep(300_000); poza("lupta intrare"); sleep(6)
-        punct(120, 110).tap(); usleep(150_000); poza("lupta ultimata"); astept("lupta"); punct(24, 22).tap(); astept("pauza"); poza("lupta pauza"); apasa("Continuă"); astept("revenire", 3); poza("lupta revenire"); astept("lupta", 5)
-        punct(24, 22).tap(); astept("pauza"); apasa("De la capăt"); astept("lupta"); sleep(2); punct(24, 22).tap(); astept("pauza"); apasa("Ieși"); astept("acasa"); sleep(1); poza("lupta iesire")
+        start("acasa"); astept("acasa"); deschide("Levels", "niveluri"); apasa("Level 2"); let b = a.buttons["joaca"]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); astept("lupta"); usleep(300_000); poza("lupta intrare"); sleep(6)
+        punct(120, 110).tap(); usleep(150_000); poza("lupta ultimata"); astept("lupta"); punct(24, 22).tap(); astept("pauza"); poza("lupta pauza"); apasa("Resume"); astept("revenire", 3); poza("lupta revenire"); astept("lupta", 5)
+        punct(24, 22).tap(); astept("pauza"); apasa("Restart"); astept("lupta"); sleep(2); punct(24, 22).tap(); astept("pauza"); apasa("Quit"); astept("acasa"); sleep(1); poza("lupta iesire")
         XCUIDevice.shared.press(.home); sleep(2); a.activate(); astept("acasa")
     }
 }

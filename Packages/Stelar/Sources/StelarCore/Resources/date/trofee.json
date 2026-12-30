@@ -1,62 +1,92 @@
 [
  {
   "id": "bronz",
-  "nume": "Bronz",
-  "scor": 10000,
-  "recompensa": "coada de lumină „Jar”"
+  "nume": "Bronze",
+  "recompensa": "“Ember” light trail",
+  "cristale": 5,
+  "gata": true,
+  "timp": 120,
+  "distruse": 200
  },
  {
   "id": "argint",
-  "nume": "Argint",
-  "scor": 25000,
-  "recompensa": "vopseaua „Mercur”"
+  "nume": "Silver",
+  "recompensa": "“Mercury” paint",
+  "cristale": 8,
+  "gata": true,
+  "timp": 240,
+  "distruse": 420
  },
  {
   "id": "aur",
-  "nume": "Aur",
-  "scor": 60000,
-  "recompensa": "ultimata „Ecou”"
+  "nume": "Gold",
+  "recompensa": "“Echo” ultimate",
+  "cristale": 12,
+  "gata": true,
+  "timp": 390,
+  "distruse": 680
  },
  {
   "id": "safir",
-  "nume": "Safir",
-  "scor": 120000,
-  "recompensa": "animația „Cristalizare”"
+  "nume": "Sapphire",
+  "recompensa": "“Crystallize” explosion",
+  "cristale": 15,
+  "gata": false,
+  "timp": 540,
+  "distruse": 950
  },
  {
   "id": "rubin",
-  "nume": "Rubin",
-  "scor": 220000,
-  "recompensa": "arma „Coasa”"
+  "nume": "Ruby",
+  "recompensa": "“Scythe” weapon",
+  "cristale": 20,
+  "gata": false,
+  "timp": 660,
+  "distruse": 1150
  },
  {
   "id": "smarald",
-  "nume": "Smarald",
-  "scor": 400000,
-  "recompensa": "drona de companie"
+  "nume": "Emerald",
+  "recompensa": "companion drone",
+  "cristale": 25,
+  "gata": false,
+  "timp": 780,
+  "distruse": 1350
  },
  {
   "id": "ametist",
-  "nume": "Ametist",
-  "scor": 700000,
-  "recompensa": "nava „Fantoma”"
+  "nume": "Amethyst",
+  "recompensa": "“Phantom” ship",
+  "cristale": 30,
+  "gata": false,
+  "timp": 900,
+  "distruse": 1550
  },
  {
   "id": "obsidian",
   "nume": "Obsidian",
-  "scor": 1200000,
-  "recompensa": "ultimata „Eclipsă Totală”"
+  "recompensa": "“Total Eclipse” ultimate",
+  "cristale": 40,
+  "gata": false,
+  "timp": 1020,
+  "distruse": 1750
  },
  {
   "id": "diamant",
-  "nume": "Diamant",
-  "scor": 2000000,
-  "recompensa": "vopseaua „Auroră”"
+  "nume": "Diamond",
+  "recompensa": "“Aurora” paint",
+  "cristale": 50,
+  "gata": false,
+  "timp": 1140,
+  "distruse": 2000
  },
  {
   "id": "coroana",
-  "nume": "Coroana Infinită",
-  "scor": 3500000,
-  "recompensa": "nava „Infinitul”"
+  "nume": "Infinite Crown",
+  "recompensa": "“Infinity” ship",
+  "cristale": 100,
+  "gata": false,
+  "timp": 1320,
+  "distruse": 2400
  }
 ]

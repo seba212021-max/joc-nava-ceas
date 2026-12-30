@@ -1,6 +1,54 @@
 [
- {"id":"roi","nume":"Roi","viata":2,"raza":6.5,"scor":60,"greutate":1,"foc":"tinta","pauza":12,"viteza":72,"fel":"plonjor","scut":0},
- {"id":"tunar","nume":"Tunar","viata":7,"raza":8.6,"scor":140,"greutate":2.4,"foc":"trei","pauza":5.0,"viteza":78,"fel":"formatie","scut":0},
- {"id":"kamikaze","nume":"Suliță","viata":3,"raza":6.5,"scor":120,"greutate":1.8,"foc":"nimic","pauza":5.2,"viteza":235,"fel":"kamikaze","scut":0},
- {"id":"scutier","nume":"Scutier","viata":7,"raza":9.4,"scor":200,"greutate":3,"foc":"tinta","pauza":5.0,"viteza":84,"fel":"scut","scut":4}
+ {
+  "id": "roi",
+  "nume": "Swarmer",
+  "viata": 2,
+  "raza": 6.5,
+  "scor": 60,
+  "greutate": 1,
+  "foc": "tinta",
+  "pauza": 12,
+  "viteza": 72,
+  "fel": "plonjor",
+  "scut": 0
+ },
+ {
+  "id": "tunar",
+  "nume": "Gunner",
+  "viata": 7,
+  "raza": 8.6,
+  "scor": 140,
+  "greutate": 2.4,
+  "foc": "trei",
+  "pauza": 5.0,
+  "viteza": 78,
+  "fel": "formatie",
+  "scut": 0
+ },
+ {
+  "id": "kamikaze",
+  "nume": "Lancer",
+  "viata": 3,
+  "raza": 6.5,
+  "scor": 120,
+  "greutate": 1.8,
+  "foc": "nimic",
+  "pauza": 5.2,
+  "viteza": 235,
+  "fel": "kamikaze",
+  "scut": 0
+ },
+ {
+  "id": "scutier",
+  "nume": "Shieldbearer",
+  "viata": 7,
+  "raza": 9.4,
+  "scor": 200,
+  "greutate": 3,
+  "foc": "tinta",
+  "pauza": 5.0,
+  "viteza": 84,
+  "fel": "scut",
+  "scut": 4
+ }
 ]

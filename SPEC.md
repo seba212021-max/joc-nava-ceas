@@ -14,7 +14,7 @@ Priorități, în această ordine:
 4. **Două moduri:** Cariera, cu 5 lumi × 100 de niveluri și boss la fiecare 5 niveluri, și Endless, cu trofee și recompense exclusive. O economie completă le leagă.
 5. Se instalează cu Apple ID gratuit, se reînnoiește la 7 zile fără pierderea progresului și poate fi unit ulterior cu celelalte jocuri ale mele.
 
-Este un proiect personal, într-un repo public. Nave, inamici, nume, sunete și muzică originale; nimic copiat din alte jocuri. Titlu de lucru: „Coroana Stelară”. Interfața este în română, cu diacritice.
+Este un proiect personal, într-un repo public. Nave, inamici, nume, sunete și muzică originale; nimic copiat din alte jocuri. Titlu de lucru: „Coroana Stelară”. ~~Interfața este în română, cu diacritice.~~ **Interfața este în engleză** (cerut pe 30 decembrie 2026); titlul afișat: „Stellar Crown”.
 
 ## 2. Cum lucrezi
 
@@ -390,3 +390,9 @@ Nu produce grafica în serie înainte de „da” la etapa 1. Până răspund, l
 > Stilul este bun numai ca vreau sa specifica ca nava mea trebuie sa fie micuță cam in a 8 a parte din josul ceasului și sa fie asaltată progresiv de mulți inamici în partea de sus înțelegi? In rest tot e bine. Accept
 
 Are întâietate față de secțiunea 5 acolo unde se contrazic („cel mult 14 inamici mici”, „3–5 valuri”). Limita de 30 de proiectile, anunțul de 0,6 s și locul de scăpare rămân.
+
+## 18. Endless, cerut pe 30 decembrie 2026
+
+> La endless, runda poate să țină la infinit, dar devine din ce în ce mai greu până aproape de imposibil. Și depinde cât de mult reziști în timp sau cât de mult omori. Poți să alegi ori cât de mult timp, ori cât de mult omori. Așa îți primești reward-ul. Trebuie să fie la infinit până aproape de imposibil.
+
+Are întâietate față de secțiunea 6.2: trofeele și recompensele se câștigă după **timpul rezistat** sau după **inamicii distruși**, la alegere înainte de start, nu după scor. Runda nu are sfârșit, iar dificultatea nu are plafon.

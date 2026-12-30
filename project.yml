@@ -33,15 +33,15 @@ targets:
     info:
       path: Apps/PhoneHost/Info.plist
       properties:
-        CFBundleDisplayName: Coroana Stelară
+        CFBundleDisplayName: Stellar Crown
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: ro
+        CFBundleDevelopmentRegion: en
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: ro.coroanastelara.salvare
-            UTTypeDescription: Salvare Coroana Stelară
+            UTTypeDescription: Stellar Crown save
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification: { public.filename-extension: [stelarsave] }
   WatchApp:
@@ -61,10 +61,10 @@ targets:
     info:
       path: Apps/WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: Coroana
+        CFBundleDisplayName: Stellar Crown
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: ro
+        CFBundleDevelopmentRegion: en
         WKApplication: true
         WKCompanionAppBundleIdentifier: $(STELAR_ID)
   ProbaCeas:

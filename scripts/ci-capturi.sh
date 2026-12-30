@@ -21,6 +21,6 @@ for s in $SCENE; do F="$OUT/$(tr ":@" "__" <<<"$s").png"
 done
 # câteva zeci de secunde de joc automat, pentru noduri, desenări și memorie
 case "$SCENE" in auto|haos) true;; *) false;; esac || { lim 120 xcrun simctl launch --terminate-running-process "$W" $ID -scena auto >/dev/null; sleep 45; }
-D=$(xcrun simctl get_app_container "$W" $ID data 2>/dev/null) && find "$D/Library/Application Support" "$D/tmp" -name '*.txt' -exec cp {} "$OUT/" \; 2>/dev/null
+D=$(lim 60 xcrun simctl get_app_container "$W" $ID data 2>/dev/null) && find "$D/Library/Application Support" "$D/tmp" -name '*.txt' -exec cp {} "$OUT/" \; 2>/dev/null
 sleep 8; python3 "$(dirname "$0")/caderi.py" "$OUT" || { echo "Există rapoarte de închidere"; BAD=1; }
 exit $BAD

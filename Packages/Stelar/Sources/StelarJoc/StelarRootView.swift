@@ -32,9 +32,9 @@ public struct StelarRootView: View {
 
     @ViewBuilder private func continut(_ j: Joc, _ k: Double, _ s: CGSize) -> some View {
         if let scena = j.scena {
-            SpriteView(scena: scena, oprit: faza != .active).gesture(Degetul(k: k) { j.atinge($0) }).accessibilityElement().accessibilityLabel("Lupta").accessibilityValue(j.stare).accessibilityIdentifier("scena")
+            SpriteView(scena: scena, oprit: faza != .active).gesture(Degetul(k: k) { j.atinge($0) }).accessibilityElement().accessibilityLabel("Battle").accessibilityValue(j.stare).accessibilityIdentifier("scena")
         }
-        Straturi(j: j, onExit: onExit).environment(\.locale, Locale(identifier: "ro_RO")).frame(width: Ecran.w, height: Ecran.h).scaleEffect(k).frame(width: s.width, height: s.height)
+        Straturi(j: j, onExit: onExit).environment(\.locale, Locale(identifier: "en_US")).frame(width: Ecran.w, height: Ecran.h).scaleEffect(k).frame(width: s.width, height: s.height)
     }
 }
 private extension SpriteView { init(scena: SKScene, oprit: Bool) { self.init(scene: scena, isPaused: oprit, preferredFramesPerSecond: 60) } }

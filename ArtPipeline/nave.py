@@ -237,6 +237,13 @@ if __name__ == "__main__":
     out, care = sys.argv[1], sys.argv[2]; sel = [tuple(map(int, q.split(","))) for q in sys.argv[3].split()] if len(sys.argv) > 3 else None; os.makedirs(out, exist_ok=True); fel = os.environ.get("STRAT", "corp tun plus").split()
     reset(); studio(.62); ran = bool(os.environ.get("RANITA")); n = {f.__name__: f for f in NAVE}[care](); G = plus(n); toate = sum(G, []); camera(W, H); tabel = {}; M = [x for x in bpy.data.objects if x.type == "MESH" and x not in toate and x not in n.T]
     def randeaza(nume): c, m = bake(shot()); np.savez_compressed(f"{out}/{nume}.npz", c=c, m=m)
+    if os.environ.get("DRONA"):
+        # drona Roiului, singură, în cinci înclinări: zboară pe lângă navă
+        g = bpy.data.objects["drona1"]; F = [x for x in bpy.data.objects if x.type == "MESH" and x.parent == g]
+        for x in bpy.data.objects:
+            if x.type == "MESH": x.hide_render = x not in F
+        for k in range(5): pose(n, 0, 0); g.location = (0, 0, 0); n.roll.rotation_euler = (0, math.radians(-26 + 13 * k), 0); g.scale = (1.25,) * 3; bpy.context.view_layer.update(); randeaza(f"drona.{k}")
+        sys.exit()
     def arata(vaz, gol=()):
         for x in bpy.data.objects:
             if x.type == "MESH": x.hide_render = x not in vaz and x not in gol; x.is_holdout = x in gol

@@ -20,6 +20,9 @@ extension Regie {
         case .meteor(let p):
             explozie(p, V2(-40, -110), mare: false, 1.15); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.28, s0: 0.3, s1: 1.7, c: F4(0.7, 0.9, 1, 1), alfa: 0.9)); undaFundal(p, 8); loveste(0, -1.6); suna("explozie_medie", 0.7, ton: Float(zar.range(-3, 1)))
         case .sters(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.22, s0: 0.8, s1: 0.15, c: F4(0.5, 0.95, 1, 1)))
+        case .arde(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.24, s0: 0.7, s1: 0.3, c: Self.f4(Self.foc), alfa: 0.8)); scantei(p, 1, SIMD3(1, 0.65, 0.3), 70, spre: V2(0, 40), 0.3, 0.8)
+        case .absorbit(let p): let n = V2(lupta.nava.x, Ecran.navaY); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.26, s0: 0.7, s1: 0.1, c: Self.f4(Self.violet))); scantei(p, 4, SIMD3(0.75, 0.6, 1), 60, spre: (n - p) * 4, 0.3); suna("razant", 0.4, ton: -5)
+        case .critic(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.16, s0: 1.1, s1: 0.4, c: F4(1, 1, 0.85, 1))); scantei(p, 2, SIMD3(1, 1, 0.8), 190, 0.22, 1.2)
         default: break
         }
     }
@@ -28,6 +31,7 @@ extension Regie {
         let n = V2(lupta.nava.x, Ecran.navaY), l = lupta
         switch l.fel {
         case .nova, .singularitate: return false
+        case .ecou: inelUnda(n, 60, 0.35, SIMD3(1, 0.85, 0.5)); suna("dublura", 1, ton: 3, .ultimata); aprinde(n, SIMD3(1, 0.85, 0.5), 60, 3, 0.4)
         case .salva: jos.v -= 70; loveste(0, -2); suna("salva", 0.9, .ultimata); pune(Efect(strat: .sus, cadru: undaMica, p: n, dur: 0.3, s0: 0.3, s1: 1.5, c: Self.f4(Self.albastru)))
         case .puls: inelUnda(n, 132, 0.45, SIMD3(0.4, 0.95, 1)); undaFundal(n, 14); lumineaza(0.3); loveste(0, 3); suna("puls", 1, .ultimata)
         case .timp: inelUnda(n, 250, 0.7, SIMD3(0.65, 0.9, 1)); undaFundal(n, 10); lumineaza(0.35); suna("timp", 1, .ultimata)
@@ -87,6 +91,7 @@ extension Regie {
             let t = l.ultimata.pas == .descarca ? l.ultimata.t : Ult.lancea.tine + l.ultimata.t, g = Curba.iesire(t / 0.05) * (1 - Curba.lin((t - 0.18) / 0.5)), x = l.ultimata.tinta.x + kx, y0 = ny + 14 * marime, h = 262 - y0
             if g > 0.01 { var d = Desen(); d.mat = .raza; d.x = x; d.y = y0 + h / 2; d.sx = 104; d.sy = h; d.p = F4(Float(g * 1.25), Float(ceas * 1.8), Float(0.5 + 0.9 * g), 1); d.q = F4(1, 0.72, 0.30, Float(min(1, g * 2))); desene.append(d); pun(.lumina, halo, x, y0, 0.6 * g, F4(1, 0.8, 0.45, 1)); pun(.lumina, linie, x, y0 + h / 2, 1.2 * g, h / 32, gri(g)) }
         }
+        if l.fel == .ecou, l.ultimata.pas == .descarca { let f = 0.55 + 0.35 * sin(ceas * 38); for k in [-1.0, 1] { pun(.lumina, holo, nx + k * (3 + 2 * sin(ceas * 21)), ny, marime * 1.04, F4(1, 0.8, 0.4, 1) * Float(f)) } }
         if copie.x > 0.02 {
             // copia de lumină: aceeași navă, numai din energie
             let x = copieP + kx, y = ny, a = copie.x * (0.72 + 0.12 * sin(ceas * 23)); pun(.lumina, holo, x, y, marime, F4(0.35, 0.8, 1, 1) * Float(a)); pun(.lumina, dara, x, y - 17 * marime, 0.9 * marime, 1.4 * marime, F4(0.2, 0.6, 1, 1) * Float(a)); pun(.lumina, haloMic, x, y, 1.5 * marime, F4(0.15, 0.45, 0.8, 1) * Float(a * 0.6))

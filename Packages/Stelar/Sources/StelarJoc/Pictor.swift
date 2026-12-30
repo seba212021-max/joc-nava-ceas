@@ -6,24 +6,32 @@ import StelarRegie
 
 /// Imaginile și shaderele jocului. Se încarcă o singură dată, în ecranul de pornire; în luptă nu se creează nimic.
 @MainActor public final class Arta {
+    /// Pagina unei nave: 20 MB în memorie, deci stau încărcate cel mult trei.
+    fileprivate final class Carena { let tabel: Tabel, cadre: [SKTexture], harta: SKTexture, marime: SIMD2<Float>; init(_ t: Tabel, _ c: [SKTexture], _ h: SKTexture, _ m: SIMD2<Float>) { tabel = t; cadre = c; harta = h; marime = m } }
+    private var carene: [String: Carena] = [:], ordine: [String] = []
+    fileprivate private(set) var activa: Carena
+    /// Tabelul cu nava de la pornire.
     public let tabel: Tabel
     fileprivate let cadre: [SKTexture], zgomot: SKTexture, planeta: SKTexture
+    private let uHarta: SKUniform, uPagina: SKUniform
     fileprivate let soare = Arta.u4("u_soare"), culoare = Arta.u4("u_culoare"), ambient = Arta.u4("u_ambient")
     fileprivate let vedere = Arta.u4("u_vedere"), nori = Arta.u4("u_nori"), unda1 = Arta.u4("u_unda1"), unda2 = Arta.u4("u_unda2"), gaura = Arta.u4("u_gaura")
     fileprivate let shadere: [Mat: SKShader], shFundal: SKShader
     private let toate: [SKTexture]
 
     public struct Imagini: @unchecked Sendable { let tabel: Tabel; let img: [String: CGImage] }
-    nonisolated static let nume = ["nava", "nava_h", "inamici", "inamici_h", "fx", "planeta", "planeta_n", "cer", "mediu", "zgomot"]
+    public struct ImaginiNava: @unchecked Sendable { let tabel: Tabel, culori, harta: CGImage }
+    nonisolated static let nume = ["inamici", "inamici_h", "fx", "planeta", "planeta_n", "cer", "mediu", "zgomot"]
     /// Partea grea, în afara firului principal: citirea și decodarea imaginilor.
-    public nonisolated static func citeste() throws -> Imagini {
-        func url(_ n: String, _ e: String) throws -> URL { guard let u = Bundle.module.url(forResource: n, withExtension: e, subdirectory: "Arta") else { throw CocoaError(.fileNoSuchFile) }; return u }
-        let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!; var r: [String: CGImage] = [:]
-        for n in nume {
-            guard let s = CGImageSourceCreateWithURL(try url(n, "png") as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
-            r[n] = i.copy(colorSpace: sRGB) ?? i
-        }
-        return Imagini(tabel: try Tabel(Data(contentsOf: url("atlas", "json"))), img: r)
+    public nonisolated static func citeste(nava id: String = "scanteia") throws -> Imagini {
+        var r: [String: CGImage] = [:]; for n in nume { r[n] = try imagine(n) }; r["nava"] = try imagine("nava_\(id)"); r["nava_h"] = try imagine("nava_\(id)_h")
+        return Imagini(tabel: try Tabel(Data(contentsOf: url("atlas", "json")), nava: id, Data(contentsOf: url("nava_\(id)", "json"))), img: r)
+    }
+    nonisolated static func citesteNava(_ id: String, _ t: Tabel) throws -> ImaginiNava { ImaginiNava(tabel: try t.cu(nava: id, Data(contentsOf: url("nava_\(id)", "json"))), culori: try imagine("nava_\(id)"), harta: try imagine("nava_\(id)_h")) }
+    private nonisolated static func url(_ n: String, _ e: String) throws -> URL { guard let u = Bundle.module.url(forResource: n, withExtension: e, subdirectory: "Arta") else { throw CocoaError(.fileNoSuchFile) }; return u }
+    private nonisolated static func imagine(_ n: String) throws -> CGImage {
+        guard let s = CGImageSourceCreateWithURL(try url(n, "png") as CFURL, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
+        return i.copy(colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!) ?? i
     }
     // Funcție separată, cu numele ca parametru: altfel compilatorul poate uni uniformele create la fel.
     @inline(never) private static func u4(_ n: String) -> SKUniform { SKUniform(name: n, vectorFloat4: .zero) }
@@ -32,18 +40,35 @@ import StelarRegie
         tabel = i.tabel; var t: [String: SKTexture] = [:]
         for (n, c) in i.img { let x = SKTexture(cgImage: c); x.filteringMode = .linear; t[n] = x }
         func tex(_ n: String) -> SKTexture { t[n]! }
-        cadre = i.tabel.cadre.map { k in let p = i.tabel.pagini[k.pagina]; let x = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: tex(p.nume)); x.filteringMode = .linear; return x }
-        zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values)
+        cadre = i.tabel.cadre[..<i.tabel.comune].map { Self.taie($0, i.tabel, tex(i.tabel.pagini[$0.pagina].nume)) }
+        let c = Self.carena(i.tabel, tex("nava"), tex("nava_h")); activa = c; carene[i.tabel.nava] = c; ordine = [i.tabel.nava]; uHarta = SKUniform(name: "u_harta", texture: c.harta); uPagina = SKUniform(name: "u_pagina", vectorFloat2: c.marime)
+        zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values); let hN = uHarta, pN = uPagina
         let pq = [SKAttribute(name: "a_p", type: .vectorFloat4), SKAttribute(name: "a_q", type: .vectorFloat4)], lum = ["a_l1", "a_c1", "a_l2", "a_c2"].map { SKAttribute(name: $0, type: .vectorFloat4) }
         let lumini = [soare, culoare, ambient]
         func corp(_ n: String) -> SKShader {
-            let p = i.tabel.pagini.first { $0.nume == n }!
-            let s = SKShader(source: Shadere.text("corp"), uniforms: [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_mediu", texture: tex("mediu")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))] + lumini); s.attributes = pq + lum; return s
+            let p = i.tabel.pagini.first { $0.nume == n }!, proprii = n == "nava" ? [hN, pN] : [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))]
+            let s = SKShader(source: Shadere.text("corp"), uniforms: proprii + [SKUniform(name: "u_mediu", texture: tex("mediu"))] + lumini); s.attributes = pq + lum; return s
         }
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
         shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
         shFundal = SKShader(source: Shadere.text("fundal"), uniforms: [SKUniform(name: "u_straturi", texture: tex("planeta_n")), SKUniform(name: "u_cer", texture: tex("cer")), SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura])
     }
+    private static func taie(_ k: Tabel.Cadru, _ t: Tabel, _ x: SKTexture) -> SKTexture { let p = t.pagini[k.pagina], y = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: x); y.filteringMode = .linear; return y }
+    private static func carena(_ t: Tabel, _ x: SKTexture, _ h: SKTexture) -> Carena { let p = t.pagini.last!; return Carena(t, t.cadre[t.comune...].map { taie($0, t, x) }, h, SIMD2(Float(p.w / 2), Float(p.h / 2))) }
+    /// Tabelul unei nave deja încărcate.
+    public func tabel(_ id: String) -> Tabel? { guard let c = carene[id] else { return nil }; ordine.removeAll { $0 == id }; ordine.append(id); return c.tabel }
+    /// Nava jucătorului: rămâne mereu în memorie, ca întoarcerea din Hangar să fie instantanee.
+    public var pastrata = ""
+    /// Citește pagina unei nave în fundal, fără să oprească imaginea de pe ecran.
+    public func incarca(_ id: String) async throws {
+        if carene[id] != nil { ordine.removeAll { $0 == id }; ordine.append(id); return }
+        let t = tabel, i = try await Task.detached(priority: .userInitiated) { try Arta.citesteNava(id, t) }.value, x = SKTexture(cgImage: i.culori), h = SKTexture(cgImage: i.harta); x.filteringMode = .linear; h.filteringMode = .linear
+        await SKTexture.preload([x, h]); guard carene[id] == nil else { return }; carene[id] = Self.carena(i.tabel, x, h); ordine.append(id)
+        while ordine.count > 3, let k = ordine.firstIndex(where: { carene[$0] !== activa && $0 != id && $0 != pastrata }) { carene[ordine.remove(at: k)] = nil }
+    }
+    /// Nava desenată de acum: se schimbă doar imaginea din shader, nimic nu se compilează din nou.
+    fileprivate func activeaza(_ id: String) -> Bool { guard activa.tabel.nava != id, let c = carene[id] else { return false }; activa = c; uHarta.textureValue = c.harta; uPagina.vectorFloat2Value = c.marime; return true }
+    fileprivate func textura(_ k: Int) -> SKTexture { k < cadre.count ? cadre[k] : activa.cadre[k - cadre.count] }
     public func pregateste() async { await SKTexture.preload(toate) }
     fileprivate func pune(_ f: Fundal) {
         vedere.vectorFloat4Value = f.vedere; nori.vectorFloat4Value = f.nori; soare.vectorFloat4Value = f.soare; unda1.vectorFloat4Value = f.unda1; unda2.vectorFloat4Value = f.unda2; gaura.vectorFloat4Value = f.gaura
@@ -54,7 +79,7 @@ import StelarRegie
 /// Scena: pune pe ecran lista făcută de `Regie`, cu un număr fix de noduri. Nu hotărăște nimic.
 @MainActor public final class Pictor: SKScene {
     /// Câte noduri are fiecare material; mai mult decât cer cele mai grele lupte jucate de robot („stelar-tool noduri”).
-    static let marimi: [(Mat, Int)] = [(.nava, 4), (.inamici, 84), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
+    static let marimi: [(Mat, Int)] = [(.nava, 8), (.inamici, 84), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
     private final class Grup {
         var noduri: [SKSpriteNode] = [], cadru: [Int] = [], c: [F4] = [], a: [[F4]] = [], n = 0, vechi = 0; let metal, atribute: Bool
         init(_ m: Mat) { metal = m == .nava || m == .inamici; atribute = m != .fx && m != .lumina }
@@ -75,18 +100,20 @@ import StelarRegie
             let g = Grup(m); for _ in 0..<k {
                 let n = SKSpriteNode(texture: m.rawValue < 4 ? nil : a.zgomot); n.shader = a.shadere[m]; n.blendMode = m == .lumina || m == .raza ? .add : .alpha; n.zPosition = -5; n.size = CGSize(width: 2, height: 2); n.position = CGPoint(x: 104, y: 124)
                 if m == .fx || m == .lumina { n.colorBlendFactor = 1 }; if g.atribute { for k in g.metal ? Self.chei : Array(Self.chei.prefix(2)) { n.setValue(SKAttributeValue(vectorFloat4: .zero), forAttribute: k) } }
-                if m.rawValue < 4 { n.texture = a.cadre[Self.prim(m, a.tabel)] }; addChild(n); g.noduri.append(n); g.cadru.append(-1); g.c.append(F4(-1, 0, 0, 0)); g.a.append([F4](repeating: .zero, count: 6))
+                if m.rawValue < 4 { n.texture = a.textura(Self.prim(m, a.tabel)) }; addChild(n); g.noduri.append(n); g.cadru.append(-1); g.c.append(F4(-1, 0, 0, 0)); g.a.append([F4](repeating: .zero, count: 6))
             }; grupuri.append(g)
         }
         voal.anchorPoint = .zero; voal.zPosition = 900; voal.isHidden = true; addChild(voal); a.pune(Fundal())
     }
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
-    private static func prim(_ m: Mat, _ t: Tabel) -> Int { t.cadre.firstIndex { t.pagini[$0.pagina].nume == (m == .nava ? "nava" : m == .inamici ? "inamici" : "fx") } ?? 0 }
+    private static func prim(_ m: Mat, _ t: Tabel) -> Int { t.cadre.firstIndex { t.pagini[$0.pagina].nume == (m == .nava ? t.pagini.last!.nume : m == .inamici ? "inamici" : "fx") } ?? 0 }
 
     /// Trece la altă scenă printr-o stingere de 0,1 s; orice schimbare nouă o înlocuiește pe cea dinainte.
     public func schimba(_ r: Regie) { urmatoarea = r }
     /// Pune pe ecran exact cadrul calculat de scenă, fără să o mai miște; pentru capturi.
-    public func arata(_ r: Regie) { regie = nil; arta.pune(r.fundal); deseneaza(r.desene) }
+    public func arata(_ r: Regie) { regie = nil; arta.pune(r.fundal); imbraca(r); deseneaza(r.desene) }
+    /// Trece la imaginea navei din scenă, dacă este alta.
+    private func imbraca(_ r: Regie) { guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
     public var inTrecere: Bool { urmatoarea != nil }
 
     public override func update(_ t: TimeInterval) {
@@ -99,7 +126,7 @@ import StelarRegie
             intuneric = min(1, max(0, intuneric + min(d, 1.0 / 30) / (urmatoarea != nil ? 0.10 : -0.17))); if intuneric >= 1, let u = urmatoarea { regie = u; urmatoarea = nil }
             voal.alpha = CGFloat(Curba.lin(intuneric)); voal.isHidden = intuneric <= 0
         }
-        if let r = regie { r.calitate = masura.calitate; r.cadru(d); arta.pune(r.fundal); deseneaza(r.desene) }
+        if let r = regie { r.calitate = masura.calitate; r.cadru(d); arta.pune(r.fundal); imbraca(r); deseneaza(r.desene) }
         dupa?(); masura.procesor = ProcessInfo.processInfo.systemUptime - t0
     }
 
@@ -109,7 +136,7 @@ import StelarRegie
             let m = Int(d.mat.rawValue), g = grupuri[m]; if m != vechi { z += 1; vechi = m }; guard g.n < g.noduri.count else { sarite += 1; continue }
             let i = g.n, n = g.noduri[i]; g.n += 1
             if m < 4 {
-                let k = arta.tabel.cadre[d.cadru]; if g.cadru[i] != d.cadru { g.cadru[i] = d.cadru; n.texture = arta.cadre[d.cadru]; n.anchorPoint = CGPoint(x: k.ax / k.w, y: 1 - k.ay / k.h) }
+                let k = arta.activa.tabel.cadre[d.cadru]; if g.cadru[i] != d.cadru { g.cadru[i] = d.cadru; n.texture = arta.textura(d.cadru); n.anchorPoint = CGPoint(x: k.ax / k.w, y: 1 - k.ay / k.h) }
                 n.size = CGSize(width: k.w / 2 * d.sx, height: k.h / 2 * d.sy)
             } else { n.size = CGSize(width: d.sx, height: abs(d.sy)); n.yScale = d.sy < 0 ? -1 : 1 }
             n.position = CGPoint(x: d.x, y: d.y); if n.zRotation != d.rot { n.zRotation = d.rot }; let zz = CGFloat(z); if n.zPosition != zz { n.zPosition = zz }

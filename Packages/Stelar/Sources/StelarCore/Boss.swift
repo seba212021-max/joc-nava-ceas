@@ -5,6 +5,7 @@ public struct Boss: Sendable {
     public enum Pas: Sendable { case intra, lupta, mort }
     public let tip: TipBoss
     public var p = V2(Ecran.w / 2, 300), pp = V2(Ecran.w / 2, 300), pas = Pas.intra, t = 0.0, viata: Double, viataMax: Double, faza = 0
+    public var arde = 0.0
     public var brate = [0.0, 0.0], bratMax = 1.0, lovit = 99.0, bratLovit = [99.0, 99.0]
     public var atac = "", tAtac = 0.0, indice = 0, pauza = 1.2, gol = 104.0, salva = 0
     /// Deschiderea miezului, 0…1: crește când pregătește un atac.
@@ -32,13 +33,13 @@ extension Lupta {
             let b = boss!.pozBrat(i)
             if abs(at.x - b.x) < Boss.razaBrat + 1 {
                 boss!.brate[i] -= d; boss!.bratLovit[i] = 0; evenimente.append(.lovit(at))
-                if boss!.brate[i] <= 0 { boss!.brate[i] = 0; inghet = max(inghet, 4); scor += Int(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }
+                if boss!.brate[i] <= 0 { boss!.brate[i] = 0; inghet = max(inghet, 4); adaugaScor(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }
                 return
             }
         }
         boss!.viata -= d; boss!.lovit = 0; evenimente.append(.lovit(at))
         if boss!.viata <= 0 {
-            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; inghet = max(inghet, 4); distruse += 1; scor += Int(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); for i in coloane.indices { coloane[i].viu = false }
+            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); for i in coloane.indices { coloane[i].viu = false }
             evenimente.append(.bossDistrus(boss!.p))
         } else if boss!.faza == 0, boss!.viata < boss!.viataMax * 0.5 {
             boss!.faza = 1; boss!.indice = 0; boss!.atac = ""; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); evenimente.append(.bossFaza(1))

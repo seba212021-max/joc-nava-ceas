@@ -1,0 +1,74 @@
+[
+ {
+  "id": "originala",
+  "nume": "Engine",
+  "cristale": 0,
+  "trofeu": null,
+  "culoare": [
+   1,
+   1,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "jar",
+  "nume": "Ember",
+  "cristale": 0,
+  "trofeu": "bronz",
+  "culoare": [
+   1,
+   0.72,
+   0.3
+  ],
+  "fel": 1
+ },
+ {
+  "id": "menta",
+  "nume": "Mint",
+  "cristale": 3,
+  "trofeu": null,
+  "culoare": [
+   0.35,
+   1,
+   0.7
+  ],
+  "fel": 0
+ },
+ {
+  "id": "violet",
+  "nume": "Ultraviolet",
+  "cristale": 5,
+  "trofeu": null,
+  "culoare": [
+   0.62,
+   0.4,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "gheata",
+  "nume": "Ice",
+  "cristale": 7,
+  "trofeu": null,
+  "culoare": [
+   0.75,
+   0.95,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "curcubeu",
+  "nume": "Prism",
+  "cristale": 14,
+  "trofeu": null,
+  "culoare": [
+   1,
+   1,
+   1
+  ],
+  "fel": 2
+ }
+]

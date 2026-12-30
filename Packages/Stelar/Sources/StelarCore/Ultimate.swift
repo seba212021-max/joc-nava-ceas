@@ -2,18 +2,20 @@ import Foundation
 
 /// Cele 10 ultimate. Toate răspund în cadrul atingerii: 0,15 s adună energie, 0,06 s stau în vârf, apoi descarcă.
 public enum Ult: String, CaseIterable, Sendable {
-    case nova, salva, puls, timp, dublura, singularitate, meteori, lancea, fenix, supernova
+    case nova, salva, puls, timp, dublura, singularitate, meteori, lancea, fenix, supernova, ecou
     /// Cât ține descărcarea, în secunde.
-    public var tine: Double { switch self { case .nova: 2; case .salva: 1; case .puls: 0.45; case .timp: 3; case .dublura: 6; case .singularitate: 1.75; case .meteori: 1.7; case .lancea: 0.55; case .fenix: 0.7; case .supernova: 0.95 } }
+    public var tine: Double { switch self { case .nova: 2; case .salva: 1; case .puls: 0.45; case .timp: 3; case .dublura: 6; case .singularitate: 1.75; case .meteori: 1.7; case .lancea: 0.55; case .fenix: 0.7; case .supernova: 0.95; case .ecou: 1.5 } }
     /// Nava încetează să tragă cu arma ei cât ține descărcarea.
     var opresteTirul: Bool { self == .nova || self == .lancea }
     /// Cele lungi lasă lumea la culoarea ei: lupta continuă normal în jurul lor.
-    public var intuneca: Bool { self != .dublura && self != .timp && self != .salva }
+    public var intuneca: Bool { self != .dublura && self != .timp && self != .salva && self != .ecou }
     static let trepte = 5
 }
 /// Un meteor chemat de jucător: cade spre `p` și lovește la `t` = 0.
 public struct Meteor: Sendable { public var viu = false, p = V2.zero, t = 0.0, tot = 0.42; /// De unde vine.
     public var start: V2 { V2(p.x + 70, p.y + 190) } }
+
+public struct Urma: Sendable { var tick: Int, dx: Double, g: Glont }
 
 extension Lupta {
     public var ultimataGata: Bool { !ultimata.activa && ultimata.incarcare >= 1 && (folosiriMax == nil || ultimata.folosiri > 0) }
@@ -21,7 +23,9 @@ extension Lupta {
     public var reincarcare: Double? { ult.reincarcare.map { $0 * (1 - 0.08 * Double(min(Ult.trepte, echipare.ultimataTreapta))) } }
     /// La treapta 5 mai vine o folosire, dar niciodată peste 3.
     public var folosiriMax: Int? { ult.folosiri.map { min(3, $0 + (echipare.ultimataTreapta >= Ult.trepte ? 1 : 0)) } }
-    var putereUlt: Double { nava.damage * (1 + 0.08 * Double(min(Ult.trepte, echipare.ultimataTreapta))) }
+    var putereUlt: Double { nava.damage * (1 + 0.08 * Double(min(Ult.trepte, echipare.ultimataTreapta))) * (1 + 0.4 * Double(are(.amplificare))) }
+    /// Trofeul de aur: ține minte tot ce a tras nava în ultimele 3 secunde.
+    mutating func tineMinte(_ g: Glont) { ecou.append(Urma(tick: tick, dx: g.p.x - nava.x, g: g)); if ecou.count > 72 { ecou.removeFirst(24) } }
     /// Unde stă copia de lumină: în oglindă, pe cealaltă parte a ecranului.
     public var copieX: Double { let d = Ecran.w - nava.x; return abs(d - nava.x) < 34 ? clamp(nava.x + (nava.x < Ecran.w / 2 ? 34 : -34), 14, Ecran.w - 14) : d }
     public var copieActiva: Bool { fel == .dublura && ultimata.pas == .descarca }
@@ -66,7 +70,7 @@ extension Lupta {
         case .aduna: if t >= UltimataActiva.aduna { ultimata.pas = .pauza; ultimata.t = 0; inghet = max(inghet, 4) }
         case .pauza: if t >= UltimataActiva.pauza { ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimataDescarcare); descarca() }
         case .descarca: tineUltimata(t, dt); if t >= fel.tine { ultimata.pas = .stinge; ultimata.t = 0; if fel == .singularitate { implozie() }; evenimente.append(.ultimataFinal) }
-        case .stinge: if t >= UltimataActiva.stinge { ultimata.pas = .liber; if ult.reincarcare == nil { ultimata.incarcare = 0 } }
+        case .stinge: if fel == .ecou { ecou.removeAll(keepingCapacity: true) }; if t >= UltimataActiva.stinge { ultimata.pas = .liber; if ult.reincarcare == nil { ultimata.incarcare = 0 } }
         case .liber: break
         }
     }
@@ -74,6 +78,7 @@ extension Lupta {
     private mutating func descarca() {
         switch fel {
         case .nova: for i in gloante.indices where gloante[i].viu && (gloante[i].p - V2(nava.x, Ecran.navaY)).length < 58 { gloante[i].viu = false }
+        case .ecou: let v = tick - 180; ecou.removeAll { $0.tick < v }
         case .puls: nava.scut = true; nava.scutReface = 0
         case .lancea:
             for i in inamici.indices where inamici[i].expus && abs(inamici[i].p.x - nava.x) < 25 + cat.inamici[inamici[i].tip].raza { inamici[i].scut = 0; raneste(i, putereUlt * 70, inamici[i].p) }
@@ -92,6 +97,9 @@ extension Lupta {
             for i in inamici.indices where inamici[i].expus && abs(inamici[i].p.x - nava.x) < 17 + cat.inamici[inamici[i].tip].raza && inamici[i].p.y > Ecran.navaY { raneste(i, dmg, inamici[i].p) }
             if let b = boss, let at = b.raza(nava.x, 17) { ranesteBoss(dmg * 0.8, at) }
         case .salva: while ultimata.numar < 24, t >= Double(ultimata.numar) * 0.04 { rachetaUlt(ultimata.numar); ultimata.numar += 1 }
+        case .ecou:
+            // aceeași tragere, încă o dată, de două ori mai repede: pleacă de unde este nava acum
+            let n = ecou.count; while ultimata.numar < n, t >= Double(ecou[ultimata.numar].tick - ecou[0].tick) / 120 { var g = ecou[ultimata.numar].g; ultimata.numar += 1; g.p = V2(clamp(nava.x + ecou[ultimata.numar - 1].dx, 4, Ecran.w - 4), Ecran.navaY + 14); g.dmg *= 1.5 * putereUlt / nava.damage; g.varsta = 0; g.tinta = g.fel == .rachete ? tintaLibera(g.p) : -1; pune(g) }
         case .meteori: while ultimata.numar < 18, t >= Double(ultimata.numar) * 0.085 { meteor(); ultimata.numar += 1 }
         case .puls, .supernova:
             // unda se lărgește: atinge fiecare inamic o singură dată, când ajunge la el

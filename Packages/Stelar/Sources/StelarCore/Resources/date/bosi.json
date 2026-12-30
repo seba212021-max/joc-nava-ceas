@@ -1,3 +1,25 @@
 [
- {"id":"straja","nume":"Straja","viata":310,"brat":62,"faze":[["evantai","perdea","lance"],["lance","spirala","evantai","perdea"]],"pauze":[1.5,1.05]}
+ {
+  "id": "straja",
+  "nume": "Warden",
+  "viata": 310,
+  "brat": 62,
+  "faze": [
+   [
+    "evantai",
+    "perdea",
+    "lance"
+   ],
+   [
+    "lance",
+    "spirala",
+    "evantai",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ }
 ]

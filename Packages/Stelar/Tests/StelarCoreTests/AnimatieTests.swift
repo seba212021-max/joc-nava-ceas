@@ -4,7 +4,9 @@ import StelarCore
 @testable import StelarRegie
 
 /// Aceleași liste de desenare pe care le afișează ceasul, verificate cadru cu cadru.
-let tabel: Tabel = { let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Resources/Arta/atlas.json"); return try! Tabel(try! Data(contentsOf: u)) }()
+private let arta = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Resources/Arta")
+func paginaNavei(_ id: String) -> Data { try! Data(contentsOf: arta.appendingPathComponent("nava_\(id).json")) }
+let tabel = try! Tabel(try! Data(contentsOf: arta.appendingPathComponent("atlas.json")), nava: "scanteia", paginaNavei("scanteia"))
 private func ruleaza(_ s: String, _ n: Int, _ f: (Int, Regie) -> Void) { let q = Scenariu(s, tabel); for k in 0..<n { q.cadru(k); f(k, q.r) } }
 private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ultimata_viraj:1:nova", "ultimata_viraj:1:singularitate", "lovitura", "distrugere"]
 
@@ -14,7 +16,7 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         ruleaza(s, s.hasPrefix("joc") ? 3000 : 330) { k, r in
             maxim = max(maxim, r.desene.count); for d in r.desene { let ok = d.x.isFinite && d.y.isFinite && d.sx.isFinite && d.sy.isFinite && d.rot.isFinite && d.c.w <= 4 && d.c.w >= 0 && abs(d.x) < 900 && abs(d.y) < 900; #expect(ok, "\(s) cadrul \(k): \(d)") ; if !ok { return } }
             guard r.lupta.faza != .victorie, let n = r.desene.last(where: { $0.mat == .nava }) else { return }
-            let i = r.corp.firstIndex(of: n.cadru)!, b = i % Regie.viraje, o = i / Regie.viraje
+            let i = r.corp.firstIndex(of: n.cadru)!, b = i % r.viraje, o = i / r.viraje
             // nava stă exact unde spune coroana (rotunjit la pixel), plus tremurul camerei
             #expect(abs(n.x - r.lupta.nava.x) < 5.5)
             if let x = xv, !primul { #expect(abs(n.x - x) < 14 && abs(n.y - yv) < 9, "\(s) cadrul \(k): salt \(n.x - x), \(n.y - yv)"); #expect(abs(b - bv) <= 4 && abs(o - ov) <= 2, "\(s) cadrul \(k): înclinare \(bv)→\(b), aripi \(ov)→\(o)") }
@@ -31,7 +33,7 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
     @Test func raspunsInPrimulCadru() {
         // tragere, înclinare, ultimată și lovitură: ceva se schimbă pe ecran în cel mult două cadre
         let u = Scenariu("ultimata:1:nova", tabel); for k in 0..<90 { u.cadru(k) }; let e = u.r.desene.count; u.r.semnale.removeAll(); u.cadru(90); #expect(u.r.desene.count >= e + 8)
-        let v = Scenariu("viraj", tabel); for k in 0..<73 { v.cadru(k) }; let x = v.r.lupta.nava.x; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(v.r.desene.last { $0.mat == .nava }!.x > x + 4); let b = { v.r.corp.firstIndex(of: v.r.desene.last { $0.mat == .nava }!.cadru)! % Regie.viraje }; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(b() > 10)
+        let v = Scenariu("viraj", tabel); for k in 0..<73 { v.cadru(k) }; let x = v.r.lupta.nava.x; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(v.r.desene.last { $0.mat == .nava }!.x > x + 4); let b = { v.r.corp.firstIndex(of: v.r.desene.last { $0.mat == .nava }!.cadru)! % v.r.viraje }; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(b() > 10)
     }
     @Test func sunetulSiVibratiaVinInCadrulImpactului() {
         let q = Scenariu("lovitura", tabel); for k in 0..<90 { q.cadru(k) }; q.r.semnale.removeAll(); q.r.proba { $0.probaLovitura(V2($0.nava.x - 6, Ecran.navaY + 7)) }; #expect(q.r.semnale.contains { $0.sunet == "scut" && $0.vibratie == .lovitura })
