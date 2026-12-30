@@ -1,12 +1,12 @@
-delta 0.25 viteza 0.5: 0.0 -> 0.71
-delta 0.25 viteza 0.5: 0.71 -> 1.54
-delta 0.5 viteza 1.0: 1.54 -> 3.67
-delta 1.0 viteza 1.0: 3.67 -> 7.96
-delta -1.0 viteza 1.0: 7.96 -> 3.07
-delta 1.0 viteza 3.0: 3.07 -> 9.73
-delta -0.5 viteza 0.5: 9.73 -> 8.09
+delta 0.25 viteza 0.5: 0.0 -> 0.83
+delta 0.25 viteza 0.5: 0.83 -> 1.68
+delta 0.5 viteza 1.0: 1.68 -> 3.97
+delta 1.0 viteza 1.0: 3.97 -> 7.94
+delta -1.0 viteza 1.0: 7.94 -> 3.48
+delta 1.0 viteza 3.0: 3.48 -> 9.78
+delta -0.5 viteza 0.5: 9.78 -> 8.15
 De la coroană la cadru
-medie 22.5 ms
-maxim 127.4 ms
+medie 24.0 ms
+maxim 198.1 ms
 258 citiri
-8.09
+8.15
