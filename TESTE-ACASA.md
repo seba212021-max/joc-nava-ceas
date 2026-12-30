@@ -50,3 +50,18 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] La nivelul 25, bossul apare imediat ce intră, fără pauză și fără piese lipsă.
 - [ ] La un boss, poți lovi separat piesele, iar atacul unei piese rupte dispare.
 - [ ] Scrie-mi primul nivel la care te-ai blocat și de câte ori ai încercat.
+
+## Lumea 2
+
+- [ ] Cristalele care plutesc se deosebesc imediat de inamici, iar reflexia salvelor se înțelege din privire.
+- [ ] Mirrorback, Rockling, Prism și Linker se deosebesc între ei. Observi când Mirrorback ridică oglinda?
+- [ ] La 125, 150, 175 și 200 bossul intră fără pauză. La 200, cristalele care cresc în ultima fază nu acoperă tot ecranul.
+- [ ] La nivelul 101 muzica se schimbă lin, fără pocnet.
+
+## Lumea 3
+
+- [ ] Vezi la timp coloanele albastre ale valului de căldură și ajungi în ele fără să te grăbești. Dacă nu, spune-mi la ce nivel.
+- [ ] Proiectilele portocalii se văd bine peste lavă, mai ales afară, la soare.
+- [ ] Emberling rămas jar pare încă periculos, nu mort. Ușile deschise ale lui Kiln se observă.
+- [ ] La 300, adăpostul care se mișcă poate fi urmărit cu coroana.
+- [ ] La nivelul 201 muzica se schimbă lin.

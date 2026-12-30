@@ -10,6 +10,10 @@ public struct Caldura: Sendable {
     public var peste: Bool { viu && t >= Self.anunt && t < Self.anunt + Self.arde }
     /// Cât de sus a ajuns valul.
     public var front: Double { max(0, min(1, (t - Self.anunt) / Self.urca)) * (Ecran.h + 10) }
+    /// Zona sigură alunecă încet, doar în lupta cu Tiranul solar.
+    var vx = 0.0
+    /// Valul se stinge pe loc, de pildă când bossul cade.
+    mutating func stinge() { if viu { t = max(t, Self.anunt + Self.arde) } }
     public func sigur(_ x: Double, _ marja: Double = 0) -> Bool { loc.contains { abs($0 - x) < lat - marja } }
 }
 
@@ -21,6 +25,8 @@ extension Inamic {
 }
 
 extension Lupta {
+    /// Clipa în care steaua se desprinde: aceeași izbucnire ca la schimbarea fazei.
+    mutating func undaSoare(_ p: V2) { evenimente.append(.bossFaza(boss?.faza ?? 2)) }
     /// Cât trece printr-un Kiln închis.
     static let prinUsi = 0.18
     /// Cât stă jarul unui Emberling înainte să se aprindă din nou.
@@ -28,17 +34,21 @@ extension Lupta {
     static let gravitate = 118.0
 
     /// Pornește un val de căldură cu una sau două zone sigure. Cea mai apropiată se poate atinge fără grabă.
-    mutating func pornesteCaldura(_ zone: Int) {
+    mutating func pornesteCaldura(_ zone: Int, aluneca: Double = 0) {
         guard !caldura.viu else { return }; let a = clamp(nava.x + (zar.unit() < 0.5 ? -1 : 1) * zar.range(30, 74), 42, Ecran.w - 42); var L = [abs(a - nava.x) < 24 ? clamp(a + (nava.x < Ecran.w / 2 ? 56 : -56), 42, Ecran.w - 42) : a]
-        if zone > 1 { let b = L[0] < Ecran.w / 2 ? L[0] + zar.range(74, 96) : L[0] - zar.range(74, 96); L.append(clamp(b, 34, Ecran.w - 34)) }
-        caldura = Caldura(viu: true, t: 0, loc: L); evenimente.append(.caldura(false))
+        if zone > 1 {
+            let d = zar.range(74, 96) * (L[0] < Ecran.w / 2 ? 1 : -1); var b = clamp(L[0] + d, 34, Ecran.w - 34)
+            // a doua zonă nu cade peste navă: valul cere mereu o mișcare
+            if abs(b - nava.x) < Caldura.latime + 2 { b = clamp(L[0] - d, 34, Ecran.w - 34) }; L.append(b)
+        }
+        caldura = Caldura(viu: true, t: 0, loc: L); caldura.vx = L[0] < Ecran.w / 2 ? aluneca : -aluneca; evenimente.append(.caldura(false))
     }
     mutating func pasCaldura(_ dt: Double) {
         if !caldura.viu {
             guard faza == .lupta, boss == nil, let p = nivel.caldura, valUrmator > 0, valUrmator < nivel.valuri.count || viiInVal > 3 else { return }
             caldura.t -= dt; if caldura.t < -p { pornesteCaldura(nivel.nr % 25 < 13 && runda == nil ? 2 : 1) }; return
         }
-        let inainte = caldura.t; caldura.t += dt
+        let inainte = caldura.t; caldura.t += dt; if caldura.vx != 0, caldura.t > 0.5 { let x = caldura.loc[0] + caldura.vx * dt; caldura.loc[0] = clamp(x, 34, Ecran.w - 34) }
         if inainte < Caldura.anunt, caldura.t >= Caldura.anunt { evenimente.append(.caldura(true)) }
         if caldura.peste {
             let f = caldura.front; for i in gloante.indices where gloante[i].viu && gloante[i].p.y < f && !caldura.sigur(gloante[i].p.x) { gloante[i].viu = false; if gloante[i].p.y > 30 { evenimente.append(.ars(gloante[i].p)) } }

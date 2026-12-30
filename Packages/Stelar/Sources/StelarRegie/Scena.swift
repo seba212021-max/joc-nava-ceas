@@ -225,8 +225,8 @@ extension Regie {
             if v < 0 {
                 let p = 0.5 + 0.5 * sin(c.t * (5 + 9 * u)); pun(.lumina, halo, (a0 + b0) / 2 + kx, 0, l / 2 / halfHalo.x * 1.35, (90 + 150 * u) / halfHalo.y, F4(1, 0.17, 0.03, 1) * Float((0.45 + 0.65 * u * u) * (0.75 + 0.25 * p) * k)); pun(.lumina, halo, (a0 + b0) / 2 + kx, -6, l / 2 / halfHalo.x * 1.2, (20 + 26 * u) / halfHalo.y, F4(1, 0.42, 0.10, 1) * Float((0.4 + 0.6 * u) * k))
             } else {
-                let g = Curba.iesire(v / 0.16) * (1 - stins), h = max(30, c.front + 40)
-                for j in 0..<n { let xx = a0 + (Double(j) + 0.5) * pas; var d = Desen(); d.mat = .raza; d.x = xx + kx; d.y = h / 2 - 14; d.sx = pas * 1.9; d.sy = h; d.p = F4(Float(0.98 * g), Float(ceas * 0.8 + Double(j) * 0.37 + xx * 0.01), Float(0.70 * g), 1); d.q = F4(1, 0.34, 0.06, 1); desene.append(d) }
+                let g = Curba.iesire(v / 0.16) * (1 - stins), h = max(40, c.front * 1.55 + 40)
+                for j in 0..<n { let xx = a0 + (Double(j) + 0.5) * pas; var d = Desen(); d.mat = .raza; d.x = xx + kx; d.y = h / 2 - 14; d.sx = pas * 1.9; d.sy = h; d.p = F4(Float(0.98 * g), Float(ceas * 0.8 + Double(j) * 0.37 + xx * 0.01), Float(0.70 * g), 1); d.q = F4(1, 0.34, 0.06, 2); desene.append(d) }
                 pun(.lumina, halo, (a0 + b0) / 2 + kx, c.front - 6, l / 80, 0.5, F4(1, 0.55, 0.18, 1) * Float(0.8 * g * (c.front < Ecran.h ? 1 : 0)))
             }
         }
@@ -244,7 +244,7 @@ extension Regie {
                 if c.vx != 0 { for j in 1...5 { let q = (Double(j) / 5 - (1 - k) * 0.2) * c.vx * c.tine; pun(.lumina, haloMic, c.x + q + kx, 30, 0.42, F4(1, 0.3, 0.36, 1) * Float((0.2 + 0.6 * max(0, sin(ceas * 9 - Double(j) * 0.9))) * k)); pun(.lumina, haloMic, c.x + q + kx, 100, 0.34, F4(1, 0.3, 0.36, 1) * Float((0.15 + 0.4 * max(0, sin(ceas * 9 - Double(j) * 0.9))) * k)) } }
             } else {
                 let v = c.t - c.anunt, g = Curba.iesire(v / 0.07) * (1 - Curba.lin((v - c.tine) / 0.22)); guard g > 0.01 else { continue }
-                if jos { let h = 60 + 120 * Curba.iesire(v / 0.12); var d = Desen(); d.mat = .raza; d.x = c.x + kx; d.y = h / 2 - 10; d.sx = 62; d.sy = h; d.p = F4(Float(g * 0.92), Float(ceas + c.x), Float(0.4 + 0.6 * g), 1); d.q = F4(1, 0.36, 0.07, 1); desene.append(d); pun(.lumina, halo, c.x + kx, 0, 0.6 * g, F4(1, 0.5, 0.2, 1)); pun(.lumina, haloMic, c.x + kx, h - 26, 0.9 * g, F4(1, 0.6, 0.25, 1) * Float(g)); continue }
+                if jos { let h = 80 + 150 * Curba.iesire(v / 0.12); var d = Desen(); d.mat = .raza; d.x = c.x + kx; d.y = h / 2 - 10; d.sx = 62; d.sy = h; d.p = F4(Float(g * 0.92), Float(ceas + c.x), Float(0.4 + 0.6 * g), 1); d.q = F4(1, 0.36, 0.07, 2); desene.append(d); pun(.lumina, halo, c.x + kx, 0, 0.6 * g, F4(1, 0.5, 0.2, 1)); continue }
                 var d = Desen(); d.mat = .raza; d.x = c.x + kx; d.y = sus / 2 - 4; d.sx = 78; d.sy = -(sus + 8); d.p = F4(Float(g * 0.92), Float(ceas), Float(0.4 + 0.7 * g), 1); d.q = F4(1, 0.16, 0.30, 1); desene.append(d); pun(.lumina, halo, c.x + kx, sus + ky, 0.6 * g, F4(1, 0.4, 0.5, 1)); pun(.lumina, halo, c.x + kx, 4, 0.5 * g, F4(1, 0.35, 0.4, 1) * 0.6)
             }
         }

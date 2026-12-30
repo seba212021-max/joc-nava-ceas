@@ -3001,5 +3001,1485 @@
    1.1,
    0.85
   ]
+ },
+ {
+  "id": "topitor",
+  "nume": "Crucible",
+  "familie": "topitor",
+  "major": false,
+  "viata": 310,
+  "raza": 31,
+  "leagan": 42,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "oala_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "oala_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   }
+  ],
+  "faze": [
+   [
+    "bombe",
+    "evantai",
+    "perdea"
+   ],
+   [
+    "evantai",
+    "bombe",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "topitor2",
+  "nume": "Spouted Crucible",
+  "familie": "topitor",
+  "major": false,
+  "viata": 335,
+  "raza": 31,
+  "leagan": 40,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "oala_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "oala_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "jgheab",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 14,
+    "viata": 55,
+    "atac": "eruptie"
+   }
+  ],
+  "faze": [
+   [
+    "eruptie",
+    "evantai",
+    "bombe"
+   ],
+   [
+    "bombe",
+    "eruptie",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "topitor3",
+  "nume": "Slag Crucible",
+  "familie": "topitor",
+  "major": false,
+  "viata": 360,
+  "raza": 31,
+  "leagan": 34,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "oala_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "oala_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "jgheab",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 14,
+    "viata": 55,
+    "atac": "eruptie"
+   },
+   {
+    "cadru": "zgura",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "zgura",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     3.1416,
+     1.1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "sateliti",
+    "bombe",
+    "eruptie"
+   ],
+   [
+    "eruptie",
+    "sateliti",
+    "spirala",
+    "bombe"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "topitor4",
+  "nume": "Grand Crucible",
+  "familie": "topitor",
+  "major": false,
+  "viata": 385,
+  "raza": 31,
+  "leagan": 26,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "oala_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "oala_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 17,
+    "viata": 62,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "jgheab",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 14,
+    "viata": 55,
+    "atac": "eruptie"
+   },
+   {
+    "cadru": "zgura",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "zgura",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "brat_st",
+    "x": -75,
+    "y": 1,
+    "w": 12,
+    "h": 18,
+    "viata": 60,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 75,
+    "y": 1,
+    "w": 12,
+    "h": 18,
+    "viata": 60,
+    "atac": "cleste"
+   }
+  ],
+  "faze": [
+   [
+    "cleste",
+    "sateliti",
+    "bombe"
+   ],
+   [
+    "eruptie",
+    "cleste",
+    "bombe",
+    "sateliti"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "balaur",
+  "nume": "Drake",
+  "familie": "balaur",
+  "major": false,
+  "viata": 310,
+  "raza": 30,
+  "leagan": 38,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "corn_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "corn_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   }
+  ],
+  "faze": [
+   [
+    "fulgere",
+    "evantai",
+    "inel"
+   ],
+   [
+    "evantai",
+    "fulgere",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "balaur2",
+  "nume": "Flame Drake",
+  "familie": "balaur",
+  "major": false,
+  "viata": 335,
+  "raza": 30,
+  "leagan": 36,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "corn_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "corn_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "limba",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "culoar"
+   }
+  ],
+  "faze": [
+   [
+    "culoar",
+    "fulgere",
+    "evantai"
+   ],
+   [
+    "fulgere",
+    "culoar",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "balaur3",
+  "nume": "Winged Drake",
+  "familie": "balaur",
+  "major": false,
+  "viata": 360,
+  "raza": 30,
+  "leagan": 28,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "corn_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "corn_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "limba",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "culoar"
+   },
+   {
+    "cadru": "aripa_st",
+    "x": -76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "jeraci"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "jeraci"
+   }
+  ],
+  "faze": [
+   [
+    "jeraci",
+    "culoar",
+    "fulgere"
+   ],
+   [
+    "fulgere",
+    "jeraci",
+    "evantai",
+    "culoar"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "balaur4",
+  "nume": "Elder Drake",
+  "familie": "balaur",
+  "major": false,
+  "viata": 385,
+  "raza": 30,
+  "leagan": 26,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "corn_st",
+    "x": -50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "corn_dr",
+    "x": 50,
+    "y": -6,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "limba",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "culoar"
+   },
+   {
+    "cadru": "aripa_st",
+    "x": -76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "jeraci"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "jeraci"
+   },
+   {
+    "cadru": "gheara_st",
+    "x": -24,
+    "y": -37,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "eruptie"
+   },
+   {
+    "cadru": "gheara_dr",
+    "x": 24,
+    "y": -37,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "eruptie"
+   }
+  ],
+  "faze": [
+   [
+    "eruptie",
+    "jeraci",
+    "fulgere"
+   ],
+   [
+    "culoar",
+    "eruptie",
+    "jeraci",
+    "fulgere"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "turbina",
+  "nume": "Turbine",
+  "familie": "turbina",
+  "major": false,
+  "viata": 310,
+  "raza": 31,
+  "leagan": 40,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "priza_st",
+    "x": -51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "priza_dr",
+    "x": 51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   }
+  ],
+  "faze": [
+   [
+    "spirala",
+    "evantai",
+    "culoar"
+   ],
+   [
+    "evantai",
+    "spirala",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "turbina2",
+  "nume": "Coned Turbine",
+  "familie": "turbina",
+  "major": false,
+  "viata": 335,
+  "raza": 31,
+  "leagan": 40,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "priza_st",
+    "x": -51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "priza_dr",
+    "x": 51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "con",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "sateliti"
+   }
+  ],
+  "faze": [
+   [
+    "sateliti",
+    "evantai",
+    "spirala"
+   ],
+   [
+    "spirala",
+    "sateliti",
+    "culoar"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "turbina3",
+  "nume": "Rotor Turbine",
+  "familie": "turbina",
+  "major": false,
+  "viata": 360,
+  "raza": 31,
+  "leagan": 34,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "priza_st",
+    "x": -51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "priza_dr",
+    "x": 51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "con",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "sateliti"
+   },
+   {
+    "cadru": "rotor",
+    "x": 0,
+    "y": 2,
+    "w": 13,
+    "h": 13,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     72,
+     0,
+     1.3
+    ]
+   },
+   {
+    "cadru": "rotor",
+    "x": 0,
+    "y": 2,
+    "w": 13,
+    "h": 13,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     72,
+     3.1416,
+     1.3
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "inel",
+    "sateliti",
+    "spirala"
+   ],
+   [
+    "sateliti",
+    "inel",
+    "evantai",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "turbina4",
+  "nume": "Master Turbine",
+  "familie": "turbina",
+  "major": false,
+  "viata": 385,
+  "raza": 31,
+  "leagan": 26,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "priza_st",
+    "x": -51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "priza_dr",
+    "x": 51,
+    "y": -4,
+    "w": 12,
+    "h": 16,
+    "viata": 62,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "con",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "sateliti"
+   },
+   {
+    "cadru": "rotor",
+    "x": 0,
+    "y": 2,
+    "w": 13,
+    "h": 13,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     72,
+     0,
+     1.3
+    ]
+   },
+   {
+    "cadru": "rotor",
+    "x": 0,
+    "y": 2,
+    "w": 13,
+    "h": 13,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     72,
+     3.1416,
+     1.3
+    ]
+   },
+   {
+    "cadru": "evacuare_st",
+    "x": -76,
+    "y": 0,
+    "w": 12,
+    "h": 16,
+    "viata": 60,
+    "atac": "matura"
+   },
+   {
+    "cadru": "evacuare_dr",
+    "x": 76,
+    "y": 0,
+    "w": 12,
+    "h": 16,
+    "viata": 60,
+    "atac": "matura"
+   }
+  ],
+  "faze": [
+   [
+    "matura",
+    "inel",
+    "sateliti"
+   ],
+   [
+    "spirala",
+    "matura",
+    "sateliti",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "pasare",
+  "nume": "Cinderwing",
+  "familie": "pasare",
+  "major": false,
+  "viata": 310,
+  "raza": 26,
+  "leagan": 40,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "pana_st",
+    "x": -53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "pana_dr",
+    "x": 53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   }
+  ],
+  "faze": [
+   [
+    "ploaie",
+    "evantai",
+    "poarta"
+   ],
+   [
+    "evantai",
+    "ploaie",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "pasare2",
+  "nume": "Beaked Cinderwing",
+  "familie": "pasare",
+  "major": false,
+  "viata": 335,
+  "raza": 26,
+  "leagan": 38,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "pana_st",
+    "x": -53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "pana_dr",
+    "x": 53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "cioc",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "ploaie",
+    "evantai"
+   ],
+   [
+    "ploaie",
+    "lance",
+    "poarta"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "pasare3",
+  "nume": "Tailed Cinderwing",
+  "familie": "pasare",
+  "major": false,
+  "viata": 360,
+  "raza": 26,
+  "leagan": 32,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "pana_st",
+    "x": -53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "pana_dr",
+    "x": 53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "cioc",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "coada_st",
+    "x": -26,
+    "y": -35,
+    "w": 8,
+    "h": 14,
+    "viata": 45,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "coada_dr",
+    "x": 26,
+    "y": -35,
+    "w": 8,
+    "h": 14,
+    "viata": 45,
+    "atac": "bombe"
+   }
+  ],
+  "faze": [
+   [
+    "bombe",
+    "lance",
+    "ploaie"
+   ],
+   [
+    "lance",
+    "bombe",
+    "evantai",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "pasare4",
+  "nume": "Firebird",
+  "familie": "pasare",
+  "major": false,
+  "viata": 385,
+  "raza": 26,
+  "leagan": 26,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "pana_st",
+    "x": -53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "pana_dr",
+    "x": 53,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 62,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "cioc",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "coada_st",
+    "x": -26,
+    "y": -35,
+    "w": 8,
+    "h": 14,
+    "viata": 45,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "coada_dr",
+    "x": 26,
+    "y": -35,
+    "w": 8,
+    "h": 14,
+    "viata": 45,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "ou",
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 13,
+    "viata": 42,
+    "atac": "jeraci",
+    "orbita": [
+     78,
+     0,
+     1.2
+    ]
+   },
+   {
+    "cadru": "ou",
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 13,
+    "viata": 42,
+    "atac": "jeraci",
+    "orbita": [
+     78,
+     3.1416,
+     1.2
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "jeraci",
+    "bombe",
+    "ploaie"
+   ],
+   [
+    "lance",
+    "jeraci",
+    "bombe",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "rafinarie",
+  "nume": "Refinery Core",
+  "familie": "rafinarie",
+  "major": true,
+  "viata": 450,
+  "raza": 33,
+  "leagan": 20,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "arzator",
+    "x": 0,
+    "y": -36,
+    "w": 13,
+    "h": 14,
+    "viata": 90,
+    "atac": "eruptie"
+   },
+   {
+    "cadru": "cos_st",
+    "x": -31,
+    "y": -30,
+    "w": 8,
+    "h": 15,
+    "viata": 65,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "cos_dr",
+    "x": 31,
+    "y": -30,
+    "w": 8,
+    "h": 15,
+    "viata": 65,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "siloz_st",
+    "x": -70,
+    "y": 1,
+    "w": 12,
+    "h": 17,
+    "viata": 80,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "siloz_dr",
+    "x": 70,
+    "y": 1,
+    "w": 12,
+    "h": 17,
+    "viata": 80,
+    "atac": "bombe"
+   }
+  ],
+  "faze": [
+   [
+    "eruptie",
+    "evantai",
+    "bombe"
+   ],
+   [
+    "fulgere",
+    "bombe",
+    "culoar"
+   ],
+   [
+    "flux",
+    "eruptie",
+    "bombe",
+    "fulgere"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "caldera",
+  "nume": "The Caldera",
+  "familie": "caldera",
+  "major": true,
+  "viata": 480,
+  "raza": 32,
+  "leagan": 20,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "vulcan_st",
+    "x": -68,
+    "y": 0,
+    "w": 15,
+    "h": 15,
+    "viata": 80,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "vulcan_dr",
+    "x": 68,
+    "y": 0,
+    "w": 15,
+    "h": 15,
+    "viata": 80,
+    "atac": "bombe"
+   },
+   {
+    "cadru": "dop",
+    "x": 0,
+    "y": -39,
+    "w": 11,
+    "h": 15,
+    "viata": 85,
+    "atac": "eruptie"
+   },
+   {
+    "cadru": "bomba",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "sateliti",
+    "orbita": [
+     84,
+     0,
+     0.9
+    ]
+   },
+   {
+    "cadru": "bomba",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "sateliti",
+    "orbita": [
+     84,
+     3.1416,
+     0.9
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "bombe",
+    "evantai",
+    "eruptie"
+   ],
+   [
+    "sateliti",
+    "bombe",
+    "flux"
+   ],
+   [
+    "eruptie",
+    "jeraci",
+    "bombe",
+    "flux",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "urias",
+  "nume": "Forge Giant",
+  "familie": "urias",
+  "major": true,
+  "viata": 500,
+  "raza": 34,
+  "leagan": 18,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "clesti",
+    "x": -76,
+    "y": -6,
+    "w": 14,
+    "h": 19,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "ciocan",
+    "x": 76,
+    "y": -6,
+    "w": 15,
+    "h": 19,
+    "viata": 85,
+    "atac": "matura"
+   },
+   {
+    "cadru": "nicovala",
+    "x": 0,
+    "y": -41,
+    "w": 14,
+    "h": 10,
+    "viata": 85,
+    "atac": "flux"
+   },
+   {
+    "cadru": "umar_st",
+    "x": -34,
+    "y": -33,
+    "w": 8,
+    "h": 16,
+    "viata": 65,
+    "atac": "lance"
+   },
+   {
+    "cadru": "umar_dr",
+    "x": 34,
+    "y": -33,
+    "w": 8,
+    "h": 16,
+    "viata": 65,
+    "atac": "lance"
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "evantai",
+    "cleste"
+   ],
+   [
+    "matura",
+    "flux",
+    "bombe"
+   ],
+   [
+    "eruptie",
+    "cleste",
+    "flux",
+    "sateliti",
+    "lance"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "tiran",
+  "nume": "Solar Tyrant",
+  "familie": "tiran",
+  "major": true,
+  "viata": 560,
+  "raza": 32,
+  "leagan": 18,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "raza_st",
+    "x": -70,
+    "y": 0,
+    "w": 15,
+    "h": 18,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "raza_dr",
+    "x": 70,
+    "y": 0,
+    "w": 15,
+    "h": 18,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "scanteie_st",
+    "x": -29,
+    "y": -35,
+    "w": 9,
+    "h": 14,
+    "viata": 70,
+    "atac": "sateliti"
+   },
+   {
+    "cadru": "scanteie_dr",
+    "x": 29,
+    "y": -35,
+    "w": 9,
+    "h": 14,
+    "viata": 70,
+    "atac": "sateliti"
+   },
+   {
+    "cadru": "sceptru",
+    "x": 0,
+    "y": -43,
+    "w": 10,
+    "h": 17,
+    "viata": 90,
+    "atac": "lance"
+   },
+   {
+    "cadru": "planeta",
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 12,
+    "viata": 50,
+    "atac": "bombe",
+    "orbita": [
+     88,
+     0,
+     1
+    ]
+   },
+   {
+    "cadru": "planeta",
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 12,
+    "viata": 50,
+    "atac": "bombe",
+    "orbita": [
+     88,
+     3.1416,
+     1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "sateliti",
+    "evantai"
+   ],
+   [
+    "flux",
+    "bombe",
+    "cleste",
+    "eruptie"
+   ],
+   [
+    "soare",
+    "sateliti",
+    "bombe",
+    "evantai",
+    "cleste"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
  }
 ]

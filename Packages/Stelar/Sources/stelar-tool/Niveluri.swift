@@ -1,13 +1,14 @@
 import Foundation
 import StelarCore
 
-/// Face nivelurile din șabloane de valuri scrise de mână și le reglează jucându-le cu robotul. Rezultatul este `lumea1.json` și `lumea2.json`; jocul doar le citește.
+/// Face nivelurile din șabloane de valuri scrise de mână și le reglează jucându-le cu robotul. Rezultatul sunt fișierele `lumea1.json`, `lumea2.json` și următoarele; jocul doar le citește.
 enum Niveluri {
     /// Un șablon: grupuri care intră unul după altul. Mărimea crește cu nivelul (`g` = 0…1).
     static func sablon(_ id: String, _ g: Double) -> [(String, Int, String, String)] {
         func n(_ a: Double, _ b: Double, _ k: Double = 1) -> Int { max(2, Int(((a + (b - a) * g) * k).rounded())) }
         func R(_ k: Double = 1) -> Int { n(14, 24, k) }; func T(_ k: Double = 1) -> Int { n(3, 6, k) }; func K(_ k: Double = 1) -> Int { n(4, 8, k) }; func S(_ k: Double = 1) -> Int { n(3, 6, k) }; func M(_ k: Double = 1) -> Int { n(4, 8, k) }; func D(_ k: Double = 1) -> Int { n(4, 7, k) }; func B(_ k: Double = 1) -> Int { n(3, 6, k) }
         func O(_ k: Double = 1) -> Int { n(3, 6, k) }; func P(_ k: Double = 1) -> Int { n(4, 8, k) }; func X(_ k: Double = 1) -> Int { n(2, 5, k) }; func L(_ k: Double = 1) -> Int { n(4, 8, k) / 2 * 2 }
+        func C(_ k: Double = 1) -> Int { n(3, 6, k) }; func J(_ k: Double = 1) -> Int { n(4, 8, k) }; func Z(_ k: Double = 1) -> Int { n(3, 6, k) }; func U(_ k: Double = 1) -> Int { n(3, 6, k) }
         switch id {
         case "roi": return [("roi", R(), "arc", "sus")]
         case "val": return [("roi", R(), "unda", "stanga")]
@@ -47,6 +48,22 @@ enum Niveluri {
         case "cusatura": return [("legat", L(0.8), "linie", "dreapta"), ("reparator", 2, "linie", "sus"), ("geoda", P(0.6), "v", "sus")]
         case "bijuterii": return [("oglinda", O(0.6), "v", "sus"), ("geoda", P(0.6), "arc", "stanga"), ("prisma", X(0.6), "linie", "sus")]
         case "vartejul": return [("teleportat", B(0.6), "arc", "sus"), ("legat", L(0.6), "linie", "sus"), ("geoda", P(0.5), "v", "dreapta")]
+        // lumea 3
+        case "cenusari": return [("cenusa", C(), "linie", "sus")]
+        case "ploaie": return [("cenusa", C(0.8), "arc", "sus"), ("roi", R(0.7), "v", "stanga")]
+        case "mortiere": return [("scutier", S(0.7), "linie", "sus"), ("cenusa", C(0.8), "arc", "sus")]
+        case "jar": return [("jaratic", J(), "v", "sus")]
+        case "vatra": return [("jaratic", J(0.8), "arc", "dreapta"), ("kamikaze", K(0.6), "v", "sus")]
+        case "taciuni": return [("jaratic", J(0.8), "cerc", "sus"), ("cenusa", C(0.7), "linie", "sus")]
+        case "presiune": return [("cazan", Z(), "linie", "sus")]
+        case "sirena": return [("cazan", Z(0.8), "arc", "sus"), ("roi", R(0.8), "doua", "dreapta")]
+        case "supape": return [("cazan", Z(0.7), "linie", "sus"), ("jaratic", J(0.7), "unda", "stanga")]
+        case "furnale": return [("cuptor", U(), "linie", "sus")]
+        case "usi": return [("cuptor", U(0.8), "linie", "sus"), ("cenusa", C(0.6), "arc", "sus")]
+        case "turnatorie": return [("cuptor", U(0.7), "linie", "sus"), ("cazan", Z(0.6), "arc", "sus"), ("roi", R(0.6), "v", "dreapta")]
+        case "schimb": return [("cuptor", U(0.7), "linie", "sus"), ("reparator", 2, "linie", "sus"), ("jaratic", J(0.7), "v", "sus")]
+        case "topitorie": return [("cenusa", C(0.6), "v", "sus"), ("jaratic", J(0.6), "arc", "stanga"), ("cazan", Z(0.6), "linie", "sus")]
+        case "eruptie": return [("cuptor", U(0.6), "linie", "sus"), ("kamikaze", K(0.7), "v", "sus"), ("cenusa", C(0.6), "arc", "sus")]
         default: fatalError("Lipsește șablonul \(id)")
         }
     }
@@ -248,29 +265,132 @@ enum Niveluri {
         198 Arrhythmia|plasa ambuscada cariera bijuterii
         199 Outer Chamber|vartejul haos vitraliu asalt
         200 !Heart of the Belt|bijuterii plasa spital
+        201 Landfall|roi val cleste roata
+        202 Heat Haze|coloane cleste lanci val
+        203 Black Sand|celule mine roata sageata
+        204 Shoreline Drill|asalt atelier roire baterie
+        205 !Crucible|cleste lanci celule
+        206 First Sparks|roi cenusari val cenusari
+        207 Falling Ash|ploaie coloane cenusari lanci
+        208 Mortar Line|mortiere roata ploaie celule
+        209 Smokestacks|mortiere fantome ploaie asalt
+        210 !Spouted Crucible|cenusari cleste zid
+        211 Still Warm|jar roi jar val
+        212 Second Life|jar ploaie vatra coloane
+        213 Fire Walk|vatra taciuni mine jar
+        214 Hot Coals|taciuni mortiere vatra asalt
+        215 !Slag Crucible|jar lanci ploaie
+        216 Under Pressure|presiune roi val presiune
+        217 Red Needle|sirena jar presiune cleste
+        218 Safety Valve|supape ploaie sirena lanci
+        219 Overboil|supape taciuni sirena asalt
+        220 !Grand Crucible|presiune vatra mortiere
+        221 Open Doors|furnale roi furnale val
+        222 Shift Change|usi jar furnale coloane
+        223 Night Pour|usi sirena schimb roire
+        224 Full Production|turnatorie eruptie topitorie asalt
+        225 !Refinery Core|furnale supape ploaie
+        226 Pipe Dream|val coloane cenusari roi
+        227 Catwalk|gard jar sirena cleste
+        228 Storage Tanks|supape reflex furnale lanci
+        229 Crude Awakening|topitorie spital usi asalt
+        230 !Drake|presiune jar cleste
+        231 Loading Bay|roata val ploaie roi
+        232 Leak Detection|celule sirena vatra coloane
+        233 Hard Hats|zid mortiere jar furnale
+        234 Flash Point|eruptie fantome turnatorie asalt
+        235 !Flame Drake|usi lanci cenusari
+        236 Coolant|coloane jar roi cleste
+        237 Blind Corner|ambuscada presiune ploaie roire
+        238 Double Shift|schimb sirena mortiere val
+        239 Burn Rate|topitorie haos eruptie asalt
+        240 !Winged Drake|supape testudo jar
+        241 Bright Pipes|val cenusari roata sirena
+        242 Rivet Rain|prisme vatra furnale lanci
+        243 Black Gold|capcana usi taciuni cleste
+        244 Refined Taste|turnatorie plasa schimb asalt
+        245 !Elder Drake|mortiere supape fantome
+        246 Quiet Valves|roi coloane jar val
+        247 Tight Gauge|presiune galerie ploaie celule
+        248 Steam and Steel|sirena zid eruptie vatra
+        249 Last Tank Farm|topitorie turnatorie haos asalt
+        250 !The Caldera|usi taciuni sirena
+        251 Into the Canyon|val roi cenusari roata
+        252 Hexagons|furnale coloane jar cleste
+        253 Lavafall|ploaie supape lanci vatra
+        254 Between Two Streams|eruptie gard taciuni asalt
+        255 !Turbine|sirena cleste cenusari
+        256 Updraft|roata jar val coloane
+        257 Basalt Organ|mortiere presiune roire reflex
+        258 Slipstream|sageata usi vatra ploaie
+        259 Boiling Point|topitorie ambuscada supape asalt
+        260 !Coned Turbine|furnale jar mine
+        261 Red Dust|coloane cenusari cleste roi
+        262 Narrow Banks|lanci sirena taciuni celule
+        263 Undercurrent|schimb ploaie fantome jar
+        264 Rockfall|eruptie testudo turnatorie asalt
+        265 !Rotor Turbine|presiune mortiere vatra
+        266 Glass Beach|val prisme roi jar
+        267 Kiln Row|furnale usi coloane sirena
+        268 Backdraft|supape haos ploaie lanci
+        269 Deep Heat|topitorie gard eruptie asalt
+        270 !Master Turbine|turnatorie jar zid
+        271 Ribbon of Fire|roi cenusari roata cleste
+        272 Old Flow|vatra celule presiune mortiere
+        273 Crossing|usi plasa taciuni roire
+        274 Canyon Mouth|eruptie turnatorie topitorie asalt
+        275 !Forge Giant|schimb sirena ploaie
+        276 Edge of the Star|val coloane jar roi
+        277 Prominence|cenusari sirena lanci furnale
+        278 Solar Wind|vatra ploaie fantome cleste
+        279 Half a Sphere|turnatorie spital eruptie asalt
+        280 !Cinderwing|presiune taciuni roata
+        281 White Heat|roata val cenusari cleste
+        282 Panel Seven|usi reflex jar coloane
+        283 Magnetic Loops|supape mortiere vatra roire
+        284 Overexposed|topitorie haos schimb asalt
+        285 !Beaked Cinderwing|furnale ploaie lanci
+        286 Corona|coloane jar val sirena
+        287 Sunspot|ambuscada presiune usi celule
+        288 Burning Feathers|vatra eruptie zid ploaie
+        289 No Shade|turnatorie plasa topitorie asalt
+        290 !Tailed Cinderwing|taciuni sirena mortiere
+        291 Soft Light|roi cenusari val jar
+        292 Flare Season|ploaie furnale fantome lanci
+        293 Unfinished Shell|gard supape usi vatra
+        294 Terminal Bloom|haos turnatorie eruptie asalt
+        295 !Firebird|schimb taciuni presiune
+        296 Last Cool Breath|val roata cenusari coloane
+        297 Straight Into It|sirena usi mortiere jar
+        298 Crown Fire|topitorie testudo vatra eruptie
+        299 The Throne Road|turnatorie haos supape asalt
+        300 !Solar Tyrant|eruptie taciuni furnale
         """
         var r: [Int: (String, String)] = [:]; for l in t.split(separator: "\n") { let q = l.split(separator: "|"), s = q[0].firstIndex(of: " ")!; r[Int(q[0][..<s])!] = (String(q[0][q[0].index(after: s)...]), String(q[1])) }; return r
     }()
     static let bosi = ["straja", "titan", "matca", "leviatan", "secera", "gemenii", "furtuna", "neagra"], bosi2 = ["fateta", "spargator", "carabus", "candelabru", "tesatoare", "idol", "manta", "inima"]
+    static let bosi3 = ["topitor", "rafinarie", "balaur", "caldera", "turbina", "urias", "pasare", "tiran"], lumi = [bosi, bosi2, bosi3]
+    /// Lumea 3: la câte secunde vine un val de căldură. După boss rar, apoi tot mai des; uneori deloc, ca să se vadă inamicii.
+    static func caldura(_ n: Int) -> Double? { guard n > 200, n <= 300 else { return nil }; let l = n - 200; if l % 5 == 0 { return l % 10 == 0 ? 15 : nil }; let k = [15.0, 13, l % 25 < 12 && l > 5 ? 0 : 12, 10][(l - 1) % 5]; return k > 0 ? k : nil }
     /// Lumea 2: câte cristale plutesc. După boss unul singur, apoi din ce în ce mai multe până la următorul; uneori niciunul.
-    static func cristale(_ n: Int) -> Int? { guard n > 100 else { return nil }; let l = n - 100, k = n % 5 == 0 ? 1 + l / 10 % 2 : [1, 2, l % 25 < 12 ? 0 : 2, 3][(l - 1) % 5]; return k > 0 ? k : nil }
+    static func cristale(_ n: Int) -> Int? { guard n > 100, n <= 200 else { return nil }; let l = n - 100, k = n % 5 == 0 ? 1 + l / 10 % 2 : [1, 2, l % 25 < 12 ? 0 : 2, 3][(l - 1) % 5]; return k > 0 ? k : nil }
 
     /// Ciorna: șabloanele pe rând, iar dacă e nevoie de mai multe grupuri, încă o dată, dinspre cealaltă parte și ceva mai pline.
     static func ciorna(_ n: Int, grupuri G: Int) -> Nivel {
-        let (nume, s) = lista[n]!, g = n <= 100 ? pow(Double(n - 6) / 94, 0.7) : 0.55 + 0.45 * pow(Double(n - 101) / 99, 0.8), sef = n % 5 == 0, k = (n - 1) % 100 / 25, B = n <= 100 ? bosi : bosi2, treapta = (n - 1) % 25 / 5; var V: [Val] = [], z = Zar(UInt64(n) &* 104729 &+ 7)
+        let (nume, s) = lista[n]!, g = n <= 100 ? pow(Double(n - 6) / 94, 0.7) : min(0.72, 0.45 + 0.1 * Double((n - 1) / 100)) + 0.45 * pow(Double((n - 1) % 100) / 99, 0.8) * (n > 200 ? 0.9 : 1), sef = n % 5 == 0, k = (n - 1) % 100 / 25, B = lumi[(n - 1) / 100], treapta = (n - 1) % 25 / 5; var V: [Val] = [], z = Zar(UInt64(n) &* 104729 &+ 7)
         let ids = s.split(separator: " ").map(String.init)
         for i in 0..<30 { if i >= (sef ? 3 : 4) && V.count >= G { break }; let id = ids[(i + i / ids.count) % ids.count]; for (j, q) in sablon(id, g).enumerated() {
             let c = V.count, inv = z.below(2) == 0; let intrare = !inv ? q.3 : q.3 == "stanga" ? "dreapta" : q.3 == "dreapta" ? "stanga" : "sus"
-            V.append(Val(tip: q.0, nr: min(26, Int((Double(q.1) * (i >= ids.count ? 1.12 : 1)).rounded())), forma: q.2, intrare: intrare, y: ["tunar", "scutier", "reparator", "prisma"].contains(q.0) ? 204 : q.0 == "mina" ? 178 : [186.0, 192, 198][z.below(3)], plonjeu: ((2.3 - 0.9 * g - 0.08 * Double(min(i, 7))) * 100).rounded() / 100, pana: c == 0 ? 0 : j > 0 ? 10 + Int(8 * g) : 4 + min(i, 5) + Int(6 * g)))
+            V.append(Val(tip: q.0, nr: min(26, Int((Double(q.1) * (i >= ids.count ? 1.12 : 1)).rounded())), forma: q.2, intrare: intrare, y: ["tunar", "scutier", "reparator", "prisma", "cuptor", "cazan"].contains(q.0) ? 204 : q.0 == "mina" ? 178 : [186.0, 192, 198][z.below(3)], plonjeu: (((n > 200 ? 2.0 : 2.3) - 0.9 * g - 0.08 * Double(min(i, 7))) * 100).rounded() / 100, pana: c == 0 ? 0 :  j > 0 ? 10 + Int(8 * g) : 4 + min(i, 5) + Int(6 * g)))
         } }
         let id = !sef ? nil : treapta == 4 ? B[k * 2 + 1] : B[k * 2] + (treapta == 0 ? "" : "\(treapta + 1)")
-        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n))
+        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n), caldura: caldura(n))
     }
     struct Masurat { var reusit = 0.0, timp = 0.0, stele = 0.0, curat = 0.0 }
     /// Joacă nivelul de `m` ori, cu echipamentul pe care îl are de obicei un jucător ajuns acolo.
     static func proba(_ v: Nivel, _ f: Robot.Fel, _ m: Int, _ E: [[Echipare]], _ s0: Int = 0, slab: Bool = false) -> Masurat {
         let c = Catalog.comun.cu(niveluri: [v]); var r = Masurat(), T: [Double] = []
-        for k in 0..<m { var e = E[k % E.count][min(v.nr, 200) - 1]; if slab { e.damage /= 2; e.atac /= 2; e.viata /= 2; e.armaTreapta /= 2 }; let q = Robot.joaca(nivel: v.nr, f, seed: UInt64(k + 1 + s0), echipare: e, cat: c); if q.victorie { r.reusit += 1; T.append(q.timp); if q.faraLovitura { r.curat += 1 } }; r.stele += Double(q.stele) }
+        for k in 0..<m { var e = E[k % E.count][min(v.nr, 500) - 1]; if slab { e.damage /= 2; e.atac /= 2; e.viata /= 2; e.armaTreapta /= 2 }; let q = Robot.joaca(nivel: v.nr, f, seed: UInt64(k + 1 + s0), echipare: e, cat: c); if q.victorie { r.reusit += 1; T.append(q.timp); if q.faraLovitura { r.curat += 1 } }; r.stele += Double(q.stele) }
         r.timp = T.isEmpty ? 200 : T.sorted()[T.count / 2]; r.reusit /= Double(m); r.stele /= Double(m); r.curat /= Double(m); return r
     }
     static func tinta(_ n: Int) -> (timp: Double, reusit: Double) {
@@ -286,7 +406,7 @@ enum Niveluri {
             let m = proba(v, .mediu, 20, E, k * 7), c = abs(log(m.timp / t.timp)) * 2 + abs(m.reusit - t.reusit) * 1.5
             if c < cost { cost = c; bun = v }; if c < 0.16 { break }
             // întâi durata, din viață; apoi greutatea, din ritmul focului. Un nivel prea greu nu are voie să fie și lung.
-            v.viata = min(sus, max(jos, v.viata * pow(max(0.6, min(1.7, t.timp / m.timp)), m.reusit < 0.4 ? 1.4 : 1.1) * (m.reusit < t.reusit - 0.2 ? 0.92 : 1))); v.foc = min(2.3, max(0.7, v.foc * (1 + (m.reusit - t.reusit) * (n > 100 ? 1.1 : 0.45))))
+            v.viata = min(sus, max(jos, v.viata * pow(max(0.6, min(1.7, t.timp / m.timp)), m.reusit < 0.4 ? 1.4 : 1.1) * (m.reusit < t.reusit - 0.2 ? 0.92 : 1))); v.foc = min(n > 200 ? 3.2 : 2.3, max(0.7, v.foc * (1 + (m.reusit - t.reusit) * (n > 100 ? 1.1 : 0.45))))
         }
         // proba finală este cea din raport, cu alte semințe; cât timp nu o trece, nivelul se mai înmoaie
         for _ in 0..<8 { let (ok, m) = proba2(bun, E); if ok { break }; if m.timp < (sef ? 58 : 34) { bun.viata *= 1.06 } else { bun.viata *= 0.94 }; bun.foc = max(0.7, bun.foc * 0.93) }
@@ -299,7 +419,7 @@ enum Niveluri {
         return (String(format: "%3d %@ grupuri %2d viață %5.2f foc %4.2f  începător %3.0f%%  mediu %3.0f%% %3.0f s  bun %3.0f%% %3.0f s  jumătate din trepte %3.0f%%  stele %.1f %@", v.nr, v.nume.padding(toLength: 18, withPad: " ", startingAt: 0), v.valuri.count, v.viata, v.foc, a.reusit * 100, b.reusit * 100, b.timp, c.reusit * 100, c.timp, s.reusit * 100, b.stele, ok ? "" : "  <<<"), ok)
     }
     private static func proba2(_ v: Nivel, _ E: [[Echipare]]) -> (Bool, Masurat) { var q = v; q.viata = (v.viata * 100).rounded() / 100; q.foc = (v.foc * 100).rounded() / 100; return (verifica(q, E).1, proba(q, .mediu, 24, E, 200)) }
-    static func echipamente() -> [[Echipare]] { (1...5).map { Simulare.echipamente(seed: UInt64($0), la: 200) } }
+    static func echipamente() -> [[Echipare]] { (1...5).map { Simulare.echipamente(seed: UInt64($0), la: 500) } }
 
     static func ruleaza(_ out: String, _ de: Int, _ la: Int) {
         let E = echipamente(), vechi = Catalog.comun.niveluri.filter { ($0.nr - 1) / 100 == (la - 1) / 100 }; var L = vechi.filter { $0.nr < de || $0.nr > la }; let lock = NSLock()

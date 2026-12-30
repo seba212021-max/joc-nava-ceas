@@ -1,4 +1,4 @@
-// Fascicul de plasmă, strat aditiv. a_p = grosime 0…1, timp, intensitate, asprime; a_q = culoare, opacitate
+// Fascicul de plasmă, strat aditiv. a_p = grosime 0…1, timp, intensitate, asprime; a_q = culoare, opacitate; opacitate 2 = flacără, cu vârful rupt în limbi
 void main() {
     float x = (v_tex_coord.x * 2.0 - 1.0);
     float y = v_tex_coord.y;
@@ -16,5 +16,7 @@ void main() {
     float fer = 1.0 - x * x; fer = fer * fer;
     vec3 c = vec3(1.0) * (miez + vine * corp * 0.38) + a_q.rgb * (corp * 0.80 + fir * 0.75) + a_q.rgb * a_q.rgb * (manta * 0.55);
     float cap = smoothstep(0.0, 0.05, y);
-    gl_FragColor = vec4(c * a_p.z * cap * fer * a_q.a, 1.0);
+    float limba = 1.0 - smoothstep(0.52, 0.86, y + abs(x) * 0.22 + (n2 - 0.4) * 0.55);
+    float varf = mix(1.0, limba, step(1.5, a_q.a));
+    gl_FragColor = vec4(c * a_p.z * cap * fer * varf * min(a_q.a, 1.0), 1.0);
 }

@@ -57,3 +57,13 @@
 - La nivelurile 101–200 reglajul poate ridica viața inamicilor de cel mult 3,2 ori față de bază (în lumea 1: 1,6), fiindcă armele de atunci sunt mult mai puternice. Un începător trece cam 60–100% dintre nivelurile obișnuite și 12–75% dintre boși la prima încercare.
 - Muzica fiecărei lumi are aceleași patru straturi, dar alt tempo, altă tonalitate și alte instrumente (lumea 1: la minor, 132; lumea 2: re minor, 124, cu clopote de sticlă). Se citește în fundal când se schimbă lumea; în memorie rămâne una singură.
 - Harta mică de reflexii este schimbată odată cu lumea, într-o singură uniformă folosită de toate metalele, fără să se compileze ceva din nou.
+
+## Lumea 3: căldura
+
+- Un val de căldură se anunță 1,8 s: jos se încinge totul, iar coloanele răcoroase, albastre, arată unde scapi. Cât ține anunțul inamicii nu trag, deci ai de rezolvat o singură problemă. Valul arde și proiectilele lor. O zonă sigură nu apare niciodată peste navă: mereu trebuie să te miști, dar la o distanță la care ajunge o mână obișnuită.
+- Valurile vin la 9–15 s, mai rar după boss, iar în unele niveluri lipsesc, ca să se vadă inamicii.
+- Cinder aruncă jar în arc, cu locul căderii marcat. Emberling, doborât prima dată, rămâne jar 3,2 s; dacă nu îl lovești iar, se aprinde din nou, o singură dată. Boiler strânge presiune: după 11 s o varsă în inel, dar doborât târziu îi rănește pe cei din jur. Kiln se rănește cu adevărat doar cu ușile deschise.
+- Boșii rămân roșii-roz, cu plasmă ca lava. Portocaliul este al peisajului și al proiectilelor, albastrul al navei și al locurilor sigure.
+- Atacurile noi: Eruption (coloane de foc de jos, anunțate la sol), Flow (bossul cheamă un val de căldură), Bombs (jari în arc, câte doi), Satellites (scântei agățate sus, care pornesc pe rând), Emberlings (cheamă ajutoare) și Sun: Solar Tyrant își desprinde steaua, iar de atunci între oricare două atacuri vine un val cu adăpostul în mișcare. Aceasta este regula pe care o schimbă bossul de la 300.
+- Ritmul de foc poate urca până la 3,2 (în lumile 1 și 2: 2,3), fiindcă altfel echipamentul de la 200 în sus le făcea prea ușoare.
+- Muzica: mi frigian, 138 bpm, cu nicovale, tobe de topitorie și o temă de alămuri.

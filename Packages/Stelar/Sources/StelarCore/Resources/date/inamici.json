@@ -179,7 +179,7 @@
   "viteza": 80,
   "fel": "cenusa",
   "scut": 0,
-  "dela": 201
+  "dela": 206
  },
  {
   "id": "jaratic",
@@ -193,7 +193,7 @@
   "viteza": 80,
   "fel": "jaratic",
   "scut": 0,
-  "dela": 206
+  "dela": 211
  },
  {
   "id": "cazan",
@@ -207,7 +207,7 @@
   "viteza": 78,
   "fel": "cazan",
   "scut": 0,
-  "dela": 211
+  "dela": 216
  },
  {
   "id": "cuptor",
@@ -221,6 +221,6 @@
   "viteza": 62,
   "fel": "cuptor",
   "scut": 0,
-  "dela": 216
+  "dela": 221
  }
 ]

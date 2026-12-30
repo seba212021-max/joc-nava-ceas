@@ -23,7 +23,7 @@ public final class Scenariu {
     static func echipare(_ n: String, arma: String = "impuls", ultimata: String = "nova") -> Echipare { var e = Echipare(nava: nava(n), arma: arma, ultimata: ultimata); let p = n.split(separator: "/"); if p.count > 2 { e.damage = Int(p[2])! * 5 }; return e }
     public func cadru(_ k: Int) {
         let t = Double(k) / 60
-        if nume.contains(":faza3"), var b = r.lupta.boss, b.pas == .lupta, b.faza < 2 { b.viata = b.viataMax * 0.3; b.faza = 2; b.atac = ""; r.proba { $0.boss = b } }
+        if nume.contains(":faza3"), var b = r.lupta.boss, b.pas == .lupta, b.faza < b.tip.faze.count - 1 { b.viata = b.viataMax * 0.3; b.faza = b.tip.faze.count - 1; b.atac = ""; r.proba { $0.boss = b } }
         if robot != nil { let a = robot!.pas(r.lupta); r.muta(a.dx); if a.atinge { r.atinge() }; if r.lupta.faza == .alegere { r.alege(0) } }
         else {
             switch nume.split(separator: "/")[0].split(separator: ":")[0] {

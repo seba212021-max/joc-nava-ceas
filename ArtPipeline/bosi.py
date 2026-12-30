@@ -9,14 +9,14 @@ K = 1.64
 R = math.radians
 
 
-def palet(a, b, c, lum, lum2, pl):
+def palet(a, b, c, lum, lum2, pl, foc=1.0, trepte=(.18, .45, .68, .92), vine=1.9):
     """Materialele unei familii: carcasă, accent, umbră, lumini și plasmă."""
     M = mats()
     M["graf"] = hull("bg", a, metal=.75, rough=.28, panel=.20, wear=.5, line=.55); M["carm"] = hull("bc", b, metal=.5, rough=.24, panel=.22, wear=.3, line=.5, seed=.05); M["negru"] = hull("bn", c, metal=.75, rough=.34, panel=.14, wear=.45, line=.5, seed=.11)
-    M["roz"] = glow("br", lum, 2.3); M["roz2"] = glow("br2", lum2, 3.0)
+    M["roz"] = glow("br", lum, 2.3 * foc); M["roz2"] = glow("br2", lum2, 3.0 * foc)
     n = N("bpl"); o = n("ShaderNodeTexCoord").outputs["Object"]; ns = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 5.0, "Detail": 5.0, "Distortion": 1.8}).outputs[0]
-    fa = n("ShaderNodeLayerWeight", {0: .35}).outputs["Facing"]; q = n.math("SUBTRACT", n.math("MULTIPLY", ns, 1.9), n.math("MULTIPLY", fa, .75)); k = [lin(x) for x in pl]
-    e = n("ShaderNodeEmission", {0: n.ramp(q, [(.18, k[0]), (.45, k[1]), (.68, k[2]), (.92, k[3])]), 1: 1.5}); n("ShaderNodeOutputMaterial", {0: e.outputs[0]}); M["plasma"] = n.m
+    fa = n("ShaderNodeLayerWeight", {0: .35}).outputs["Facing"]; q = n.math("SUBTRACT", n.math("MULTIPLY", ns, vine), n.math("MULTIPLY", fa, .75)); k = [lin(x) for x in pl]
+    e = n("ShaderNodeEmission", {0: n.ramp(q, list(zip(trepte, k))), 1: 1.5 * foc}); n("ShaderNodeOutputMaterial", {0: e.outputs[0]}); M["plasma"] = n.m
     return M
 
 
@@ -245,7 +245,7 @@ F = {
     "gemenii": ((gemenii, 2.5, 2.5, (0, 0)), {"soare": (soare, 2.1, 2.1, (0, 0)), "pilon_st": (lambda M, r, x: pilon(M, r, -1, x), .7, 1.4, (0, -.1)), "pilon_dr": (lambda M, r, x: pilon(M, r, 1, x), .7, 1.4, (0, -.1))}),
     "neagra": ((neagra, 4.1, 3.1, (0, .72)), {"gem": (nestemata, .9, 1.2, (0, -.15)), "gem_mare": (lambda M, r, x: nestemata(M, r, x, 1.35), 1.2, 1.6, (0, -.2)), "aripa_st": (lambda M, r, x: neagra_aripa(M, r, -1, x), 1.7, 1.8, (.1, -.1)), "aripa_dr": (lambda M, r, x: neagra_aripa(M, r, 1, x), 1.7, 1.8, (0, -.1)), "spin": (spin, .8, 1.3, (0, 0))}),
 }
-INTREGI = ("disc", "glob", "soare", "spin", "lama", "ciob", "mosor", "lumina", "aschie")   # piesele de pe orbită dispar cu totul când se rup
+INTREGI = ("disc", "glob", "soare", "spin", "lama", "ciob", "mosor", "lumina", "aschie", "zgura", "rotor", "ou", "bomba", "planeta")   # piesele de pe orbită dispar cu totul când se rup
 def randeaza(F, materiale):
     out, fam = sys.argv[1:3]; os.makedirs(out, exist_ok=True); C, P = F[fam]; L = [(f"corp.{k}", (lambda M, r, k=k: C[0](M, r, k / 7)), *C[1:]) for k in range(8)] if C else []
     for n, (f, w, h, look) in P.items(): L += [(n, (lambda M, r, f=f: f(M, r, False)), w, h, look)] + ([(n + "_x", (lambda M, r, f=f: f(M, r, True)), w, h, look)] if n not in INTREGI else [])

@@ -290,11 +290,11 @@ def capsula(r, fel):
 
 
 # ---------- lumea 3: Forja Solară ----------
-def carbune(jar=1.0):
+def carbune(jar=1.0, sc=3.0, varf="#ffc2cc", tare=3.2):
     """Cărbune: negru, cu crăpături roz-albe, ca să nu se piardă în decorul portocaliu."""
-    n = N("cb"); o = n("ShaderNodeTexCoord").outputs["Object"]; a = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.6, "Detail": 8.0, "Roughness": .62}).outputs[0]; v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 3.0}, feature="DISTANCE_TO_EDGE").outputs[0]
-    g = n.math("MULTIPLY", n.ramp(v, [(0, 1.0), (.07, 0.0)]), jar); c = n.ramp(a, [(.3, lin("#2c2a35")), (.55, lin("#6b6472")), (.8, lin("#a89fa8"))]); b = n("ShaderNodeBump", {"Height": n.math("SUBTRACT", a, g), "Strength": .9, "Distance": .12}).outputs[0]
-    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .7, "Metallic": .15, "Normal": b, "Emission Color": n.mix(g, lin("#ff1f5a"), lin("#ffc2cc")), "Emission Strength": n.math("MULTIPLY", g, 3.2)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
+    n = N("cb"); o = n("ShaderNodeTexCoord").outputs["Object"]; a = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.6, "Detail": 8.0, "Roughness": .62}).outputs[0]; v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": sc}, feature="DISTANCE_TO_EDGE").outputs[0]
+    g = n.math("MULTIPLY", n.ramp(v, [(0, 1.0), (.07 if sc > 2 else .035, 0.0)]), jar); c = n.ramp(a, [(.3, lin("#2c2a35")), (.55, lin("#6b6472")), (.8, lin("#a89fa8"))]); b = n("ShaderNodeBump", {"Height": n.math("SUBTRACT", a, g), "Strength": .9, "Distance": .12}).outputs[0]
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .7, "Metallic": .15, "Normal": b, "Emission Color": n.mix(g, lin("#ff1f5a"), lin(varf)), "Emission Strength": n.math("MULTIPLY", g, tare)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
 
 
 def cenusa(M, r):

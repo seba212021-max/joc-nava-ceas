@@ -86,4 +86,37 @@ major("idol","Stone Idol","idol",32,18,"sus",doi("mana",68,-2,16,16,85,"cleste")
  [["cleste","evantai","zigzag"],["pui","inel","cleste"],["ploaie","zigzag","cleste","inel","caleidoscop"]],490)
 major("inima","Heart of the Belt","inima",30,18,"arc",doi("artera",68,0,15,18,85,"cleste")+doi("valva",27,-33,9,14,70,"cioburi")+[P("varf",0,-42,10,18,90,"lance"),P("aschie",0,8,7,14,50,"caleidoscop",[86,0,1]),P("aschie",0,8,7,14,50,"caleidoscop",[86,3.1416,1])],
  [["lance","cioburi","evantai"],["cleste","caleidoscop","cioburi"],["cristale","zigzag","caleidoscop","cioburi","cleste"]],540)
+# ---------- lumea 3 ----------
+familie("topitor",["Crucible","Spouted Crucible","Slag Crucible","Grand Crucible"],"topitor",31,[42,40,34,26],["sus","arc","stanga","dreapta"],
+ [doi("oala",50,-6,12,17,62,"bombe"),[P("jgheab",0,-39,10,14,55,"eruptie")],[P("zgura",0,2,12,12,42,"sateliti",[70,0,1.1]),P("zgura",0,2,12,12,42,"sateliti",[70,3.1416,1.1])],doi("brat",75,1,12,18,60,"cleste")],
+ [[["bombe","evantai","perdea"],["evantai","bombe","spirala"]],
+  [["eruptie","evantai","bombe"],["bombe","eruptie","inel"]],
+  [["sateliti","bombe","eruptie"],["eruptie","sateliti","spirala","bombe"]],
+  [["cleste","sateliti","bombe"],["eruptie","cleste","bombe","sateliti"]]])
+familie("balaur",["Drake","Flame Drake","Winged Drake","Elder Drake"],"balaur",30,[38,36,28,26],["dreapta","sus","arc","stanga"],
+ [doi("corn",50,-6,12,20,62,"fulgere"),[P("limba",0,-40,9,14,55,"culoar")],doi("aripa",76,2,14,19,54,"jeraci"),doi("gheara",24,-37,7,14,45,"eruptie")],
+ [[["fulgere","evantai","inel"],["evantai","fulgere","perdea"]],
+  [["culoar","fulgere","evantai"],["fulgere","culoar","spirala"]],
+  [["jeraci","culoar","fulgere"],["fulgere","jeraci","evantai","culoar"]],
+  [["eruptie","jeraci","fulgere"],["culoar","eruptie","jeraci","fulgere"]]])
+familie("turbina",["Turbine","Coned Turbine","Rotor Turbine","Master Turbine"],"turbina",31,[40,40,34,26],["stanga","dreapta","sus","arc"],
+ [doi("priza",51,-4,12,16,62,"spirala"),[P("con",0,-40,9,14,55,"sateliti")],[P("rotor",0,2,13,13,42,"inel",[72,0,1.3]),P("rotor",0,2,13,13,42,"inel",[72,3.1416,1.3])],doi("evacuare",76,0,12,16,60,"matura")],
+ [[["spirala","evantai","culoar"],["evantai","spirala","ploaie"]],
+  [["sateliti","evantai","spirala"],["spirala","sateliti","culoar"]],
+  [["inel","sateliti","spirala"],["sateliti","inel","evantai","spirala"]],
+  [["matura","inel","sateliti"],["spirala","matura","sateliti","inel"]]])
+familie("pasare",["Cinderwing","Beaked Cinderwing","Tailed Cinderwing","Firebird"],"pasare",26,[40,38,32,26],["arc","stanga","dreapta","sus"],
+ [doi("pana",53,-6,15,19,62,"ploaie"),[P("cioc",0,-42,9,15,55,"lance")],doi("coada",26,-35,8,14,45,"bombe"),[P("ou",0,4,12,13,42,"jeraci",[78,0,1.2]),P("ou",0,4,12,13,42,"jeraci",[78,3.1416,1.2])]],
+ [[["ploaie","evantai","poarta"],["evantai","ploaie","inel"]],
+  [["lance","ploaie","evantai"],["ploaie","lance","poarta"]],
+  [["bombe","lance","ploaie"],["lance","bombe","evantai","ploaie"]],
+  [["jeraci","bombe","ploaie"],["lance","jeraci","bombe","ploaie"]]])
+major("rafinarie","Refinery Core","rafinarie",33,20,"sus",[P("arzator",0,-36,13,14,90,"eruptie")]+doi("cos",31,-30,8,15,65,"fulgere")+doi("siloz",70,1,12,17,80,"bombe"),
+ [["eruptie","evantai","bombe"],["fulgere","bombe","culoar"],["flux","eruptie","bombe","fulgere"]],450)
+major("caldera","The Caldera","caldera",32,20,"arc",doi("vulcan",68,0,15,15,80,"bombe")+[P("dop",0,-39,11,15,85,"eruptie"),P("bomba",0,2,12,12,55,"sateliti",[84,0,.9]),P("bomba",0,2,12,12,55,"sateliti",[84,3.1416,.9])],
+ [["bombe","evantai","eruptie"],["sateliti","bombe","flux"],["eruptie","jeraci","bombe","flux","inel"]],480)
+major("urias","Forge Giant","urias",34,18,"sus",[P("clesti",-76,-6,14,19,85,"cleste"),P("ciocan",76,-6,15,19,85,"matura"),P("nicovala",0,-41,14,10,85,"flux")]+doi("umar",34,-33,8,16,65,"lance"),
+ [["lance","evantai","cleste"],["matura","flux","bombe"],["eruptie","cleste","flux","sateliti","lance"]],500)
+major("tiran","Solar Tyrant","tiran",32,18,"arc",doi("raza",70,0,15,18,85,"cleste")+doi("scanteie",29,-35,9,14,70,"sateliti")+[P("sceptru",0,-43,10,17,90,"lance"),P("planeta",0,8,12,12,50,"bombe",[88,0,1]),P("planeta",0,8,12,12,50,"bombe",[88,3.1416,1])],
+ [["lance","sateliti","evantai"],["flux","bombe","cleste","eruptie"],["soare","sateliti","bombe","evantai","cleste"]],560)
 json.dump(L,open("Packages/Stelar/Sources/StelarCore/Resources/date/bosi.json","w"),indent=1,ensure_ascii=False); print(len(L))

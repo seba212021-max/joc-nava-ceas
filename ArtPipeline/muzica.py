@@ -44,6 +44,35 @@ def centura():
             for e, v in ((0, 1), (.75, .34), (1.5, .18)): p.pune("tema", rep * 32 + b + e, x if e == 0 else filt(x, 600), .36 * v)
     p.gata()
 
-LUMI = dict(centura=centura)
+def nicovala(t, f=1180, d=.09): return sum(np.sin(2 * np.pi * f * k * t) * env(t, .0005, d / (1 + .5 * i)) * a for i, (k, a) in enumerate(((1, .8), (1.47, .6), (2.09, .5), (2.76, .35), (4.07, .2)))) + filt(zg(len(t)), 3000) * env(t, .0004, .006) * .6
+def forja():
+    """Forja Solară: mi frigian, 138 bpm. Tobe de topitorie, nicovale, bas încins și o temă de alămuri."""
+    p = Piesa("forja", 138); B = p.B; AC = [(40, (59, 64, 67)), (40, (59, 64, 67)), (41, (60, 65, 69)), (40, (59, 64, 67)), (43, (59, 62, 67)), (41, (60, 65, 69)), (38, (57, 62, 65)), (40, (59, 64, 68))]
+    for bar in range(16):
+        r, ch = AC[bar % 8]; b0 = bar * 4; t = T(4 * B + .5); e = np.clip(t / .12, 0, 1) * (1 - np.clip((t - 4 * B) / .5, 0, 1))
+        p.pune("baza", b0, filt(sum(saw(hz(m), t, .009) for m in ch) / 3, 240, 1100) * e * (.65 + .35 * np.abs(np.sin(np.pi * t / B)) ** .6), .42)
+        p.pune("baza", b0, filt(zg(len(t)), 500, 1500) * e * (.4 + .3 * np.sin(2 * np.pi * t / (4 * B))), .07)   # cuptorul care suflă pe dedesubt
+        for k in range(8):   # galop: optime, două șaisprezecimi
+            for o, v in (((0, 1),) if k % 2 == 0 else ((0, .8), (.25, .7))):
+                m = r + (12 if k in (3, 7) else 0); t = T(.24); p.pune("baza", b0 + k * .5 + o, sat(np.sin(2 * np.pi * hz(m) * t + 1.8 * np.sin(2 * np.pi * hz(m) * t) * np.exp(-t / .05)) + .7 * np.sin(2 * np.pi * hz(m + 12) * t) + .3 * np.sin(2 * np.pi * hz(m + 24) * t), 2) * env(t, .003, .085), .36 * v)
+        for k in (0, 1, 2, 3) if bar % 4 != 3 else (0, 1, 2, 2.75, 3, 3.5): p.pune("tobe", b0 + k, toba(T(.30), 230, 52, .03, .085), .85)
+        for k in (1, 3): t = T(.36); p.pune("tobe", b0 + k, sat(filt(zg(len(t)), 700, 5500) * env(t, .001, .075) + .6 * np.sin(sweep(t, 340, 190, .02)) * env(t, .001, .05), 1.8), .50)
+        for k, v in ((.5, .20), (1.75, .13), (2.5, .20), (3.75, .15)): p.pune("tobe", b0 + k, nicovala(T(.45), 1180 if (bar + int(k)) % 2 else 1575), v)
+        for k in range(16): t = T(.05); p.pune("tobe", b0 + k * .25, filt(zg(len(t)), 5200) * env(t, .0006, .022 if k % 4 == 2 else .009), .19 if k % 4 == 2 else .10)
+        if bar % 8 == 7:
+            for k in range(8): p.pune("tobe", b0 + 2 + k * .25, toba(T(.25), 420 - 28 * k, 120, .03, .06), .35 + .05 * k)
+        for k in range(16):   # fierăstrău de luptă
+            m = r + 12 + (0, 0, 1, 0, 0, 7, 0, 6, 0, 0, 1, 0, 8, 7, 5, 1)[k]; t = T(.13); p.pune("sef", b0 + k * .25, sat(filt(saw(hz(m), t, .016), 220, 3200), 3) * env(t, .002, .045), .30)
+        for q in (0, 1.5, 3): t = T(.55); p.pune("sef", b0 + q, sat(filt(sum(saw(hz(m), t, .012) for m in (r + 12, r + 19, r + 24)), 200, 2400), 2.2) * env(t, .006, .16), .34); p.pune("sef", b0 + q, nicovala(T(.5), 880, .14), .22)
+        if bar % 2 == 0: p.pune("sef", b0, bum(.8, 1800, 110, .14, 1.3, .3), .45)
+    TEMA = [(0, 76, 1.5), (1.5, 77, .5), (2, 79, 1), (3, 77, 1), (4, 76, 2.5), (6.5, 74, .5), (7, 72, 1), (8, 74, 1.5), (9.5, 76, .5), (10, 77, 2), (12, 76, 3.5), (16, 79, 1.5), (17.5, 81, .5), (18, 83, 2), (20, 81, 1), (21, 79, 1), (22, 77, 2), (24, 74, 1), (25, 77, 1), (26, 81, 1.5), (27.5, 79, .5), (28, 80, 3.5)]
+    for rep in range(2):
+        for b, m, d in TEMA:
+            t = T(d * B + .25); f = hz(m - (12 if rep == 0 and b < 16 else 0)); vib = 1 + .005 * np.sin(2 * np.pi * 5.4 * t) * np.clip((t - .2) / .25, 0, 1); ph = 2 * np.pi * np.cumsum(f * vib) / R; br = 1 + 3.0 * np.clip(t / .06, 0, 1) * np.exp(-t / .5)
+            x = sum(np.sin(k * ph) / k ** (2.3 - .28 * br) for k in range(1, 8)) * np.clip(t / .025, 0, 1) * np.exp(-t / (d * B * 2.4)) * (1 - np.clip((t - d * B) / .22, 0, 1)) + sat(filt(((ph / 2 / np.pi) % 1) * 2 - 1, 400, 2600), 1.5) * env(t, .02, d * B) * .25
+            for e, v in ((0, 1), (.5, .26), (1, .13)): p.pune("tema", rep * 32 + b + e, x if e == 0 else filt(x, 700), .30 * v)
+    p.gata()
+
+LUMI = dict(centura=centura, forja=forja)
 if __name__ == "__main__":
     for n in sys.argv[2:] or LUMI: LUMI[n]()

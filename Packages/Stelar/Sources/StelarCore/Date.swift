@@ -52,7 +52,7 @@ public struct Catalog: Sendable {
             guard let u = Bundle.module.url(forResource: n, withExtension: "json", subdirectory: "date"), let d = try? Data(contentsOf: u) else { fatalError("Lipsește \(n).json") }
             do { return try JSONDecoder().decode(T.self, from: d) } catch { fatalError("\(n).json: \(error)") }
         }
-        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi")
+        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]) + (load("lumea3") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi")
     }
     public func tip(_ id: String) -> Int { inamici.firstIndex { $0.id == id } ?? 0 }
     public func nivel(_ n: Int) -> Nivel { niveluri.first { $0.nr == n } ?? niveluri[0] }

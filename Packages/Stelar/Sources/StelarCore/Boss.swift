@@ -14,6 +14,8 @@ public struct Boss: Sendable {
     /// Locurile din care va porni focul și cât s-a încărcat anunțul, 0…1.
     public var semne: [V2] = [], semn = 0.0
     var amestec: [Int] = [], sens = 1.0
+    /// Tiranul solar a desprins steaua: de acum, între atacuri vine mereu câte un val de căldură, cu o zonă sigură care alunecă.
+    public var soare = false; var valDat = false
     /// Cât din viață a pierdut de curând. O ultimată îl rănește serios, dar nu poate încheia singură lupta.
     var soc = 0.0
     init(_ t: TipBoss, viata k: Double) { tip = t; viata = t.viata * k; viataMax = viata; pieseMax = t.piese.map { $0.viata * k }; piese = pieseMax; pieseLovit = t.piese.map { _ in 99 } }
@@ -48,11 +50,11 @@ extension Lupta {
         let prag = runda == nil ? 0.15 : 0.4, parte = min(d / boss!.viataMax, runda == nil ? 0.25 : 1) / (1 + (boss!.soc / prag) * (boss!.soc / prag)); boss!.soc += parte
         boss!.viata -= parte * boss!.viataMax; boss!.lovit = 0; evenimente.append(.lovit(at)); let n = boss!.tip.faze.count
         if boss!.viata <= 0 {
-            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; boss!.semne = []; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); for i in coloane.indices { coloane[i].viu = false }
+            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; boss!.semne = []; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); caldura.stinge(); for i in coloane.indices { coloane[i].viu = false }
             for i in inamici.indices where inamici[i].viu { inamici[i].stare = .pleaca; inamici[i].t = 0; inamici[i].drum.0 = inamici[i].p }
             evenimente.append(.bossDistrus(boss!.p))
         } else if boss!.faza < n - 1, boss!.viata < boss!.viataMax * (1 - Double(boss!.faza + 1) / Double(n)) {
-            boss!.faza += 1; boss!.indice = 0; boss!.atac = ""; boss!.semne = []; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); for i in coloane.indices { coloane[i].viu = false }; evenimente.append(.bossFaza(boss!.faza))
+            boss!.faza += 1; boss!.indice = 0; boss!.atac = ""; boss!.semne = []; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); caldura.stinge(); for i in coloane.indices { coloane[i].viu = false }; evenimente.append(.bossFaza(boss!.faza))
         }
     }
     /// Ajutoare chemate de boss: intră din părți și își găsesc un loc liber.
@@ -89,10 +91,12 @@ extension Lupta {
 
     /// Alege și duce la capăt atacurile. Fiecare anunță cel puțin 0,7 s și lasă un loc de scăpare mai lat decât nava.
     private mutating func ataca(_ dt: Double) {
-        var b = boss!; defer { boss = b }; let fz = b.faza, iute = 1 / max(0.7, min(2.2, ritmFoc() / 1.1))
+        var b = boss!; defer { boss = b }; let fz = b.faza, iute = 1 / max(0.7, min(2.9, ritmFoc() / 1.1))
         if b.atac.isEmpty {
             b.incarca = max(0, b.incarca - dt * 3); b.pauza -= dt; guard b.pauza <= 0 else { return }
+            if b.soare, !b.valDat, !caldura.viu { b.valDat = true; b.pauza = Caldura.anunt + Caldura.arde + 0.5; pornesteCaldura(1, aluneca: 24); return }; b.valDat = false
             let l = b.tip.faze[fz]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0; b.semne = []; b.semn = 0; b.sens = nava.x > Ecran.w / 2 ? 1 : -1
+            if b.atac == "soare", b.soare { b.atac = "flux" }
             // atacul unei piese rupte este înlocuit cu cel mai simplu
             let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
             if b.atac == "cristale", cristale.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }
@@ -197,6 +201,7 @@ extension Lupta {
             // bossul cheamă un val de căldură; după prima fază, încă unul cu zona mutată
             let n = 1 + min(1, fz); if b.salva < n, t >= 0.5 + Double(b.salva) * 3.6, !caldura.viu { b.salva += 1; boss = b; pornesteCaldura(fz == 0 ? 2 : 1) }
             if t > 0.5 + Double(n) * 3.6 { gata() }
+        case "soare": if b.salva == 0, t > 0.8 { b.salva = 1; b.soare = true; pornesteCaldura(1, aluneca: 24); undaSoare(b.p) }; if t > 0.9 + Caldura.anunt + Caldura.arde { gata(); b.valDat = true }
         case "bombe":
             // jari aruncați în arc, câte doi: unul spre navă, celălalt în oglindă
             let n = 5 + min(1, fz) * 2
