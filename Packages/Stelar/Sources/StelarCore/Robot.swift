@@ -1,0 +1,69 @@
+import Foundation
+
+/// Jucător simulat: vede pericolele abia după 250 ms, are viteză de mână limitată și greșește după îndemânare.
+public struct Robot: Sendable {
+    public enum Fel: String, CaseIterable, Sendable { case incepator, mediu, bun }
+    static let reactie = 0.25
+    public let fel: Fel
+    let vitezaMax: Double, tremur: Double, atentie: Double, orizont: Double
+    var zar: Zar, tinta = Ecran.w / 2, pana = 0.0, v = 0.0
+    public init(_ f: Fel, seed: UInt64 = 1) {
+        fel = f; zar = Zar(seed &+ 77)
+        switch f {
+        case .incepator: vitezaMax = 150; tremur = 9; atentie = 0.68; orizont = 0.7
+        case .mediu: vitezaMax = 230; tremur = 5; atentie = 0.86; orizont = 1.0
+        case .bun: vitezaMax = 330; tremur = 2; atentie = 0.985; orizont = 1.3
+        }
+    }
+    /// Cât de rău este să fii la `x`, plecând din `x0`, după ce se vede acum.
+    private func pericol(_ l: Lupta, _ x: Double, _ x0: Double) -> Double {
+        var d = 0.0; let y = Ecran.navaY
+        func loc(_ t: Double) -> Double { let m = vitezaMax * t * 0.85; return abs(x - x0) <= m ? x : x0 + (x > x0 ? m : -m) }
+        for (k, g) in l.gloante.enumerated() where g.viu && g.varsta > Self.reactie && g.v.y < 0 {
+            if Double((k &* 37 &+ l.tick / 40 &* 11) % 100) / 100 > atentie { continue }
+            let t = (g.p.y - y) / -g.v.y; guard t > -0.12, t < orizont + 0.6 else { continue }
+            let q = abs(g.p.x + g.v.x * t - loc(max(0, t))); if q < 15 { d += (q < 10 ? 60 : 9) / (0.35 + max(0, t)) }
+        }
+        for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 10 { d += 150 } }
+        for e in l.inamici where e.viu {
+            guard e.stare == .plonjeaza || e.stare == .atac || (e.stare == .tinteste && l.cat.inamici[e.tip].fel == "kamikaze" && e.t > Self.reactie) else { continue }
+            if e.stare == .plonjeaza, e.t / e.durata > 0.6 { continue }
+            let vx = (e.p.x - e.pp.x) * 60, vy = min(-30, (e.p.y - e.pp.y) * 60), t = clamp((e.p.y - y) / -vy, 0, 1.2); guard e.p.y > 34 else { continue }
+            let q = abs(e.p.x + vx * t * 0.7 - loc(t)); if q < 25 { d += (q < 19 ? 70 : 12) / (0.4 + t) }
+        }
+        return d
+    }
+    /// Deplasarea pentru acest pas și dacă atinge ecranul.
+    public mutating func pas(_ l: Lupta) -> (dx: Double, atinge: Bool) {
+        let dt = Lupta.dt, x0 = l.nava.x; pana -= dt; var tap = false
+        if pana <= 0 {
+            pana = fel == .bun ? 0.05 : fel == .mediu ? 0.08 : 0.13
+            var best = 1e18, bx = x0, x = Ecran.margine
+            while x <= Ecran.w - Ecran.margine {
+                var c = pericol(l, x, x0) + abs(x - x0) * 0.012
+                var tinteste = 40.0; for e in l.inamici where e.expus && e.p.y > 80 { tinteste = min(tinteste, abs(e.p.x + (e.p.x - e.pp.x) * 18 - x) + (Ecran.h - e.p.y) * 0.03) }
+                if let b = l.boss, b.pas == .lupta { tinteste = min(tinteste, max(0, abs(b.p.x - x) - 20)); for i in 0..<2 where b.brate[i] > 0 { tinteste = min(tinteste, max(0, abs(b.pozBrat(i).x - x) - 8)) } }
+                for q in l.prada where q.viu && q.p.y < 150 { tinteste = min(tinteste, abs(q.p.x - x) * 0.8 + (q.bonus == nil ? 4 : 0)) }
+                c += tinteste * 0.12; if c < best { best = c; bx = x }; x += 4
+            }
+            tinta = bx + zar.range(-tremur, tremur)
+            if l.ultimataGata, l.faza == .lupta {
+                var n = 0; for e in l.inamici where e.expus && e.p.y > 90 { if l.ult.id == "nova" ? abs(e.p.x - x0) < 34 : true { n += 1 } }
+                let b = l.boss.map { $0.pas == .lupta && (l.ult.id != "nova" || abs($0.p.x - x0) < 40) } ?? false
+                tap = (n >= (l.ult.id == "nova" ? 2 : 5) || b) && zar.unit() < (fel == .incepator ? 0.05 : 0.2)
+            }
+        }
+        // mâna accelerează și frânează; nu sare
+        let vrea = clamp((tinta - x0) * 14, -vitezaMax, vitezaMax); v += clamp(vrea - v, -vitezaMax * 9 * dt, vitezaMax * 9 * dt)
+        return (v * dt, tap)
+    }
+    public static func joaca(nivel: Int, _ f: Fel, seed: UInt64 = 1, echipare: Echipare = Echipare(), limita: Double = 200, fiecare: ((Lupta) -> Void)? = nil) -> Rezultat {
+        var l = Lupta(nivel: nivel, echipare: echipare, seed: seed &* 131 &+ UInt64(nivel)), r = Robot(f, seed: seed)
+        while l.timp < limita {
+            let a = r.pas(l); l.muta(a.dx); if a.atinge { l.atinge() }; l.pas(); fiecare?(l); l.evenimente.removeAll(keepingCapacity: true)
+            if l.faza == .victorie || l.faza == .infrangere { break }
+        }
+        for _ in 0..<120 where l.faza == .victorie { l.pas(); l.evenimente.removeAll(keepingCapacity: true) }
+        return l.rezultat
+    }
+}

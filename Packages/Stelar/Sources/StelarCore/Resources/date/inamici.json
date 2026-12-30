@@ -1,0 +1,6 @@
+[
+ {"id":"roi","nume":"Roi","viata":3,"raza":9,"scor":60,"greutate":1,"foc":"tinta","pauza":7.5,"viteza":72,"fel":"plonjor","scut":0},
+ {"id":"tunar","nume":"Tunar","viata":9,"raza":12,"scor":140,"greutate":2.4,"foc":"trei","pauza":3.6,"viteza":78,"fel":"formatie","scut":0},
+ {"id":"kamikaze","nume":"Suliță","viata":5,"raza":9,"scor":120,"greutate":1.8,"foc":"nimic","pauza":4.2,"viteza":235,"fel":"kamikaze","scut":0},
+ {"id":"scutier","nume":"Scutier","viata":11,"raza":13,"scor":200,"greutate":3,"foc":"tinta","pauza":3.2,"viteza":84,"fel":"scut","scut":7}
+]

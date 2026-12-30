@@ -1,0 +1,134 @@
+[
+ {
+  "id": "scanteia",
+  "nume": "Scânteia",
+  "damage": 1,
+  "atac": 1,
+  "viata": 3,
+  "particularitate": "echilibrată, de început",
+  "pret": 0,
+  "nivel": null,
+  "gata": true
+ },
+ {
+  "id": "viespea",
+  "nume": "Viespea",
+  "damage": 0.8,
+  "atac": 1.6,
+  "viata": 2,
+  "particularitate": "foarte rapidă",
+  "pret": 1500,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "berbecul",
+  "nume": "Berbecul",
+  "damage": 1.8,
+  "atac": 0.65,
+  "viata": 5,
+  "particularitate": "lovituri grele",
+  "pret": 4500,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "prisma",
+  "nume": "Prisma",
+  "damage": 1.1,
+  "atac": 1.1,
+  "viata": 3,
+  "particularitate": "proiectile care se despart",
+  "pret": 10000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "umbra",
+  "nume": "Umbra",
+  "damage": 1.3,
+  "atac": 1.2,
+  "viata": 2,
+  "particularitate": "trecerea razantă încarcă dublu",
+  "pret": 19000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "roiul",
+  "nume": "Roiul",
+  "damage": 0.9,
+  "atac": 1.3,
+  "viata": 3,
+  "particularitate": "2 drone însoțitoare",
+  "pret": 32000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "forja",
+  "nume": "Forja",
+  "damage": 2.2,
+  "atac": 0.8,
+  "viata": 4,
+  "particularitate": "lasă foc pe țintă",
+  "pret": 50000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "bastionul",
+  "nume": "Bastionul",
+  "damage": 1.5,
+  "atac": 1,
+  "viata": 6,
+  "particularitate": "scut care reflectă",
+  "pret": 75000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "fulgerul",
+  "nume": "Fulgerul",
+  "damage": 1.4,
+  "atac": 1.8,
+  "viata": 3,
+  "particularitate": "descărcări în lanț",
+  "pret": 105000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "cometa",
+  "nume": "Cometa",
+  "damage": 2.4,
+  "atac": 1.2,
+  "viata": 3,
+  "particularitate": "damage mai mare în mișcare",
+  "pret": 140000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "eclipsa",
+  "nume": "Eclipsa",
+  "damage": 2.8,
+  "atac": 1.3,
+  "viata": 4,
+  "particularitate": "atrage monedele și proiectilele slabe",
+  "pret": 180000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "coroana",
+  "nume": "Coroana",
+  "damage": 3.2,
+  "atac": 1.7,
+  "viata": 5,
+  "particularitate": "se transformă la ultimată",
+  "pret": 0,
+  "nivel": 500,
+  "gata": false
+ }
+]

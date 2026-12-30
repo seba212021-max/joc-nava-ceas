@@ -1,0 +1,62 @@
+[
+ {
+  "id": "bronz",
+  "nume": "Bronz",
+  "scor": 10000,
+  "recompensa": "coada de lumină „Jar”"
+ },
+ {
+  "id": "argint",
+  "nume": "Argint",
+  "scor": 25000,
+  "recompensa": "vopseaua „Mercur”"
+ },
+ {
+  "id": "aur",
+  "nume": "Aur",
+  "scor": 60000,
+  "recompensa": "ultimata „Ecou”"
+ },
+ {
+  "id": "safir",
+  "nume": "Safir",
+  "scor": 120000,
+  "recompensa": "animația „Cristalizare”"
+ },
+ {
+  "id": "rubin",
+  "nume": "Rubin",
+  "scor": 220000,
+  "recompensa": "arma „Coasa”"
+ },
+ {
+  "id": "smarald",
+  "nume": "Smarald",
+  "scor": 400000,
+  "recompensa": "drona de companie"
+ },
+ {
+  "id": "ametist",
+  "nume": "Ametist",
+  "scor": 700000,
+  "recompensa": "nava „Fantoma”"
+ },
+ {
+  "id": "obsidian",
+  "nume": "Obsidian",
+  "scor": 1200000,
+  "recompensa": "ultimata „Eclipsă Totală”"
+ },
+ {
+  "id": "diamant",
+  "nume": "Diamant",
+  "scor": 2000000,
+  "recompensa": "vopseaua „Auroră”"
+ },
+ {
+  "id": "coroana",
+  "nume": "Coroana Infinită",
+  "scor": 3500000,
+  "recompensa": "nava „Infinitul”"
+ }
+]

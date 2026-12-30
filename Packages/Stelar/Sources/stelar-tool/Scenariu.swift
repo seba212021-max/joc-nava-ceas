@@ -1,0 +1,28 @@
+import Foundation
+import StelarCore
+import StelarRegie
+
+/// Scene scrise dinainte, pentru verificarea animațiilor cadru cu cadru. „joc:5:nova:bun” = robotul joacă nivelul 5.
+final class Scenariu {
+    let r: Regie, nume: String; var robot: Robot?
+    init(_ n: String, _ t: Tabel) {
+        nume = n; let p = n.split(separator: ":").map(String.init)
+        if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
+        else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova")); l.ultimata.incarcare = 1; r = Regie(t, l) }
+    }
+    func cadru(_ k: Int) {
+        let t = Double(k) / 60
+        if robot != nil { let a = robot!.pas(r.lupta); r.muta(a.dx); if a.atinge { r.atinge() } }
+        else {
+            switch nume.split(separator: ":")[0] {
+            case "viraj": r.muta(t < 1.2 ? 0 : t < 1.55 ? 3.6 : t < 2.0 ? 0 : t < 2.3 ? -5.5 : 0)               // pornire, oprire, întoarcere bruscă
+            case "ultimata": if k == 90 { r.atinge() }
+            case "ultimata_viraj": if k == 90 { r.atinge() }; r.muta(t < 1.55 ? 0 : t < 1.8 ? 5.5 : t < 2.2 ? -5.5 : t < 2.9 ? 2.4 : 0)
+            case "lovitura": if k == 90 || k == 190 { r.proba { $0.probaLovitura(V2($0.nava.x - 9, 62)) } }; r.muta(t < 1.35 ? 0 : t < 1.7 ? 4.2 : t < 3.0 ? 0 : t < 3.3 ? -4.2 : 0)
+            case "distrugere": if k == 150 { r.proba { $0.probaDistruge(2) } }; if k == 200 { r.proba { $0.probaDistruge(4) } }
+            default: break
+            }
+        }
+        r.cadru(1.0 / 60)
+    }
+}

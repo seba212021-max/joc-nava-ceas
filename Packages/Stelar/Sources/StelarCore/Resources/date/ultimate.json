@@ -1,0 +1,102 @@
+[
+ {
+  "id": "nova",
+  "nume": "Rază Nova",
+  "descriere": "fascicul gros timp de 2 s",
+  "reincarcare": 18,
+  "folosiri": null,
+  "pret": 0,
+  "nivel": null,
+  "gata": true
+ },
+ {
+  "id": "salva",
+  "nume": "Salvă",
+  "descriere": "24 de rachete ghidate",
+  "reincarcare": 12,
+  "folosiri": null,
+  "pret": 1000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "puls",
+  "nume": "Puls",
+  "descriere": "șterge proiectilele din jur",
+  "reincarcare": 10,
+  "folosiri": null,
+  "pret": 3000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "timp",
+  "nume": "Timp Rece",
+  "descriere": "inamicii încetinesc 3 s",
+  "reincarcare": 22,
+  "folosiri": null,
+  "pret": 7500,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "dublura",
+  "nume": "Dublura",
+  "descriere": "o copie de lumină trage 6 s",
+  "reincarcare": 25,
+  "folosiri": null,
+  "pret": 16000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "singularitate",
+  "nume": "Singularitate",
+  "descriere": "trage inamicii la centru și explodează",
+  "reincarcare": null,
+  "folosiri": 3,
+  "pret": 30000,
+  "nivel": null,
+  "gata": true
+ },
+ {
+  "id": "meteori",
+  "nume": "Ploaie de Meteori",
+  "descriere": "lovituri pe tot ecranul",
+  "reincarcare": null,
+  "folosiri": 3,
+  "pret": 50000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "lancea",
+  "nume": "Lancea Solară",
+  "descriere": "damage uriaș pe o coloană",
+  "reincarcare": null,
+  "folosiri": 2,
+  "pret": 75000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "fenix",
+  "nume": "Fenix",
+  "descriere": "te readuce la viață cu explozie",
+  "reincarcare": null,
+  "folosiri": 1,
+  "pret": 105000,
+  "nivel": null,
+  "gata": false
+ },
+ {
+  "id": "supernova",
+  "nume": "Supernova",
+  "descriere": "curăță ecranul, rănește greu bossul",
+  "reincarcare": null,
+  "folosiri": 1,
+  "pret": 0,
+  "nivel": 400,
+  "gata": false
+ }
+]
