@@ -1,1 +1,1 @@
-acasa/4 acasa/2 acasa/4 acasa/5 lupta/2 lupta/9 pauza/0 pauza/1 pauza/6 revenire/0 revenire/3 revenire/5
+niveluri/9 acasa/9 setari/5 setari/5 setari/8 acasa/1 acasa/8 hangar/5 hangar/8 acasa/9 setari/5 setari/9
