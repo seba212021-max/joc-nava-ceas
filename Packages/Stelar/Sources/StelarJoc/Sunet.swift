@@ -11,7 +11,7 @@ import StelarRegie
     static let muzici = ["muzica_baza", "muzica_tobe", "muzica_tema", "muzica_sef"]
     var efecte = true, muzica = true
     /// Sunetele dese, cu tonurile folosite; se calculează în ecranul de pornire.
-    private static let dese: [(String, [Int])] = [("tir", [-1, 0, 1]), ("lovit", [-2, -1, 0, 1, 2]), ("explozie_mica", [-2, -1, 0, 1, 2]), ("explozie_medie", [-3, -2, -1, 0, 1, 2]), ("foc_inamic", [-1, 0, 1]), ("scut_inamic", [-1, 0, 1]), ("razant", [-1, 0, 1]), ("moneda", [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28])]
+    private static let dese: [(String, [Int])] = [("tir", [-1, 0, 1]), ("evantai", [-1, 0, 1]), ("laser", [-1, 0, 1]), ("racheta", [-1, 0, 1]), ("plasma_tir", [-1, 0, 1]), ("arc", [-1, 0, 1]), ("bumerang", [-1, 0, 1]), ("gravit", [-1, 0, 1]), ("pocnet", [-2, -1, 0, 1, 2]), ("lovit", [-2, -1, 0, 1, 2]), ("explozie_mica", [-2, -1, 0, 1, 2]), ("explozie_medie", [-3, -2, -1, 0, 1, 2]), ("foc_inamic", [-1, 0, 1]), ("scut_inamic", [-1, 0, 1]), ("razant", [-1, 0, 1]), ("moneda", [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28])]
 
     private func ia(_ n: String) -> AVAudioPCMBuffer? {
         if let b = pietre[n] { return b }
@@ -25,7 +25,7 @@ import StelarRegie
         guard m > 0, let b = AVAudioPCMBuffer(pcmFormat: a.format, frameCapacity: AVAudioFrameCount(m)), let d = b.floatChannelData?[0] else { return a }
         b.frameLength = AVAudioFrameCount(m); for i in 0..<m { let x = Double(i) * r, j = Int(x), f = Float(x - Double(j)); d[i] = s[j] * (1 - f) + s[min(j + 1, Int(a.frameLength) - 1)] * f }; pietre[id] = b; return b
     }
-    func pregateste() { for (n, T) in Self.dese { for k in T { _ = ton(n, k) } }; for n in ["scut", "lovitura", "explozie_mare", "ult_aduna", "nova", "nova_stop", "gaura", "implozie", "ult_gata", "nu", "bonus", "val"] + Self.muzici { _ = ia(n) } }
+    func pregateste() { for (n, T) in Self.dese { for k in T { _ = ton(n, k) } }; for n in ["scut", "lovitura", "explozie_mare", "ult_aduna", "nova", "nova_stop", "gaura", "implozie", "ult_gata", "nu", "bonus", "val", "vartej"] + Self.muzici { _ = ia(n) } }
     func porneste() {
         guard !merge, efecte || muzica, let p = ia("tir") else { return }
         if !legat {

@@ -12,6 +12,10 @@ case "robot":
         var ok = 0, t = 0.0, m = 0, s = 0, st = 0, fl = 0; for k in 0..<n { let r = Robot.joaca(nivel: v.nr, f, seed: k + 1, echipare: Echipare(ultimata: u)); ok += r.victorie ? 1 : 0; t += r.timp; m += r.monede; s += r.scor; st += r.stele; fl += r.victorie && r.faraLovitura ? 1 : 0 }
         let d = Double(n); print(String(format: "%3d    %@ %@ %5.0f%%  %5.0f s  %5.0f%%  %6.1f  %6.0f  %6.0f", v.nr, f.rawValue.padding(toLength: 10, withPad: " ", startingAt: 0), u.padding(toLength: 14, withPad: " ", startingAt: 0), 100 * Double(ok) / d, t / d, 100 * Double(fl) / d, Double(st) / d, Double(m) / d, Double(s) / d))
     } } }
+case "arme":
+    // stelar-tool arme [partide]: aceeași navă, fiecare armă; robotul mediu
+    let n = UInt64(a.count > 1 ? Int(a[1]) ?? 20 : 20); print("armă         " + Catalog.comun.niveluri.map { "nivel \($0.nr)      " }.joined())
+    for w in Arma.allCases { var s = w.rawValue.padding(toLength: 11, withPad: " ", startingAt: 0); for v in Catalog.comun.niveluri { var ok = 0, t = 0.0; for k in 0..<n { let r = Robot.joaca(nivel: v.nr, .mediu, seed: k + 1, echipare: Echipare(arma: w.rawValue)); ok += r.victorie ? 1 : 0; t += r.timp }; s += String(format: "%4.0f%% %4.0f s ", 100 * Double(ok) / Double(n), t / Double(n)) }; print(s) }
 case "cadre":
     // stelar-tool cadre <atlas.json> <iesire.bin> <scena> [start] [secunde]: lista de desenare a fiecărui cadru, pentru previzualizare
     let t = try! Tabel(try! Data(contentsOf: URL(fileURLWithPath: a[1]))), sc = Scenariu(a[3], t), start = a.count > 4 ? Double(a[4])! : 0, sec = a.count > 5 ? Double(a[5])! : 5; var out = Data(), k = 0, maxim = 0

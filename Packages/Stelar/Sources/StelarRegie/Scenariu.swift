@@ -1,12 +1,12 @@
 import Foundation
 import StelarCore
 
-/// Scene scrise dinainte, pentru verificarea animațiilor cadru cu cadru. „joc:5:nova:bun” = robotul joacă nivelul 5.
+/// Scene scrise dinainte, pentru verificarea animațiilor cadru cu cadru. „joc:5:nova:bun:1:laser” = robotul joacă nivelul 5, cu sămânța 1 și laserul.
 public final class Scenariu {
     public private(set) var r: Regie; let nume: String, tabel: Tabel; var robot: Robot?
     public init(_ n: String, _ t: Tabel) {
         nume = n; tabel = t; let p = n.split(separator: ":").map(String.init)
-        if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
+        if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Echipare(arma: p.count > 5 ? p[5] : "impuls", ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
         else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova")); if p[0] != "intrare" { l.ultimata.incarcare = 1 }; r = p[0] == "intrare" ? Regie(t, l, .vitrina) : Regie(t, l) }
     }
     public func cadru(_ k: Int) {

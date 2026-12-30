@@ -45,6 +45,8 @@ public final class Regie {
     // cadre din atlas
     let corp: [Int], ranit: [Int], tun: [[Int]], roi, tunar, kami, scutier, straja: [Int], brat: [Int], ciot: [Int], ciob, moneda, bonus: [Int], focA, focB, focMare, plasma: [Int], fum, gura, flacara: [Int]
     let halo, haloMic, scanteie, prafC, tir, glont, glontG, glontH, unda, undaMica, dara, linie, viata, viataGol, bara, baraPlin, ban, pauza, statie, satelit, cX, cV: Int, cifre: [Int], alb: Int
+    let aschie, racheta, bumerang: Int, plasmaG: [Int], gravit: [Int], fulger: [Int]
+    var arcuri = ContiguousArray(repeating: Descarcare(), count: 10), raceala = 0.0
 
     public init(_ t: Tabel, _ l: Lupta, _ f: Fel = .lupta, dinVitrina: Bool = false) {
         self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; marimeDe = dinVitrina ? 1 : Ecran.scaraNava; if f == .demonstratie { sosire = 1 }
@@ -52,7 +54,7 @@ public final class Regie {
         roi = t.sir("roi"); tunar = t.sir("tunar"); kami = t.sir("kamikaze"); scutier = t.sir("scutier"); straja = t.sir("straja"); brat = [t.unul("brat_st"), t.unul("brat_dr")]; ciot = [t.unul("ciot_st"), t.unul("ciot_dr")]
         ciob = t.sir("ciob"); moneda = t.sir("moneda"); bonus = ["rapid", "dubla", "scut", "magnet"].map { t.unul("bonus_" + $0) }; focA = t.sir("foc_a"); focB = t.sir("foc_b"); focMare = t.sir("foc_mare"); plasma = t.sir("plasma"); gura = t.sir("gura"); fum = t.sir("fum"); flacara = t.sir("flacara")
         halo = t.unul("halo"); haloMic = t.unul("halo_mic"); scanteie = t.unul("scanteie"); prafC = t.unul("praf"); tir = t.unul("tir"); glont = t.unul("glont"); glontG = t.unul("glont_greu"); glontH = t.unul("glont_halo"); unda = t.unul("unda"); undaMica = t.unul("unda_mica"); dara = t.unul("dara"); linie = t.unul("linie")
-        viata = t.unul("viata"); viataGol = t.unul("viata_gol"); bara = t.unul("bara"); baraPlin = t.unul("bara_plin"); ban = t.unul("ban"); pauza = t.unul("pauza"); statie = t.unul("statie"); satelit = t.unul("satelit"); cX = t.unul("c_x"); cV = t.unul("c_v"); cifre = (0...9).map { t.unul("c\($0)") }; alb = t.unul("alb")
+        viata = t.unul("viata"); viataGol = t.unul("viata_gol"); bara = t.unul("bara"); baraPlin = t.unul("bara_plin"); ban = t.unul("ban"); pauza = t.unul("pauza"); statie = t.unul("statie"); satelit = t.unul("satelit"); cX = t.unul("c_x"); cV = t.unul("c_v"); cifre = (0...9).map { t.unul("c\($0)") }; alb = t.unul("alb"); aschie = t.unul("aschie"); racheta = t.unul("racheta"); bumerang = t.unul("bumerang"); plasmaG = t.sir("plasma_g"); gravit = t.sir("gravit"); fulger = t.sir("fulger")
         desene.reserveCapacity(360); semnale.reserveCapacity(24)
         var z = Zar(5); for _ in 0..<9 { let k = z.unit(); praf.append((V2(z.range(4, 204), z.range(0, 248)), k)) }
         urma = ContiguousArray(repeating: lupta.nava.x, count: 32); xVechi = lupta.nava.x
@@ -119,7 +121,8 @@ public final class Regie {
     private func arata(_ e: Ev) {
         let n = V2(lupta.nava.x, Ecran.navaY)
         switch e {
-        case .foc: suna("tir", 0.32, ton: Float(zar.range(-0.6, 0.6))); jos.v -= 16
+        case .foc: let s = Self.sunetTir(lupta.arma); suna(s.0, s.1, ton: Float(zar.range(-0.6, 0.6))); jos.v -= lupta.arma == .laser ? 3 : lupta.arma == .plasma || lupta.arma == .gravitatie ? 42 : 16
+        case .arc, .pocnet, .vartej: evArma(e)
         case .focInamic(let p): pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("foc_inamic", 0.4, ton: Float(zar.range(-1, 1)))
         case .lovit(let p):
             pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.10, s0: 0.62, s1: 0.30, c: F4(0.65, 0.93, 1, 1))); if zar.below(2) == 0 { scantei(p, 1, SIMD3(0.7, 0.95, 1), 120, spre: V2(0, -50), 0.2, 0.7) }; suna("lovit", 0.22, ton: Float(zar.range(-2, 2)))
@@ -183,6 +186,7 @@ public final class Regie {
             fx[i].t += d; if fx[i].t >= fx[i].dur { fx[i].viu = false; continue }
             fx[i].v = fx[i].v * max(0, 1 - fx[i].frana * d); fx[i].p = fx[i].p + fx[i].v * d; fx[i].rot += fx[i].vr * d
         }
+        for i in arcuri.indices { arcuri[i].t += d }; raceala += ((l.laser.activ ? 1 : 0) - raceala) * min(1, d * 22)
         for i in aprinse.indices where aprinse[i].viu { aprinse[i].t += d; if aprinse[i].t >= aprinse[i].dur { aprinse[i].viu = false } }
         for i in chip.indices {
             let e = l.inamici[i]; guard e.viu else { chip[i].varsta = -1; continue }

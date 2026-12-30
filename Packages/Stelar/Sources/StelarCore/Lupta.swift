@@ -12,7 +12,7 @@ public enum Faza: Equatable, Sendable { case intrare, lupta, victorie, infranger
 
 public struct Nava: Sendable {
     public var x = Ecran.w / 2, viata = 3, viataMax = 3, scut = true, invulnerabil = 0.0, scutReface = 0.0
-    public var damage = 1.0, pauzaFoc = 0.115, racire = 0.0, tun = 0
+    public var damage = 1.0, putereArma = 1.0, pauzaFoc = 0.115, racire = 0.0, tun = 0
     /// Cadre de la ultima salvă a fiecărui tun, pentru recul.
     public var recul = (99.0, 99.0)
     public static let raza = 3.8, razaRazant = 12.5
@@ -29,7 +29,10 @@ public struct Inamic: Sendable {
     /// Vizibil pe ecran și deci atacabil.
     public var expus: Bool { viu && p.y < Ecran.h + 4 && p.y > -10 && asteapta <= 0 }
 }
-public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, razant = false, greu = false }
+public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, razant = false, greu = false
+    /// Doar la proiectilele navei: forța, ținta rachetei, cine a fost deja lovit (bitul 63 = bossul), întoarcerea bumerangului.
+    public var dmg = 1.0, tinta = -1, lovite: UInt64 = 0, intors = false
+}
 public struct Prada: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, valoare = 0; public var bonus: Bonus? }
 public enum Bonus: Int, CaseIterable, Codable, Sendable { case rapid, dubla, scut, magnet }
 /// Coloană de lumină a unui boss: întâi anunț, apoi rază.
@@ -41,6 +44,7 @@ public enum Ev: Sendable, Equatable {
     case ultimata, ultimataDescarcare, ultimataFinal, ultimataGata, preaDevreme
     case moneda(V2), bonus(Bonus), val(Int)
     case bossIntra, bossPregateste(String), bossRaza(Double), bossFaza(Int), piesaRupta(V2, Int), bossDistrus(V2)
+    case arc(V2, V2), pocnet(V2), vartej(V2)
     case implozie(V2), victorie, infrangere
 }
 
@@ -61,14 +65,14 @@ public struct Rezultat: Codable, Equatable, Sendable { public var victorie = fal
 public struct Echipare: Codable, Equatable, Sendable {
     public var nava = "scanteia", arma = "impuls", ultimata = "nova"
     public var damage = 0, atac = 0, viata = 0, magnet = 0
-    public init(nava: String = "scanteia", ultimata: String = "nova") { self.nava = nava; self.ultimata = ultimata }
+    public init(nava: String = "scanteia", arma: String = "impuls", ultimata: String = "nova") { self.nava = nava; self.arma = arma; self.ultimata = ultimata }
 }
 
 /// O luptă întreagă, cu pas fix de 60 Hz. Nu știe nimic despre ecran, sunet sau ceas.
 public struct Lupta: Sendable {
     public static let dt = 1.0 / 60
     public static let maxInamici = 36, maxGloante = 30, maxTrageri = 40, maxPrada = 26, maxColoane = 2
-    public let nivel: Nivel, echipare: Echipare, cat: Catalog, ult: TipUltimata
+    public let nivel: Nivel, echipare: Echipare, cat: Catalog, ult: TipUltimata, arma: Arma
     public private(set) var faza = Faza.intrare
     public var nava = Nava()
     public var inamici = ContiguousArray(repeating: Inamic(), count: maxInamici)
@@ -76,6 +80,7 @@ public struct Lupta: Sendable {
     public var trageri = ContiguousArray(repeating: Glont(), count: maxTrageri)
     public var prada = ContiguousArray(repeating: Prada(), count: maxPrada)
     public var coloane = ContiguousArray(repeating: Coloana(), count: maxColoane)
+    public var laser = Laser(), vartejuri = [Vartej(), Vartej()]
     public var boss: Boss?
     public var ultimata = UltimataActiva()
     public var evenimente = ContiguousArray<Ev>()
@@ -91,7 +96,7 @@ public struct Lupta: Sendable {
     var monedaMinima: Int { max(1, Int((recompensa * 0.65 / 18).rounded())) }
 
     public init(nivel n: Int, echipare: Echipare = Echipare(), cat: Catalog = .comun, seed: UInt64? = nil, reluat: Bool = false) {
-        nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
+        nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); arma = Arma(rawValue: echipare.arma) ?? .impuls; zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
         let s = cat.nava(echipare.nava), e = Economie.self
         nava.damage = s.damage * e.efect(echipare.damage, .damage); nava.pauzaFoc = max(0.05, 0.115 / (s.atac * e.efect(echipare.atac, .atac)))
         nava.viataMax = s.viata + e.vieti(echipare.viata); nava.viata = nava.viataMax
@@ -150,15 +155,6 @@ public struct Lupta: Sendable {
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
-    private mutating func foc(_ dt: Double) {
-        nava.racire -= dt; guard nava.racire <= 0, ultimata.pas != .aduna, ultimata.pas != .pauza, !(ult.id == "nova" && ultimata.pas == .descarca) else { return }
-        nava.racire += nava.pauzaFoc * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); if nava.racire < -0.05 { nava.racire = 0 }
-        let s = nava.tun == 0 ? -1.0 : 1.0, dubla = bonusuri[Bonus.dubla.rawValue] > 0
-        for k in 0..<(dubla ? 2 : 1) { trage(V2(nava.x + s * 14.7 * Ecran.scaraNava * (k == 0 ? 1 : -1), Ecran.navaY + 23 * Ecran.scaraNava)) }
-        if nava.tun == 0 || dubla { nava.recul.0 = 0 }; if nava.tun == 1 || dubla { nava.recul.1 = 0 }
-        evenimente.append(.foc(tun: nava.tun)); nava.tun ^= 1
-    }
-    private mutating func trage(_ p: V2) { for i in trageri.indices where !trageri[i].viu { trageri[i] = Glont(viu: true, p: p, v: V2(0, 430)); return } }
     mutating func trageInamic(_ p: V2, _ v: V2, greu: Bool = false) { for i in gloante.indices where !gloante[i].viu { gloante[i] = Glont(viu: true, p: p, v: v, greu: greu); return } }
 
     // MARK: valuri
@@ -293,6 +289,7 @@ public struct Lupta: Sendable {
             case .liber: break
             }
             if hold, (ultimata.tinta - p).length < 86 { let c = ultimata.tinta - p, k = Curba.lin((ultimata.t - 0.25) / 1.1); let want = c * (0.86 * k) + V2(-c.y, c.x) * (0.35 * k * (1 - k)); e.tras = e.tras + (want - e.tras) * min(1, dt * 9) }
+            else if arma == .gravitatie, case let a = atractie(p), a != .zero { e.tras = e.tras + (a - e.tras) * min(1, dt * 11) }
             else if e.tras != .zero { e.tras = e.tras * max(0, 1 - dt * 4); if e.tras.length < 0.2 { e.tras = .zero } }
             e.p = p + e.tras; inamici[i] = e
             if e.viu, faza == .lupta, nava.invulnerabil <= 0, abs(e.p.x - nava.x) < d.raza + 4, abs(e.p.y - Ecran.navaY) < d.raza + 6 { loveste(V2((e.p.x + nava.x) / 2, Ecran.navaY + 5)); raneste(i, 6, e.p) }
@@ -334,16 +331,7 @@ public struct Lupta: Sendable {
     }
 
     private mutating func pasGloante(_ dt: Double) {
-        let forta = nava.damage
-        for i in trageri.indices where trageri[i].viu {
-            trageri[i].varsta += dt; trageri[i].p.y += trageri[i].v.y * dt; let p = trageri[i].p
-            if p.y > Ecran.h + 8 { trageri[i].viu = false; continue }
-            if let b = boss, b.atins(p) { trageri[i].viu = false; ranesteBoss(forta, p); continue }
-            for j in inamici.indices where inamici[j].expus {
-                let r = cat.inamici[inamici[j].tip].raza + (inamici[j].scut > 0 ? 4 : 1), q = inamici[j].p
-                if abs(q.x - p.x) < r + 1.5, abs(q.y - p.y) < r + 5 { trageri[i].viu = false; raneste(j, forta, V2(p.x, min(p.y, q.y - r * 0.4))); break }
-            }
-        }
+        pasTrageri(dt)
         let c = V2(nava.x, Ecran.navaY + 1), raza = ultimata.pas == .descarca && ult.id == "nova"
         for i in gloante.indices where gloante[i].viu {
             gloante[i].varsta += dt; gloante[i].p = gloante[i].p + gloante[i].v * dt; let p = gloante[i].p

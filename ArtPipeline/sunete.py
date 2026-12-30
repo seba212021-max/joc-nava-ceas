@@ -38,6 +38,16 @@ t = T(.24); scrie("razant", filt(zg(len(t)), 1500, 6500) * np.exp(-((t - .06) / 
 t = T(.6); scrie("scut", sala(sat(sum(np.sin(sweep(t, f * 1.35, f, .05) + 1.3 * np.sin(2 * np.pi * f * .5 * t)) * env(t, .001, d) * a for f, d, a in ((392, .16, .8), (587, .13, .6), (1174, .08, .4))) + mov(zg(len(t)), 5000, 500, .05) * env(t, .001, .07) * 1.2, 1.5), .5, .3))
 x = bum(.6, 2500, 210, .06, 1.2, .9); scrie("lovitura", sat(x * .7 + filt(x, 500) * 1.8, 2.2))
 t = T(.5); scrie("scut_gata", sala(sum(np.sin(2 * np.pi * f * t) * env(np.maximum(0, t - o), .012, .14) * (t > o) for f, o in ((784, 0), (1175, .07))), .4, .3), .6)
+# --- armele
+t = T(.13); scrie("evantai", sat(np.sin(sweep(t, 2900, 900, .02)) * env(t, .0008, .022) + .5 * np.sin(sweep(t, 3700, 1400, .015)) * env(t, .0008, .016) + .5 * filt(zg(len(t)), 3200) * env(t, .0004, .010), 1.3), .75)
+t = T(.15); scrie("laser", sat(np.sin(2 * np.pi * 1180 * t + 1.7 * np.sin(2 * np.pi * 590 * t)) + .5 * np.sin(2 * np.pi * 2365 * t), 1.3) * np.sin(np.pi * t / .15) ** 2 * (.8 + .2 * np.sin(2 * np.pi * 47 * t)), .6)
+t = T(.36); scrie("racheta", mov(zg(len(t)), 900, 4200, .12) * env(t, .02, .10) * 1.4 + .35 * np.sin(sweep(t, 420, 950, .12)) * env(t, .006, .08), .75)
+t = T(.34); scrie("plasma_tir", sala(sat(np.sin(sweep(t, 980, 190, .06) + 2.4 * np.sin(sweep(t, 330, 70, .06))) * env(t, .002, .085) + .5 * mov(zg(len(t)), 3600, 400, .05) * env(t, .001, .05), 1.6), .3, .2), .85)
+t = T(.17); scrie("arc", sat(filt(zg(len(t)) * (rng.random(len(t)) > .62), 1300, 8000) * env(t, .0004, .040) * 1.3 + .5 * np.sign(np.sin(2 * np.pi * 118 * t * (1 + .3 * np.sin(2 * np.pi * 61 * t)))) * filt(zg(len(t)), 700, 4000) * env(t, .001, .05), 1.8), .75)
+t = T(.30); scrie("bumerang", filt(zg(len(t)), 900, 5200) * (.5 + .5 * np.sin(2 * np.pi * 21 * t - 1.2)) ** 2 * env(t, .015, .11) + .3 * np.sin(sweep(t, 1500, 700, .1)) * env(t, .002, .06), .75)
+t = T(.40); scrie("gravit", sala(sat(np.sin(sweep(t, 210, 620, .16) + 2.6 * np.sin(sweep(t, 105, 310, .16))) * env(t, .012, .11), 1.6), .3, .25), .8)
+t = T(.70); u = t / .7; scrie("vartej", sat(np.sin(sweep(t, 760, 150, .22) + 3 * np.sin(2 * np.pi * 37 * t)) * .8 + filt(zg(len(t)), 500, 3000) * (.5 + .5 * np.sin(2 * np.pi * (6 + 12 * u) * t)) * .7, 1.5) * np.clip(t / .02, 0, 1) * (1 - u) ** 1.4, .8)
+scrie("pocnet", bum(.30, 4600, 420, .035, .6, .3), .85)
 # --- ultimate
 t = T(.24); u = t / .24; scrie("ult_aduna", (np.sin(2 * np.pi * np.cumsum(260 + 1500 * u ** 2.2) / R) * .6 + np.sin(2 * np.pi * np.cumsum(390 + 2260 * u ** 2.2) / R) * .35 + filt(zg(len(t)), 1800, 7000) * u * .55) * (.25 + .75 * u ** 1.4), .85, .006)
 t = T(1.65); a = 0

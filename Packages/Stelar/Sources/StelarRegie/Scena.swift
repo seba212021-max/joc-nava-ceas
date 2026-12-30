@@ -2,9 +2,9 @@ import Foundation
 import StelarCore
 
 extension Regie {
-    @inline(__always) private func pun(_ m: Mat, _ c: Int, _ x: Double, _ y: Double, _ s: Double, _ sy: Double, rot: Double = 0, _ q: F4) { guard q.w > 0.004 else { return }; var d = Desen(); d.mat = m; d.cadru = c; d.x = x; d.y = y; d.sx = s; d.sy = sy; d.rot = rot; d.c = q; desene.append(d) }
-    @inline(__always) private func pun(_ m: Mat, _ c: Int, _ x: Double, _ y: Double, _ s: Double, _ q: F4) { pun(m, c, x, y, s, s, rot: 0, q) }
-    private func gri(_ a: Double) -> F4 { let f = Float(a); return F4(f, f, f, f) }
+    @inline(__always) func pun(_ m: Mat, _ c: Int, _ x: Double, _ y: Double, _ s: Double, _ sy: Double, rot: Double = 0, _ q: F4) { guard q.w > 0.004 else { return }; var d = Desen(); d.mat = m; d.cadru = c; d.x = x; d.y = y; d.sx = s; d.sy = sy; d.rot = rot; d.c = q; desene.append(d) }
+    @inline(__always) func pun(_ m: Mat, _ c: Int, _ x: Double, _ y: Double, _ s: Double, _ q: F4) { pun(m, c, x, y, s, s, rot: 0, q) }
+    func gri(_ a: Double) -> F4 { let f = Float(a); return F4(f, f, f, f) }
     /// Sprite de metal: primește cele mai puternice două lumini din jur.
     private func metal(_ m: Mat, _ c: Int, _ p: V2, _ s: Double = 1, rot: Double = 0, albire: Double = 0, emisie: Double = 1, luciu: V2 = .zero, lum: Double = 1, alfa: Double = 1, dy: Double = 0) {
         let k = t.cadre[c], pg = t.pagini[k.pagina], co = cos(rot), si = sin(rot); var d = Desen(); d.mat = m; d.cadru = c; d.x = p.x; d.y = p.y + dy; d.sx = s; d.sy = s; d.rot = rot
@@ -29,8 +29,10 @@ extension Regie {
         lumini.reset()
         for a in aprinse where a.viu { lumini.pune(a.p + V2(kx, ky), a.c, a.raza, a.i * Curba.stingere(a.t / a.dur)) }
         let rec = min(n.recul.0, n.recul.1), foc = Curba.stingere(rec / 0.09)
-        if foc > 0.02, vazuta > 0 { let k = n.recul.0 < n.recul.1 ? 0 : 1; lumini.pune(V2(nx + an.tun[k][0] / 2 * mn, ny + (an.tun[k][1] / 2 + 7) * mn), Self.albastru, 15 * mn, foc * 1.7) }
+        if foc > 0.02, vazuta > 0 { let k = n.recul.0 < n.recul.1 ? 0 : 1; lumini.pune(V2(nx + an.tun[k][0] / 2 * mn, ny + (an.tun[k][1] / 2 + 7) * mn), Self.lumina(l.arma), 15 * mn, foc * 1.7) }
         let g = grosime.x; if g > 0.05 { lumini.pune(V2(nx, ny + 34 * mn), Self.albastru, 40 * mn, g * (2.3 + 0.35 * sin(ceas * 31))); lumini.pune(V2(nx, 185), Self.albastru, 70, g * 1.9) }
+        if l.laser.activ, l.laser.tinta >= 0 { lumini.pune(V2(nx, l.laser.y - 5), SIMD3(0.3, 1, 0.8), 34, 1.2 + 1.6 * l.laser.caldura) }
+        for s in l.trageri where s.viu && (l.arma == .plasma || l.arma == .gravitatie) { lumini.pune(s.p, Self.lumina(l.arma), 26, 1.6) }
         if gauraArata.x > 0.05 { lumini.pune(ult.tinta + V2(kx, ky), Self.violet, 95, gauraArata.x * 2.2) }
         for c in l.coloane where c.activa { lumini.pune(V2(c.x, clamp(ny + 14, 36, 180)), Self.roz, 45, 2.2) }
         if let q = l.boss, q.pas != .mort { lumini.pune(q.p + V2(0, -30), Self.roz, 50, bossFoc.x * 1.6) }
@@ -52,7 +54,7 @@ extension Regie {
         inamici(kx, ky); sef(kx, ky)
         efecte(.mijloc, kx, ky, nx, ny)
         // ---- tirul navei
-        for s in l.trageri where s.viu { let y = s.p.y - 430 * Lupta.dt * (1 - alfa); pun(.lumina, tir, s.p.x + kx, y + ky, 0.74, gri(Curba.iesire(s.varsta / 0.05))) }
+        tirul(kx, ky, nx, ny)
         // ---- rază și singularitate
         if g > 0.01 { var d = Desen(); d.mat = .raza; let jos = ny + (an.bot[1] / 2 - 3) * mn, h = 262 - jos; d.x = nx; d.y = jos + h / 2; d.sx = 88; d.sy = h; d.p = F4(Float(g * (1 + 0.05 * sin(ceas * 26))), Float(ceas), Float(0.35 + 0.75 * g), 1); d.q = F4(0.16, 0.62, 1, Float(min(1, g * 2))); desene.append(d); pun(.lumina, halo, nx, jos + 4, 0.44 * g, F4(0.45, 0.85, 1, 1) * Float(0.9 * g)) }
         if gauraArata.x > 0.01 { var d = Desen(); d.mat = .gaura; let r = 78.0; let fin = clamp((ult.t - 1.5) / 0.25, 0, 1); d.x = ult.tinta.x + kx; d.y = ult.tinta.y + ky; d.sx = r * 2; d.sy = r * 2; d.p = F4(Float(gauraArata.x * (1 - 0.72 * Curba.intrare(ult.pas == .descarca ? fin : 1))), Float(ceas * 1.35), Float(1 + 0.8 * fin), 0); d.q = F4(0.42, 0.40, 1, 1); desene.append(d) }
