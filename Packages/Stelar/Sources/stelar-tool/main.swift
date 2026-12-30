@@ -22,6 +22,10 @@ case "cadre":
         v.withUnsafeBytes { out.append(contentsOf: $0) }
     }
     try! out.write(to: URL(fileURLWithPath: a[2])); let l = sc.r.lupta; print("cadre \(k), cel mult \(maxim) desene, timp \(Int(l.timp)) s, viata \(l.nava.viata), \(l.faza)")
+case "economie":
+    // cele trei stiluri de joc, pe toate cele 500 de niveluri, mediate pe 40 de jucători
+    for s in Simulare.Stil.allCases { let R = (1...40).map { Simulare.ruleaza(s, seed: UInt64($0)) }; func m(_ f: (Simulare.Raport) -> Double) -> Double { R.map(f).reduce(0, +) / Double(R.count) }
+        print(String(format: "%@: repetă %.1f%%, câștigă %.2f mil, cheltuie %.2f mil, rămân %.0f mii, %.1f nave, %.1f arme, %.1f ultimate, %.0f ore, %.0f monede/min", s.rawValue, m { $0.repetare } * 100, m { Double($0.castigat) } / 1e6, m { Double($0.cheltuit) } / 1e6, m { Double($0.ramas) } / 1e3, m { Double($0.nave) }, m { Double($0.arme) }, m { Double($0.ultimate) }, m { $0.minute } / 60, m { Double($0.castigat) / $0.minute }), "prima ultimată/armă/navă la nivelul", ["ultimata", "arma", "nava"].map { k in Int(m { Double($0.primul[k] ?? 0) }) }, "cel mai lung timp fără cumpărare", Int(m { Double($0.golMaxim) })) }
 case "noduri":
     // cele mai multe noduri folosite deodată, pe fiecare material, și câte se schimbă între grupuri: de aici vin mărimile din Pictor
     let t = try! Tabel(try! Data(contentsOf: URL(fileURLWithPath: a[1]))); var m = [Int](repeating: 0, count: Mat.allCases.count), g = 0, tot = 0

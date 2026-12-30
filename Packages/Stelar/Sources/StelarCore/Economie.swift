@@ -4,6 +4,8 @@ import Foundation
 public enum Economie {
     public enum Ramura: String, CaseIterable, Codable, Sendable { case damage, atac, viata, magnet }
     public static let trepte = 20, trepteArma = 10, trepteUltimata = 5, vanzare = 0.8
+    /// Un nivel deja terminat plătește 40%; stelele noi se plătesc întreg.
+    public static let reluare = 0.4, stea = 0.12
     public static func recompensa(nivel n: Int) -> Double { let b = 80 * (1 + Double(n) / 12), l = (n - 1) % 100 + 1; return b * (l % 25 == 0 ? 8 : l % 5 == 0 ? 3 : 1) }
     /// `t`: a câta navă, de la 0.
     public static func costNava(_ t: Int, treapta k: Int) -> Int { Int(((30 + 12 * Double(t)) * pow(Double(k), 1.35)).rounded()) }

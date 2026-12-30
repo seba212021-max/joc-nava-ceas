@@ -64,7 +64,7 @@ import WatchKit
     private func salveaza() { var p = progres; if [.lupta, .pauza, .revenire].contains(ecran), let r = scena?.regie, robot == nil { p.monedeLupta = r.lupta.monede }; let d = depozit; coada.async { d.salveaza(p) } }
     private func reglaje() { boxa.reglaje(efecte: progres.sunet, muzica: progres.muzica); vibrator.pornit = progres.vibratii }
     private func regie(_ f: Regie.Fel, nivel n: Int? = nil, din: Bool = false, ultimata u: String? = nil) -> Regie {
-        var e = progres.echipare; e.ultimata = u ?? progres.ultimaUltimata; let r = Regie(arta!.tabel, Lupta(nivel: n ?? min(progres.urmator, niveluri), echipare: e), f, dinVitrina: din); r.efecteReduse = progres.efecteReduse; return r
+        var e = progres.echipare; e.ultimata = u ?? progres.ultimaUltimata; let k = n ?? min(progres.urmator, niveluri), r = Regie(arta!.tabel, Lupta(nivel: k, echipare: e, reluat: progres.stele(la: k) > 0), f, dinVitrina: din); r.efecteReduse = progres.efecteReduse; return r
     }
     var niveluri: Int { Catalog.comun.niveluri.count }
     var ultimate: [TipUltimata] { Catalog.comun.ultimate.filter(\.gata) }
@@ -118,7 +118,7 @@ import WatchKit
         }
     }
     private func gata() {
-        guard let r = scena?.regie, ecran == .lupta else { return }; monedeInainte = progres.monede; rezultat = r.lupta.rezultat; record = progres.adauga(rezultat, nivel: nivel); if rezultat.victorie { progres.lectieFacuta = true }
+        guard let r = scena?.regie, ecran == .lupta else { return }; monedeInainte = progres.monede; rezultat = r.lupta.rezultat; record = progres.adauga(rezultat, nivel: nivel); rezultat.monede = progres.monede - monedeInainte; if rezultat.victorie { progres.lectieFacuta = true }
         ales = 0; sfat = nil; salveaza(); if rezultat.victorie { vibrator.bate(.ultimata) }; withAnimation(Stil.trecere) { ecran = .rezultat }
     }
 

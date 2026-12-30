@@ -82,13 +82,13 @@ public struct Lupta: Sendable {
     var greutateTotala = 1.0
     public let recompensa: Double
 
-    public init(nivel n: Int, echipare: Echipare = Echipare(), cat: Catalog = .comun, seed: UInt64? = nil) {
+    public init(nivel n: Int, echipare: Echipare = Echipare(), cat: Catalog = .comun, seed: UInt64? = nil, reluat: Bool = false) {
         nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
         let s = cat.nava(echipare.nava), e = Economie.self
         nava.damage = s.damage * e.efect(echipare.damage, .damage); nava.pauzaFoc = max(0.05, 0.115 / (s.atac * e.efect(echipare.atac, .atac)))
         nava.viataMax = s.viata + e.vieti(echipare.viata); nava.viata = nava.viataMax
         ultimata.folosiri = ult.folosiri ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55
-        recompensa = e.recompensa(nivel: n)
+        recompensa = e.recompensa(nivel: n) * (reluat ? e.reluare : 1)
         greutateTotala = max(1, nivel.valuri.reduce(0) { $0 + Double($1.nr) * cat.inamici[cat.tip($1.tip)].greutate } + (nivel.boss != nil ? 14 : 0))
         evenimente.reserveCapacity(64)
     }

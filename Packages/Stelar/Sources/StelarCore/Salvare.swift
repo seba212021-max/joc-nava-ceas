@@ -41,7 +41,7 @@ public struct Progres: Codable, Equatable, Sendable {
     @discardableResult public mutating func adauga(_ r: Rezultat, nivel n: Int) -> Bool {
         monedeLupta = 0; monede += max(0, r.monede); partide += 1; distruse += r.distruse; timpJucat += r.timp; guard r.victorie, n >= 1 else { return false }
         victorii += 1; while stele.count < n { stele.append(0) }; while scoruri.count < n { scoruri.append(0) }
-        stele[n - 1] = max(stele[n - 1], r.stele); let record = r.scor > scoruri[n - 1]; scoruri[n - 1] = max(scoruri[n - 1], r.scor); return record
+        if stele[n - 1] > 0, r.stele > stele[n - 1] { monede += Int((Double(r.stele - stele[n - 1]) * Economie.stea * Economie.recompensa(nivel: n)).rounded()) }; stele[n - 1] = max(stele[n - 1], r.stele); let record = r.scor > scoruri[n - 1]; scoruri[n - 1] = max(scoruri[n - 1], r.scor); return record
     }
 }
 

@@ -142,12 +142,12 @@ extension Regie {
         let intra = b.pas == .intra ? Curba.lin((b.t - 0.7) / 0.7) : 1.0, furie = b.faza == 1 ? 0.35 : 0
         for i in 0..<2 {
             let q = V2((i == 0 ? -1 : 1) * Boss.brat.x, Boss.brat.y), r = V2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot)) + p
-            if b.brate[i] > 0 { let inc = lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } ? 0.9 : 0; metal(.inamici, brat[i], V2(r.x, r.y + 5), rot: rot, albire: 0.5 * Curba.stingere(b.bratLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: V2(p.x * 0.001 - 0.1, 0)); if inc > 0 { pun(.lumina, haloMic, r.x, r.y - 15, 0.8, Self.f4(Self.roz)) } }
+            if b.brate[i] > 0 { let inc = lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } ? 0.9 : 0; metal(.inamici, brat[i], V2(r.x, r.y + 5), rot: rot, albire: 0.22 * Curba.stingere(b.bratLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: V2(p.x * 0.001 - 0.1, 0)); if inc > 0 { pun(.lumina, haloMic, r.x, r.y - 15, 0.8, Self.f4(Self.roz)) } }
             else { metal(.inamici, ciot[i], V2(r.x, r.y + 9.4), rot: rot, emisie: 0.6 + 0.4 * sin(ceas * 11 + Double(i) * 2)) }
         }
         let foc = max(bossFoc.x, trage), k = Int((clamp(foc, 0, 1) * Double(straja.count - 1)).rounded())
         pun(.lumina, halo, p.x, p.y, 0.72 + 0.35 * foc, F4(1, 0.16, 0.34, 1) * Float((0.34 + 0.5 * foc + furie * 0.4) * intra))
-        metal(.inamici, straja[k], V2(p.x, p.y + 2), rot: rot, albire: 0.35 * Curba.stingere(b.lovit / 0.09) + 0.5 * Curba.intrare(trage), emisie: (0.85 + furie + 0.5 * foc + 0.08 * sin(ceas * 4)) * intra, luciu: V2(p.x * 0.001 - 0.1, 0))
+        metal(.inamici, straja[k], V2(p.x, p.y + 2), rot: rot, albire: 0.13 * Curba.stingere(b.lovit / 0.09) + 0.5 * Curba.intrare(trage), emisie: (0.85 + furie + 0.5 * foc + 0.08 * sin(ceas * 4)) * intra, luciu: V2(p.x * 0.001 - 0.1, 0))
         if foc > 0.05 { pun(.lumina, haloMic, p.x, p.y + 1, 0.5 + 0.55 * foc, F4(1, 0.45, 0.5, 1) * Float(0.55 * foc)) }
         // perdeaua: punctele se aprind unde vor cădea proiectilele; golul rămâne întunecat
         if b.atac == "perdea", b.salva < 2 { let start = b.salva == 0 ? 0.0 : 1.35, u = (b.tAtac - start) / 0.9; if u > 0, u < 1, b.salva == 0 || b.tAtac > 1.35 { var x = 9.0; let gol = b.salva == 0 ? b.gol : clamp(b.gol + (b.gol > Ecran.w / 2 ? -1 : 1) * 58, 34, Ecran.w - 34); while x < Ecran.w { if abs(x - gol) > 27 { pun(.lumina, glontH, x + kx, 158 + sin(x * 0.05) * 5 + ky, 0.15 + 0.45 * Curba.lin(u), gri(0.35 + 0.6 * u)) }; x += 19 } } }

@@ -79,6 +79,11 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
         let b = p.adauga(Rezultat(victorie: true, stele: 1, monede: 10, scor: 100), nivel: 1); #expect(!b); #expect(p.stele(la: 1) == 2 && p.monede == 100); p.adauga(Rezultat(monede: 5), nivel: 2); #expect(p.urmator == 2 && p.monede == 105)
     }
     @Test func infrangereaPlatesteMinimZeceLaSuta() { var l = Lupta(nivel: 1); pana(&l, 1); l.nava.scut = false; for _ in 0..<3 { l.nava.invulnerabil = 0; l.loveste(V2(100, 60)) }; #expect(l.faza == .infrangere && l.rezultat.monede >= Int(l.recompensa * 0.1)) }
+    /// Rejucarea plătește 40%, iar o stea nouă se plătește întreg.
+    @Test func rejucarea() {
+        #expect(abs(Lupta(nivel: 3, reluat: true).recompensa - Economie.recompensa(nivel: 3) * 0.4) < 1e-9)
+        var p = Progres(); p.adauga(Rezultat(victorie: true, stele: 1, monede: 100), nivel: 1); p.adauga(Rezultat(victorie: true, stele: 3, monede: 40), nivel: 1); #expect(p.monede == 140 + Int((0.24 * Economie.recompensa(nivel: 1)).rounded())); p.adauga(Rezultat(victorie: true, stele: 3, monede: 40), nivel: 1); #expect(p.monede == 180 + Int((0.24 * Economie.recompensa(nivel: 1)).rounded()))
+    }
     @Test func costuri() { #expect(Economie.costNava(0, treapta: 1) == 30 && Economie.costUltimata(1) == 400 && Economie.costArma(1) == 150); #expect(Economie.recompensa(nivel: 5) == 80 * (1 + 5.0 / 12) * 3); #expect(abs(Economie.efect(20, .damage) - 2) < 1e-9) }
 }
 
@@ -101,6 +106,13 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
     @Test func terminareaNuLeNumaraDeDouaOri() { var p = Progres(); p.monedeLupta = 37; p.adauga(Rezultat(victorie: true, stele: 1, monede: 50), nivel: 1); p.recupereaza(); #expect(p.monede == 50) }
     @Test func copiaDePeIphone() { var p = Progres(); p.monede = 9; var d = Depozit.date(p); #expect(Depozit.citesteDate(d) == p); d[d.count - 3] ^= 1; #expect(Depozit.citesteDate(d) == nil && Depozit.citesteDate(Data()) == nil) }
     @Test func manaStangaOglindeste() { var c = Comenzi(); #expect(c.semn == 1); c.mainStanga = true; #expect(c.semn == -1); c.inversat = true; #expect(c.semn == 1) }
+}
+
+/// Economia pe toate cele 500 de niveluri, simulată pentru trei stiluri de joc.
+@Suite struct EconomieTests {
+    @Test(arguments: Simulare.Stil.allCases) func nuObligaLaRepetare(_ s: Simulare.Stil) { let R = (1...20).map { Simulare.ruleaza(s, seed: $0) }; #expect(R.map(\.repetare).reduce(0, +) / 20 < 0.15); #expect(R.allSatisfy { $0.incercari < 1000 }) }
+    @Test func primeleLucruriVinRepede() { let R = (1...20).map { Simulare.ruleaza(.cumparaTot, seed: $0) }; func m(_ k: String) -> Int { R.map { $0.primul[k] ?? 999 }.reduce(0, +) / 20 }; #expect((5...11).contains(m("ultimata")) && (9...18).contains(m("arma")) && (13...24).contains(m("nava"))) }
+    @Test func endlessNuEsteMinaDeBani() { func b(_ s: Simulare.Stil) -> Double { (1...20).map { let r = Simulare.ruleaza(s, seed: $0); return Double(r.castigat) / r.minute }.reduce(0, +) / 20 }; #expect(b(.multEndless) < b(.cumparaTot) * 1.5) }
 }
 
 @Suite struct NiveluriTests {
