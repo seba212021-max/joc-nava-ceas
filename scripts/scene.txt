@@ -1,2 +1,2 @@
-prima acasa niveluri ultimate setari pauza victorie infrangere diagnostic
-cadru:joc:1:nova:bun:3@12 cadru:joc:3:nova:bun:3@20 cadru:joc:5:singularitate:bun:3@41 cadru:ultimata:3:nova@2.1 cadru:lovitura:2:nova@1.6 lupta
+prima acasa niveluri ultimate ultimate2 setari pauza victorie infrangere diagnostic
+cadru:joc:1:nova:bun:3@12 cadru:joc:3:nova:bun:3@20 cadru:joc:5:singularitate:bun:3@41 cadru:ultimata:3:nova@2.1 cadru:ultimata:3:singularitate@2.4 cadru:lovitura:2:nova@1.6 lupta

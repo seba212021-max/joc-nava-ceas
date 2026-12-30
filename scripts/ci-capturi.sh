@@ -22,5 +22,5 @@ done
 # câteva zeci de secunde de joc automat, pentru noduri, desenări și memorie
 [ "$SCENE" = auto ] || { lim 120 xcrun simctl launch --terminate-running-process "$W" $ID -scena auto >/dev/null; sleep 45; }
 D=$(xcrun simctl get_app_container "$W" $ID data 2>/dev/null) && find "$D/Library/Application Support" "$D/tmp" -name '*.txt' -exec cp {} "$OUT/" \; 2>/dev/null
-cp ~/Library/Logs/DiagnosticReports/WatchApp* "$OUT/" 2>/dev/null && { echo "Există rapoarte de închidere"; BAD=1; }
+sleep 8; python3 "$(dirname "$0")/caderi.py" "$OUT" || { echo "Există rapoarte de închidere"; BAD=1; }
 exit $BAD

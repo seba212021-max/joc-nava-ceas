@@ -87,7 +87,7 @@ struct Straturi: View {
 
     // MARK: niveluri
     private var niveluri: some View {
-        let n = j.ales + 1, v = Catalog.comun.nivel(n), liber = j.progres.deschis(n)
+        let n = min(j.ales + 1, j.niveluri), v = Catalog.comun.nivel(n), liber = j.progres.deschis(n)
         return ZStack {
             Umbra(sus: 0.6, jos: 0.75); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
             Text("Orbita Albastră").font(Stil.litera(10.5, .medium)).foregroundStyle(Stil.cian).position(x: 112, y: 48)
@@ -107,7 +107,7 @@ struct Straturi: View {
 
     // MARK: ultimate
     private var ultimate: some View {
-        let u = j.ultimate[j.ales], are = u.id == j.progres.ultimaUltimata
+        let u = j.ultimate[min(j.ales, j.ultimate.count - 1)], are = u.id == j.progres.ultimaUltimata
         return ZStack {
             Umbra(sus: 0.85, jos: 0.2); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
             VStack(alignment: .leading, spacing: 2) { Text(u.nume).font(Stil.litera(15, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(u.folosiri.map { "\($0) folosiri pe luptă" } ?? "la \(Int(u.reincarcare ?? 0)) secunde").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.cian) }.frame(width: 134, alignment: .leading).shadow(color: .black, radius: 3).shadow(color: .black.opacity(0.8), radius: 8).position(x: 128, y: 52).id(u.id).transition(.opacity)

@@ -4,7 +4,7 @@ import StelarCore
 @testable import StelarRegie
 
 /// Aceleași liste de desenare pe care le afișează ceasul, verificate cadru cu cadru.
-private let tabel: Tabel = { let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Resources/Arta/atlas.json"); return try! Tabel(try! Data(contentsOf: u)) }()
+let tabel: Tabel = { let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Resources/Arta/atlas.json"); return try! Tabel(try! Data(contentsOf: u)) }()
 private func ruleaza(_ s: String, _ n: Int, _ f: (Int, Regie) -> Void) { let q = Scenariu(s, tabel); for k in 0..<n { q.cadru(k); f(k, q.r) } }
 private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ultimata_viraj:1:nova", "ultimata_viraj:1:singularitate", "lovitura", "distrugere"]
 

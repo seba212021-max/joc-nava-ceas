@@ -247,6 +247,7 @@ import WatchKit
         case "prima": exercitiu()
         case "niveluri": mergi(.acasa); mergi(.niveluri)
         case "ultimate": mergi(.acasa); mergi(.ultimate)
+        case "ultimate2": mergi(.acasa); mergi(.ultimate); Task { try? await Task.sleep(for: .seconds(2)); alege(1, din: ultimate.count) }
         case "setari": mergi(.acasa); mergi(.setari)
         case "diagnostic": mergi(.acasa); mergi(.diagnostic)
         case "coroana": masoaraCoroana()

@@ -80,6 +80,7 @@ jobs:
         run: |
           [ -d build/proba.xcresult ] || exit 0
           mkdir -p capturi; xcrun xcresulttool export attachments --path build/proba.xcresult --output-path build/atasate && python3 scripts/capturi-teste.py build/atasate capturi || true
+          python3 scripts/caderi.py capturi || true
           [ "$GITHUB_REF_TYPE" = branch ] && bash scripts/pune-capturi.sh capturi teste jpg || true
       - uses: actions/upload-artifact@v4
         if: always()
