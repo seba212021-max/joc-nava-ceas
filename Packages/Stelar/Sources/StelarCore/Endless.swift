@@ -135,7 +135,8 @@ extension Lupta {
         pornesteSector(); valNou(0); asteptare = 0.7; treci(.lupta); evenimente.append(.putere(p))
     }
     /// Punctele cresc cu sectorul: a rezista valorează mai mult decât a strânge.
-    mutating func adaugaScor(_ s: Double) { scor += Int(s * (runda.map { 0.14 + 0.026 * Double($0.sector) } ?? 1)) }
+    /// În Endless punctele cresc cu fiecare sector: cine rezistă mai mult câștigă mult mai mult, oricare ar fi nava.
+    mutating func adaugaScor(_ s: Double) { scor += Int(s * (runda.map { 0.11 * pow(1.5, Double(min(30, $0.sector))) } ?? 1)) }
 
     // MARK: puterile
     /// Pornește mereu de la navă, deci aceeași listă dă mereu aceleași cifre.

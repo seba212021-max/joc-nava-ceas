@@ -52,6 +52,8 @@ public struct Progres: Codable, Equatable, Sendable {
     @discardableResult public mutating func adauga(_ r: Rezultat, nivel n: Int) -> Bool {
         monedeLupta = 0; monede += max(0, r.monede); partide += 1; distruse += r.distruse; timpJucat += r.timp; guard r.victorie, n >= 1 else { esecuri += 1; return false }; esecuri = 0
         victorii += 1; while stele.count < n { stele.append(0) }; while scoruri.count < n { scoruri.append(0) }
+        // boșii majori dau câte un cristal pentru fiecare stea nouă: de la 1 la 3
+        if (n - 1) % 25 == 24 { cristale += max(0, r.stele - stele[n - 1]) }
         if stele[n - 1] > 0, r.stele > stele[n - 1] { monede += Int((Double(r.stele - stele[n - 1]) * Economie.stea * Economie.recompensa(nivel: n)).rounded()) }; stele[n - 1] = max(stele[n - 1], r.stele); let record = r.scor > scoruri[n - 1]; scoruri[n - 1] = max(scoruri[n - 1], r.scor); return record
     }
 }

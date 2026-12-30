@@ -29,6 +29,8 @@ import WatchKit
     private(set) var rezultat = Rezultat()
     private(set) var record = false
     private(set) var monedeInainte = 0
+    /// Cristalele câștigate în lupta abia terminată, de la un boss major.
+    private(set) var cristaleNoi = 0
     /// Hangarul: 0 nave, 1 arme, 2 ultimate, 3 aspect. `confirma`: butonul de cumpărare așteaptă a doua atingere. `proaspat`: tocmai cumpărat.
     private(set) var sectiune = 0
     private(set) var confirma = false
@@ -268,7 +270,7 @@ import WatchKit
         }
     }
     private func gata() {
-        guard let r = scena?.regie, ecran == .lupta else { return }; monedeInainte = progres.monede; rezultat = r.lupta.rezultat; record = progres.adauga(rezultat, nivel: nivel); rezultat.monede = progres.monede - monedeInainte; if rezultat.victorie { progres.lectieFacuta = true }
+        guard let r = scena?.regie, ecran == .lupta else { return }; monedeInainte = progres.monede; rezultat = r.lupta.rezultat; let cristale = progres.cristale; record = progres.adauga(rezultat, nivel: nivel); cristaleNoi = progres.cristale - cristale; rezultat.monede = progres.monede - monedeInainte; if rezultat.victorie { progres.lectieFacuta = true }
         ales = 0; sfat = nil; nou = progres.noutate(); salveaza(); if rezultat.victorie { vibrator.bate(.ultimata) }; withAnimation(Stil.trecere) { ecran = .rezultat }
     }
 

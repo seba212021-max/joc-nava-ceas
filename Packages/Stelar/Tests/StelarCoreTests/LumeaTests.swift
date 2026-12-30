@@ -63,6 +63,11 @@ import Testing
     @Test(arguments: [6, 9, 13, 19, 23, 24, 29, 39, 44, 49, 59, 64, 69, 79, 84, 89, 93, 94, 99]) func valurileLasaMereuUnDrum(_ n: Int) {
         var d = Drum(), k = 0; _ = Robot.joaca(nivel: n, .bun, seed: 5, echipare: Self.E[0][n - 1]) { l in k += 1; if k % 3 == 0 { d.pas(l) } }; #expect(d.blocat == 0, "de \(d.blocat) ori")
     }
+    /// Bossul major dă de la 1 la 3 cristale, câte unul pentru fiecare stea nouă, o singură dată.
+    @Test func bosiiMajoriDauCristale() {
+        var p = Progres(); func lupta(_ s: Int, _ n: Int) { p.adauga(Rezultat(victorie: true, stele: s), nivel: n) }
+        lupta(1, 25); #expect(p.cristale == 1); lupta(3, 25); #expect(p.cristale == 3); lupta(3, 25); lupta(3, 30); lupta(3, 24); #expect(p.cristale == 3); lupta(2, 100); #expect(p.cristale == 5)
+    }
     @Test func endlessAduceBosiiIntalniti() {
         for nv in [11, 40, 100] { for s in 1...4 { var ult = ""; for k in 0..<12 { let b = Endless.sector(k, samanta: UInt64(s), putere: 1, nivel: nv).0.boss!; #expect(b != ult || nv < 25); ult = b; #expect(Self.c.niveluri.first { $0.boss == b }!.nr <= max(10, nv)) } } }
         #expect(Set((0..<12).map { Endless.sector($0, samanta: 3, putere: 1, nivel: 100).0.boss! }).count >= 7)
