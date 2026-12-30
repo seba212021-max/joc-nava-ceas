@@ -26,6 +26,8 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] Bateria: câte procente consumă 15 minute.
 
 ## Aspect, sunet, vibrații
+- [ ] Nava mică de jos: se vede bine sau o vrei mai mare ori mai mică? Inamicii: destui, prea mulți sau prea puțini?
+- [ ] Ceasul din dreapta sus nu acoperă monedele.
 - [ ] Vezi proiectilele inamice (nucleu alb, contur cald) și în cel mai aglomerat moment.
 - [ ] Cifrele și textele se citesc fără să apropii ceasul de ochi.
 - [ ] Sunetele se aud bine în difuzorul ceasului și respectă modul silențios. **Nimeni nu le-a ascultat încă**; le-am verificat doar cu analiză de spectru.
