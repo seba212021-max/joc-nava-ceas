@@ -158,9 +158,9 @@ import WatchKit
     func coroana(_ v: Double) {
         let t = ProcessInfo.processInfo.systemUptime, vechi = valoare; valoare = v; if ecran == .coroana { legat = v }
         switch ecran {
-        case .lupta where robot == nil, .revenire: let d = coroana.citire(v, la: t, progres.comenzi); scena?.regie?.muta(d); mutat += abs(d); if evenimentLa == 0, d != 0 { evenimentLa = t }
+        case .lupta where robot == nil, .revenire: let d = coroana.citire(v, progres.comenzi); scena?.regie?.muta(d); mutat += abs(d); if evenimentLa == 0, d != 0 { evenimentLa = t }
         case .exercitiu: exerseaza(v, t)
-        case .coroana: let d = coroana.citire(v, la: t, progres.comenzi); scena?.regie?.muta(d); if evenimentLa == 0, d != 0 { evenimentLa = t }
+        case .coroana: let d = coroana.citire(v, progres.comenzi); scena?.regie?.muta(d); if evenimentLa == 0, d != 0 { evenimentLa = t }
         case .proba, .lupta, .incarca, .primit, .diagnostic, .raport, .eroare: break
         default:
             var d = v - vechi; if d > Coroana.capat { d -= 2 * Coroana.capat } else if d < -Coroana.capat { d += 2 * Coroana.capat }
@@ -170,9 +170,9 @@ import WatchKit
     }
 
     // MARK: primul exercițiu
-    func exercitiu() { tinta = 1; atinse = 0; sensulStiut = false; vestigiu = 0; coroana.uita(); robot = nil; if scena?.regie?.fel == .vitrina, let v = scena?.regie { let r = regie(.exercitiu, nivel: 1); r.dela = v.fundal; scena?.schimba(r) } else { scena?.schimba(regie(.exercitiu, nivel: 1)) }; withAnimation(Stil.trecere) { ecran = .exercitiu } }
+    func exercitiu() { tinta = 1; atinse = 0; sensulStiut = false; vestigiu = 0; coroana.uita(); robot = nil; if let s = scena, let v = s.regie, v.fel == .vitrina, !s.inTrecere { let r = regie(.exercitiu, nivel: 1, din: true); r.dela = v.fundal; s.regie = r } else { scena?.schimba(regie(.exercitiu, nivel: 1)) }; withAnimation(Stil.trecere) { ecran = .exercitiu } }
     private func exerseaza(_ v: Double, _ t: Double) {
-        let d = coroana.citire(v, la: t, progres.comenzi); guard let r = scena?.regie, r.fel == .exercitiu else { return }
+        let d = coroana.citire(v, progres.comenzi); guard let r = scena?.regie, r.fel == .exercitiu else { return }
         // prima rotire hotărăște: în ce parte a dus degetul coroana ca să meargă spre lumina din dreapta, aceea este dreapta
         if !sensulStiut { vestigiu += d; if abs(vestigiu) > 9 { sensulStiut = true; if vestigiu < 0 { progres.comenzi.inversat.toggle() }; r.muta(abs(vestigiu)) }; return }
         r.muta(d); let x = r.lupta.nava.x; guard abs(x - tintaX) < 16 else { return }

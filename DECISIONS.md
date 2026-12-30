@@ -22,6 +22,7 @@
 | La implozie, inamicii prinși nu mai au explozie proprie | Focul portocaliu acoperea plasma și părea o piatră |
 | Stilul este acceptat (SPEC.md, secțiunea 17), cu nava mică jos și asalt de sus | Nava are 60% din mărimea randată: ~32 pt din 248, adică o optime; în ecranul de pornire rămâne mare și se micșorează când coboară în luptă |
 | Până la 36 de inamici deodată (văzuți la joc: 20–30), 5–8 valuri suprapuse, fiecare mai mare | „Asaltată progresiv de mulți inamici”; fiecare inamic primește un loc liber, deci nu se suprapun |
+| O rotație lentă a coroanei = 3,2 unități SwiftUI, iar accelerarea o face doar sistemul | Măsurat în simulator cu testul `testCoroana` (30 decembrie 2026): 3,2 la 0,5 rotații/s, 6,7 la 3 rotații/s. Presupunerea de dinainte (100) făcea nava aproape nemișcată. Se confirmă pe ceas |
 | Viețile și monedele stau sus, sub pauză și sub ceas | Jos rămâne doar nava |
 | Singularitatea trage doar inamicii apropiați, nu tot ecranul | Altfel golea fiecare val dintr-o atingere |
 

@@ -8,30 +8,26 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
 @Suite struct CoroanaTests {
     let c = Comenzi(), u = Coroana.unitatiPeTura
     @Test func jumatateDeRotatieAcoperaEcranul() {
-        var k = Coroana(); _ = k.citire(0, la: 0, c); var x = 0.0
-        for i in 1...120 { x += k.citire(u * 0.5 * Double(i) / 120, la: Double(i) / 60, c) }     // 0,25 rotații/s: fără accelerare
+        var k = Coroana(); _ = k.citire(0, c); var x = 0.0
+        for i in 1...120 { x += k.citire(u * 0.5 * Double(i) / 120, c) }
         #expect(abs(x - (Ecran.w - 2 * Ecran.margine)) < 6)
     }
     @Test func faraCursaMoartaLaMargine() {
-        var k = Coroana(), l = Lupta(nivel: 1); _ = k.citire(0, la: 0, c); var v = 0.0, t = 0.0
-        for _ in 0..<200 { v += 2; t += 1 / 60.0; l.muta(k.citire(v, la: t, c)) }; #expect(l.nava.x == Ecran.w - Ecran.margine)
-        v -= 0.5; t += 1 / 60.0; l.muta(k.citire(v, la: t, c)); #expect(l.nava.x < Ecran.w - Ecran.margine - 1)
+        var k = Coroana(), l = Lupta(nivel: 1); _ = k.citire(0, c); var v = 0.0, t = 0.0
+        for _ in 0..<200 { v += 2; t += 1 / 60.0; l.muta(k.citire(v, c)) }; #expect(l.nava.x == Ecran.w - Ecran.margine)
+        v -= 0.5; t += 1 / 60.0; l.muta(k.citire(v, c)); #expect(l.nava.x < Ecran.w - Ecran.margine - 1)
     }
     @Test func schimbareaDeSensEsteImediata() {
-        var k = Coroana(); _ = k.citire(0, la: 0, c); let a = k.citire(3, la: 1 / 60.0, c), b = k.citire(2, la: 2 / 60.0, c); #expect(a > 0 && b < 0)
+        var k = Coroana(); _ = k.citire(0, c); let a = k.citire(3, c), b = k.citire(2, c); #expect(a > 0 && b < 0)
     }
     @Test func treceaPesteCapete() {
-        var k = Coroana(); _ = k.citire(998, la: 0, c); let d = k.citire(-999, la: 0.02, c); #expect(d > 0 && d < 40)
-        let e = k.citire(998, la: 0.04, c); #expect(e < 0 && e > -40)
+        var k = Coroana(); _ = k.citire(999.9, c); let d = k.citire(-999.9, c); #expect(d > 0 && d < 40)
+        let e = k.citire(999.9, c); #expect(e < 0 && e > -40)
     }
-    @Test func rasucireaRapidaMergeMaiDeparteDarLimitat() {
-        func drum(_ pasi: Int) -> Double { var k = Coroana(); _ = k.citire(0, la: 0, c); var x = 0.0; for i in 1...pasi { x += k.citire(u * Double(i) / Double(pasi), la: Double(i) / 60, c) }; return x }
-        #expect(drum(15) > drum(200) * 1.3); #expect(drum(2) <= drum(200) * 1.76)
-    }
-    @Test func dupaPierdereaFocusuluiNuSare() { var k = Coroana(); _ = k.citire(0, la: 0, c); _ = k.citire(5, la: 0.02, c); k.uita(); let d = k.citire(400, la: 9, c); #expect(d == 0) }
+    @Test func dupaPierdereaFocusuluiNuSare() { var k = Coroana(); _ = k.citire(0, c); _ = k.citire(5, c); k.uita(); let d = k.citire(400, c); #expect(d == 0) }
     @Test func sensibilitateSiInversare() {
-        var x: [Double] = []; for s in 1...5 { var q = Comenzi(); q.sensibilitate = s; var k = Coroana(); _ = k.citire(0, la: 0, q); x.append(k.citire(1, la: 0.1, q)) }; #expect(x == x.sorted() && Set(x).count == 5)
-        var q = Comenzi(); q.inversat = true; var k = Coroana(); _ = k.citire(0, la: 0, q); let d = k.citire(1, la: 0.1, q); #expect(d < 0)
+        var x: [Double] = []; for s in 1...5 { var q = Comenzi(); q.sensibilitate = s; var k = Coroana(); _ = k.citire(0, q); x.append(k.citire(1, q)) }; #expect(x == x.sorted() && Set(x).count == 5)
+        var q = Comenzi(); q.inversat = true; var k = Coroana(); _ = k.citire(0, q); let d = k.citire(1, q); #expect(d < 0)
     }
 }
 

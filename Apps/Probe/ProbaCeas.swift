@@ -9,6 +9,8 @@ import XCTest
     private var stare: String { scena.value as? String ?? "" }
     private func buton(_ n: String) -> XCUIElement { a.buttons[n].firstMatch }
     private func apasa(_ n: String, _ l: UInt = #line) { let b = buton(n); XCTAssertTrue(b.waitForExistence(timeout: 12), "Lipsește butonul „\(n)”", line: l); b.tap() }
+    /// O carte de pe margine vine întâi în mijloc; abia a doua atingere o deschide.
+    private func deschide(_ n: String, _ s: String, _ l: UInt = #line) { apasa(n, l); usleep(500_000); if stare.hasPrefix("acasa") { apasa(n, l) }; astept(s, 12, l) }
     private func astept(_ s: String, _ t: Double = 12, _ l: UInt = #line) { let e = expectation(for: NSPredicate { [weak self] _, _ in MainActor.assumeIsolated { self?.stare.hasPrefix(s) ?? false } }, evaluatedWith: nil); XCTAssertEqual(XCTWaiter().wait(for: [e], timeout: t), .completed, "Aștept „\(s)”, este „\(stare)”", line: l) }
     private func punct(_ x: Double, _ y: Double) -> XCUICoordinate { a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
     private func poza(_ n: String) { let s = XCTAttachment(screenshot: a.screenshot()); s.name = n; s.lifetime = .keepAlways; add(s) }
@@ -31,12 +33,12 @@ import XCTest
         start("acasa"); astept("acasa")
         for (k, n) in ["Niveluri", "Ultimata", "Setări"].enumerated() {
             for _ in 0..<5 where !buton(n).isHittable || abs(buton(n).frame.midX - a.frame.midX) > 20 { XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); usleep(400_000) }
-            apasa(n); astept(["niveluri", "ultimate", "setari"][k]); poza("meniu " + n); if n == "Ultimata" { sleep(2); poza("meniu ultimata 2"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(3); poza("meniu ultimata 3") }
+            deschide(n, ["niveluri", "ultimate", "setari"][k]); poza("meniu " + n); if n == "Ultimata" { sleep(2); poza("meniu ultimata 2"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(3); poza("meniu ultimata 3") }
             if n == "Setări" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; apasa("Înapoi"); astept("acasa")
         }
     }
     func testLupta() {
-        start("acasa"); astept("acasa"); apasa("Niveluri"); apasa("Nivelul 2"); let b = a.buttons["joaca"]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); astept("lupta"); usleep(300_000); poza("lupta intrare"); sleep(6)
+        start("acasa"); astept("acasa"); deschide("Niveluri", "niveluri"); apasa("Nivelul 2"); let b = a.buttons["joaca"]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); astept("lupta"); usleep(300_000); poza("lupta intrare"); sleep(6)
         punct(120, 110).tap(); usleep(150_000); poza("lupta ultimata"); astept("lupta"); punct(24, 22).tap(); astept("pauza"); poza("lupta pauza"); apasa("Continuă"); astept("revenire", 3); poza("lupta revenire"); astept("lupta", 5)
         punct(24, 22).tap(); astept("pauza"); apasa("De la capăt"); astept("lupta"); sleep(2); punct(24, 22).tap(); astept("pauza"); apasa("Ieși"); astept("acasa"); sleep(1); poza("lupta iesire")
         XCUIDevice.shared.press(.home); sleep(2); a.activate(); astept("acasa")
