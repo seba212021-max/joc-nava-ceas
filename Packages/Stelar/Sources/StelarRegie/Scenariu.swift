@@ -3,11 +3,11 @@ import StelarCore
 
 /// Scene scrise dinainte, pentru verificarea animațiilor cadru cu cadru. „joc:5:nova:bun” = robotul joacă nivelul 5.
 public final class Scenariu {
-    public let r: Regie; let nume: String; var robot: Robot?
+    public private(set) var r: Regie; let nume: String, tabel: Tabel; var robot: Robot?
     public init(_ n: String, _ t: Tabel) {
-        nume = n; let p = n.split(separator: ":").map(String.init)
+        nume = n; tabel = t; let p = n.split(separator: ":").map(String.init)
         if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
-        else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova")); l.ultimata.incarcare = 1; r = Regie(t, l) }
+        else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova")); if p[0] != "intrare" { l.ultimata.incarcare = 1 }; r = p[0] == "intrare" ? Regie(t, l, .vitrina) : Regie(t, l) }
     }
     public func cadru(_ k: Int) {
         let t = Double(k) / 60
@@ -20,6 +20,7 @@ public final class Scenariu {
             case "lovitura": if k == 90 || k == 190 { r.proba { $0.probaLovitura(V2($0.nava.x - 9, 62)) } }; r.muta(t < 1.35 ? 0 : t < 1.7 ? 4.2 : t < 3.0 ? 0 : t < 3.3 ? -4.2 : 0)
             case "distrugere": if k == 150 { r.proba { $0.probaDistruge(2) } }; if k == 200 { r.proba { $0.probaDistruge(4) } }
             case "ranita": if k >= 60 { r.proba { $0.nava.viata = 1; $0.nava.scut = false; $0.nava.scutReface = 0; $0.nava.invulnerabil = 1 } }; r.muta(t < 1.8 ? 0 : t < 2.1 ? 4 : t < 2.6 ? 0 : t < 2.9 ? -5 : 0)
+            case "intrare": if k == 150 { let v = r; r = Regie(tabel, Lupta(nivel: 1), .lupta, dinVitrina: true); r.dela = v.fundal }    // din ecranul de pornire în luptă
             default: break
             }
         }
