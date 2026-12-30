@@ -156,8 +156,8 @@ extension Regie {
     private func hud() {
         let l = lupta, a = Curba.lin(sosire * 1.4 - 0.4) * (1 - Curba.lin(plecare / 0.4)); guard a > 0.01 else { return }
         // tot ce este de citit stă sus, sub pauză și sub ceas; jos rămâne doar nava
-        for i in 0..<l.nava.viataMax { let plin = i < l.nava.viata; pun(.fx, plin ? viata : viataGol, 15 + Double(i) * 10.5, 211, 0.84, gri((plin ? 0.95 : 0.6) * a)) }
-        let p = 1 + 0.16 * Curba.stingere(baniPuls / 0.18); pun(.fx, ban, 193, 211, p * 0.86, gri(a)); numar(Int(baniAr.x.rounded()), 186.5, 211, 0.84, gri(0.95 * a))
+        for i in 0..<l.nava.viataMax { let plin = i < l.nava.viata; pun(.fx, plin ? viata : viataGol, 15 + Double(i) * 10.5, 206, 0.84, gri((plin ? 0.95 : 0.6) * a)) }
+        let p = 1 + 0.16 * Curba.stingere(baniPuls / 0.18); pun(.fx, ban, 193, 205, p * 0.86, gri(a)); numar(Int(baniAr.x.rounded()), 186.5, 205, 0.84, gri(0.95 * a))
         if serieAr.x > 0.02, l.boss == nil { let m = Int(l.multiplicator * 10), s = 0.86 + 0.10 * clamp(serieAr.x, 0, 1.3), q = F4(1, 0.86, 0.45, 1) * Float(a * min(1, serieAr.x)); let w = (t.cadre[cifre[0]].w / 2 - 0.4) * s; numar(m % 10, 109 + w, 228, s, q); pun(.fx, cV, 107.2, 228, s, q); numar(m / 10, 105.4, 228, s, q); pun(.fx, cX, 101 - w, 228, s * 0.9, q) }
         pun(.fx, pauza, 23, 228, 0.9, gri(0.75 * a))
         if barAr.x > 0.02 { let w = 110.0 * barV.x, y = 231 + 14 * (1 - barAr.x); pun(.fx, bara, 96, y, 1, gri(barAr.x)); if w > 0.5 { pun(.fx, baraPlin, 96 - 55 + w / 2, y, w / 4, 1.12, gri(barAr.x)) } }

@@ -2,14 +2,10 @@
 # Pornește aplicația de ceas în simulatorul Series 10 (46 mm) și salvează capturi din scene fixe.
 # Utilizare: ci-capturi.sh <DerivedData> <folder> ["scena scena ..."]
 set -uo pipefail
-DD="$1"; OUT="$2"; SCENE="${3:-start}"; mkdir -p "$OUT"; ID=ro.coroanastelara.joc.watchkitapp; NAME="Apple Watch Series 10 (46mm)"
+DD="$1"; OUT="$2"; SCENE="${3:-start}"; mkdir -p "$OUT"; ID=ro.coroanastelara.joc.watchkitapp
 T0=$(date +%s); say() { echo "[$(( $(date +%s) - T0 ))s] $*"; }
 lim() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
-W=$(xcrun simctl list devices available -j | python3 -c "
-import json,sys
-d=json.load(sys.stdin)['devices']; r=sorted((k,x['udid']) for k in d for x in d[k] if x['name']==sys.argv[1]); print(r[-1][1] if r else '')" "$NAME")
-if [ -z "$W" ]; then T=$(xcrun simctl list devicetypes | grep -F "$NAME" | sed -E 's/.*\((com[^)]*)\).*/\1/' | head -1); W=$(xcrun simctl create "$NAME" "$T" | tail -1); fi
-[ -n "$W" ] || { echo "Lipsește simulatorul $NAME"; exit 1; }
+W=$(bash "$(dirname "$0")/simulator.sh") || exit 1
 lim 90 xcrun simctl boot "$W"; lim 420 xcrun simctl bootstatus "$W" -b >/dev/null; say "simulator pornit"
 lim 180 xcrun simctl install "$W" "$DD/Build/Products/Release-watchsimulator/WatchApp.app" || exit 1; say instalat
 lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null || lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null; sleep 12

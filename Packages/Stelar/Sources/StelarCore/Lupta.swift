@@ -213,7 +213,7 @@ public struct Lupta: Sendable {
     private func liber(_ p: V2) -> V2 {
         func gol(_ q: V2) -> Bool { for e in inamici where e.viu { let d = e.loc - q; if abs(d.x) < 17, abs(d.y) < 14 { return false } }; return true }
         if gol(p) { return p }; var bun = p, cost = 1e9
-        var y = 197.0; while y >= 112 { var x = 20.0; while x <= Ecran.w - 20 { let q = V2(x, y), c = abs(x - p.x) + abs(y - p.y) * 1.3; if c < cost, gol(q) { cost = c; bun = q }; x += 6 }; y -= 7 }
+        var y = 191.0; while y >= 105 { var x = 20.0; while x <= Ecran.w - 20 { let q = V2(x, y), c = abs(x - p.x) + abs(y - p.y) * 1.3; if c < cost, gol(q) { cost = c; bun = q }; x += 6 }; y -= 7 }
         return bun
     }
     private mutating func lanseaza(_ v: Val) {
@@ -222,7 +222,7 @@ public struct Lupta: Sendable {
         for i in inamici.indices where !inamici[i].viu {
             guard k < v.nr else { break }
             var e = Inamic(); e.stare = .intra; e.tip = t; e.viata = d.viata * nivel.viata; e.viataMax = e.viata; e.scut = d.scut * nivel.viata; e.scutMax = e.scut; e.val = valUrmator
-            let l = Self.loc(v.forma, k, v.nr, v.y); e.loc = liber(V2(l.x + Ecran.w / 2, min(l.y, 197))); e.asteapta = Double(k) * v.ritm; e.durata = 1.45; e.faza = Double(k) * 0.7
+            let l = Self.loc(v.forma, k, v.nr, v.y); e.loc = liber(V2(l.x + Ecran.w / 2, min(l.y, 191))); e.asteapta = Double(k) * v.ritm; e.durata = 1.45; e.faza = Double(k) * 0.7
             let s = v.intrare == "stanga" ? -1.0 : 1.0
             switch v.intrare {
             case "stanga", "dreapta": e.drum = (V2(Ecran.w / 2 + s * 128, 236), V2(Ecran.w / 2 + s * 40, 138), V2(Ecran.w / 2 - s * 58, 158), e.loc)

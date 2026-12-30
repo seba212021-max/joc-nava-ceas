@@ -72,8 +72,9 @@ jobs:
         with: { name: sim }
       - name: Teste de interfață
         run: |
-          set -o pipefail; tar -xzf sim.tgz; T=$(ls build/sim/Build/Products/*.xctestrun | head -1)
-          xcodebuild -xctestrun "$T" -destination 'platform=watchOS Simulator,name=Apple Watch Series 10 (46mm)' -resultBundlePath build/proba.xcresult test-without-building 2>&1 | tee proba.log | grep -E "error:|Test Case|\*\*" || { tail -40 proba.log; exit 1; }
+          set -o pipefail; tar -xzf sim.tgz; T=$(ls build/sim/Build/Products/*.xctestrun | head -1); W=$(bash scripts/simulator.sh)
+          xcrun simctl boot "$W" || true; xcrun simctl bootstatus "$W" -b >/dev/null
+          xcodebuild -xctestrun "$T" -destination "platform=watchOS Simulator,id=$W" -resultBundlePath build/proba.xcresult test-without-building 2>&1 | tee proba.log | grep -E "error:|Test Case|\*\*" || { tail -40 proba.log; exit 1; }
       - name: Capturile din teste
         if: always()
         run: |
@@ -86,12 +87,12 @@ jobs:
   # Jocul se joacă singur 30 de minute; doar la versiuni și la pornire manuală.
   proba-lunga:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/proiect
-      - run: xcodebuild -quiet -project CoroanaStelara.xcodeproj -scheme WatchApp -configuration Release -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -quiet -project CoroanaStelara.xcodeproj -scheme WatchApp -configuration Release -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build
       - run: ASTEAPTA=1800 bash scripts/ci-capturi.sh build/sim capturi auto
       - run: cat capturi/auto.txt && python3 scripts/verifica-proba.py capturi/auto.txt
       - uses: actions/upload-artifact@v4

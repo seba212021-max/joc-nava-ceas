@@ -109,10 +109,10 @@ struct Straturi: View {
     private var ultimate: some View {
         let u = j.ultimate[j.ales], are = u.id == j.progres.ultimaUltimata
         return ZStack {
-            Umbra(sus: 0.72, jos: 0.55); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
-            VStack(alignment: .leading, spacing: 2) { Text(u.nume).font(Stil.litera(15, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(u.folosiri.map { "\($0) folosiri pe luptă" } ?? "la \(Int(u.reincarcare ?? 0)) secunde").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.cian) }.frame(width: 134, alignment: .leading).position(x: 128, y: 52).id(u.id).transition(.opacity)
-            Button { j.echipeaza() } label: { HStack(spacing: 6) { if are { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)) }; Text(are ? "Echipată" : "Echipează").font(Stil.litera(13, .bold)) }.foregroundStyle(are ? Stil.cian : Stil.aur).frame(width: 128, height: 36).sticla(18, true, are ? Stil.cian : Stil.aur) }.buttonStyle(Apasat()).position(x: lat / 2, y: 213)
-            Puncte(n: j.ultimate.count, k: j.ales).position(x: lat / 2, y: 238)
+            Umbra(sus: 0.85, jos: 0.2); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
+            VStack(alignment: .leading, spacing: 2) { Text(u.nume).font(Stil.litera(15, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(u.folosiri.map { "\($0) folosiri pe luptă" } ?? "la \(Int(u.reincarcare ?? 0)) secunde").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.cian) }.frame(width: 134, alignment: .leading).shadow(color: .black, radius: 3).shadow(color: .black.opacity(0.8), radius: 8).position(x: 128, y: 52).id(u.id).transition(.opacity)
+            Button { j.echipeaza() } label: { HStack(spacing: 6) { if are { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)) }; Text(are ? "Echipată" : "Echipează").font(Stil.litera(13, .bold)) }.foregroundStyle(are ? Stil.cian : Stil.aur).frame(width: 128, height: 36).sticla(18, true, are ? Stil.cian : Stil.aur) }.buttonStyle(Apasat()).position(x: lat / 2, y: 180)
+            Puncte(n: j.ultimate.count, k: j.ales).position(x: lat / 2, y: 154)
         }.contentShape(Rectangle()).simultaneousGesture(gest(j.ultimate.count))
     }
 
@@ -157,7 +157,7 @@ struct Straturi: View {
         ZStack {
             Umbra(sus: 0.7, jos: 0.2); VStack(spacing: 5) { Text("Mergi spre lumină").font(Stil.litera(14.5, .bold)); Text("rotește coroana").font(.system(size: 12.5, weight: .medium)).foregroundStyle(Stil.cian) }.position(x: lat / 2, y: 66)
             HStack(spacing: 7) { ForEach(0..<3, id: \.self) { k in Circle().fill(k < j.atinse ? Stil.aur : .white.opacity(0.25)).frame(width: 7, height: 7) } }.position(x: lat / 2, y: 96)
-            Far().position(x: j.tintaX, y: 198)
+            Far().position(x: j.tintaX, y: inalt - 24)
             Image(systemName: "chevron.compact.right").font(.system(size: 26, weight: .bold)).foregroundStyle(Stil.aur).scaleEffect(x: CGFloat(j.tinta), y: 1).position(x: lat / 2 + CGFloat(j.tinta) * 34, y: 150)
         }.allowsHitTesting(false).accessibilityIdentifier("exercitiu")
     }
