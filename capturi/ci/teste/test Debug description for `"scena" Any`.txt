@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'ro.coroanastelara.joc.watchkitapp'
+  ↪︎Find: Descendants matching type Any
+    ↪︎Find: Elements matching predicate '"scena" IN identifiers'
+      ↪︎Find: First Match
