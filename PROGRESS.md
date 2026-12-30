@@ -4,7 +4,7 @@
 
 | Ce | Stare |
 |---|---|
-| Reguli, 5 niveluri, 2 ultimate, bossul SCARA, robot | gata, testate |
+| Reguli, 5 niveluri, 2 ultimate, bossul Straja, robot | gata, testate |
 | Nava, 4 inamici, bossul, planeta, efectele, sunetele | gata |
 | Animațiile verificate cadru cu cadru (tragere, viraj, lovitură, ultimate, distrugere, combinații) | gata pe previzualizare |
 | Stilul | **acceptat** pe 30 decembrie 2026, cu nava mică jos și asalt de sus (făcut) |
