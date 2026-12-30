@@ -19,6 +19,7 @@ import StelarRegie
     for _ in 0..<8 { cadru(); Thread.sleep(forTimeInterval: 0.1) }   // încălzirea: SpriteKit compilează shaderele în fundal
     for s in a.dropFirst(2) {
         let q = s.split(separator: "@"), id = Scenariu.nava(String(q[0])); try await arta.incarca(id); let c = Scenariu(String(q[0]), arta.tabel(id)!), n = Int(Double(q[1])! * 60); for k in 0..<n { c.cadru(k); if c.r.sef?.nume != c.r.sefCerut, let f = c.r.sefCerut { try await arta.incarcaSef(f); c.r.sef = arta.sef(f) } }
+        if c.r.lumeCeruta > 0 { try await arta.incarcaLume(c.r.lumeCeruta) }
         scena.arata(c.r); for k in 0..<4 { cadru(); if k == 0 { Thread.sleep(forTimeInterval: 0.3) } }
         var o = [UInt8](repeating: 0, count: W * H * 4); t.getBytes(&o, bytesPerRow: W * 4, from: MTLRegionMake2D(0, 0, W, H), mipmapLevel: 0); for i in stride(from: 0, to: o.count, by: 4) { o.swapAt(i, i + 2); o[i + 3] = 255 }
         let i = CGImage(width: W, height: H, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: W * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: CGDataProvider(data: Data(o) as CFData)!, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!

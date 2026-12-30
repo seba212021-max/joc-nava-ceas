@@ -100,7 +100,10 @@ extension Regie {
             // raza pornește din botul navei și se oprește exact în țintă; cu căldura se îngroașă și se albește
             let q = l.laser, y0 = ny + 14 * marime, h = max(4, q.y + ky - y0), c = Float(q.caldura), g = (0.36 + 0.30 * q.caldura) * raceala * (1 + 0.05 * sin(ceas * 40)); var d = Desen(); d.mat = .raza; d.x = nx; d.y = y0 + h / 2; d.sx = 34; d.sy = h
             d.p = F4(Float(g), Float(ceas * 1.4), 0.75 + 0.35 * c, 0.6); d.q = F4(0.10 + 0.35 * c, 0.85, 0.80 - 0.2 * c, 1); desene.append(d); pun(.lumina, haloMic, nx, y0 + 1, 0.42, F4(0.4, 1, 0.9, 1))
-            if q.tinta >= 0 { pun(.lumina, haloMic, nx, q.y + ky, 0.55 + 0.5 * q.caldura + 0.08 * sin(ceas * 47), F4(0.7, 1, 0.9, 1)); pun(.lumina, halo, nx, q.y + ky, 0.12 + 0.16 * q.caldura, F4(0.2, 0.9, 0.7, 1)) }
+            if let k = q.cot {   // cristalul îndoaie raza: al doilea segment pornește din fața lui
+                let v = q.capat - k, L = v.length, m = V2((k.x + q.capat.x) / 2 + kx, (k.y + q.capat.y) / 2 + ky); var e = d; e.x = m.x; e.y = m.y; e.sy = L; e.rot = atan2(-v.x, v.y); desene.append(e); pun(.lumina, haloMic, k.x + kx, k.y + ky, 0.7 + 0.3 * q.caldura, F4(0.6, 1, 1, 1))
+                if q.tinta >= 0 { pun(.lumina, haloMic, q.capat.x + kx, q.capat.y + ky, 0.55 + 0.5 * q.caldura, F4(0.7, 1, 0.9, 1)); pun(.lumina, halo, q.capat.x + kx, q.capat.y + ky, 0.12 + 0.16 * q.caldura, F4(0.2, 0.9, 0.7, 1)) }
+            } else if q.tinta >= 0 { pun(.lumina, haloMic, nx, q.y + ky, 0.55 + 0.5 * q.caldura + 0.08 * sin(ceas * 47), F4(0.7, 1, 0.9, 1)); pun(.lumina, halo, nx, q.y + ky, 0.12 + 0.16 * q.caldura, F4(0.2, 0.9, 0.7, 1)) }
         }
     }
 }

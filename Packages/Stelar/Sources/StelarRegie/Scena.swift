@@ -51,7 +51,7 @@ extension Regie {
             if let q = p.bonus { let r = 1 + 0.05 * sin(ceas * 5); pun(.lumina, haloMic, x, y, 1.5 * r, [F4(1, 0.86, 0.3, 1), F4(0.35, 1, 0.68, 1), F4(0.35, 0.7, 1, 1), F4(0.85, 0.55, 1, 1)][q.rawValue] * 0.55); metal(.inamici, bonus[q.rawValue], V2(x, y), 0.4 + 0.6 * pop, emisie: 1.1, lum: 1.15) }
             else { metal(.inamici, moneda[Int(p.varsta * 15 + Double(i) * 3) % moneda.count], V2(x, y), 0.4 + 0.6 * pop, luciu: V2(sin(p.varsta * 7) * 0.12, 0), lum: 1.35) }
         }
-        inamici(kx, ky); sef(kx, ky)
+        cristalele(kx, ky); inamici(kx, ky); sef(kx, ky)
         efecte(.mijloc, kx, ky, nx, ny)
         // ---- tirul navei
         tirul(kx, ky, nx, ny)
@@ -145,11 +145,23 @@ extension Regie {
         let l = lupta, m = l.runda == nil ? (l.nivel.nr - 1) % 25 : 2, tz = l.runda == nil ? l.timp : l.timpRunda.truncatingRemainder(dividingBy: 95), um = lum.x * 0.62, c = ceas
         func pe(_ k: Int, _ x: Double, _ y: Double, _ marja: Double, _ s: Double = 1, rot: Double, emisie: Double = 0.8, dep: Double = 0.4, _ u: Double = 1) { if y > -marja, y < 248 + marja { metal(.inamici, k, V2(x + kx * dep, y + ky * dep), s, rot: rot, emisie: emisie * lum.x, lum: um * u) } }
         func x(_ q: Int, _ a: Double, _ b: Double) -> Double { a + Double((m * 37 + q * 53) % 101) / 101 * (b - a) }
+        guard numarZona < 4 else { return }   // celelalte lumi au decorul în fundal
         switch numarZona {
         case 0: pe(statie, x(0, 40, 160), 330 - tz * 11 - (m % 2 == 1 ? 60 : 0), 90, rot: 0.42 + Double(m % 5) * 0.5 - tz * 0.004, emisie: 0.9); pe(satelit, x(1, 40, 170), 420 - tz * 15, 40, rot: -0.5 + tz * 0.02, emisie: 0.6)
         case 1: pe(luna, x(2, 120, 176), 214 - tz * 1.5, 60, 0.94, rot: 0.3 + Double(m), dep: 0.2, 1.5); pe(santier, x(0, 36, 150), 372 - tz * 11, 90, rot: 0.25 + Double(m % 4) * 0.4 + tz * 0.003, emisie: 1.1)
         case 2: pe(epava, x(0, 40, 160), 300 - tz * 10, 60, rot: Double(m) + tz * 0.03, emisie: 0.8); pe(epava, x(3, 30, 176), 520 - tz * 14, 60, 0.75, rot: 2.4 + Double(m) - tz * 0.05); pe(satelit, x(1, 40, 170), 400 - tz * 12, 40, 0.8, rot: 0.9 - tz * 0.08, emisie: 0.4)
         default: for i in 0..<7 { let v = 7.0 + Double(i) * 2.6, y = 300 - (tz * v + Double(i * 83 + m * 29)).truncatingRemainder(dividingBy: 370); pe(asteroid[(i + m) % 4], x(i, 8, 200), y, 34, 0.34 + 0.10 * Double(i), rot: Double(i * 2) + c * (0.05 + 0.03 * Double(i % 3)) * (i % 2 == 0 ? 1 : -1), dep: 0.2 + 0.08 * Double(i), 0.75 + 0.07 * Double(i)) }; pe(epava, x(3, 40, 160), 360 - tz * 13, 60, 0.9, rot: Double(m) * 1.7 - tz * 0.04)
+        }
+    }
+
+    /// Cristalele lumii 2: se rotesc încet, prind lumina exploziilor, iar fața lovită se aprinde și aruncă un curcubeu.
+    private func cristalele(_ kx: Double, _ ky: Double) {
+        for (i, c) in lupta.cristale.enumerated() where c.viu && c.t > 0 {
+            let x = px(c.p.x) + kx, y = px(c.p.y) + ky, u = Curba.stingere(c.lovit / 0.28), n = Int(ceas * 7 + Double(i) * 5) % cristal.count
+            pun(.lumina, haloMic, x, y, 1.5, 2.6, F4(0.10, 0.34, 0.62, 1) * Float(0.55 + 0.12 * sin(ceas * 1.7 + Double(i) * 2) + 0.5 * u))
+            metal(.inamici, cristal[n], V2(x, y), albire: 0.25 * u, luciu: V2((x - 104) * 0.002, 0.02 * sin(ceas * 0.8 + Double(i))), lum: 1.15 + 0.5 * u)
+            guard u > 0.02 else { continue }; let s = c.parte, a = atan2(Cristal.h, Cristal.w) - .pi / 2
+            for k in 0..<3 { let o = Double(k), q = Self.spectru(0.42 + 0.13 * o); pun(.lumina, linie, x + s * (5.5 + 2.2 * o), y - 8, 0.45, 1.05, rot: s * a, q * Float(u * (0.95 - 0.2 * o))) }
         }
     }
 

@@ -21,7 +21,18 @@ import StelarRegie
     private let uHarta: SKUniform, uPagina: SKUniform
     fileprivate let soare = Arta.u4("u_soare"), culoare = Arta.u4("u_culoare"), ambient = Arta.u4("u_ambient"), aer = Arta.u4("u_aer"), ton = Arta.u4("u_ton")
     fileprivate let vedere = Arta.u4("u_vedere"), nori = Arta.u4("u_nori"), unda1 = Arta.u4("u_unda1"), unda2 = Arta.u4("u_unda2"), gaura = Arta.u4("u_gaura")
-    fileprivate let shadere: [Mat: SKShader], shFundal: SKShader
+    fileprivate let shadere: [Mat: SKShader], shFundal: SKShader, shLume: SKShader
+    /// Foaia de decor a lumii curente (2–5). Prima lume rămâne mereu, pentru ecranul de pornire; din celelalte stă în memorie cel mult una.
+    private static let numeLumi = ["", "centura"]
+    private let uFoaie: SKUniform, uCerLume: SKUniform
+    fileprivate private(set) var foaie: SKTexture?, lume = 0
+    public var lumiAduse: Set<Int> { lume == 0 ? [0] : [0, lume] }
+    private var lumeCeruta = 0
+    public func incarcaLume(_ k: Int) async throws {
+        guard k > 0, k != lume, k != lumeCeruta, Self.numeLumi.indices.contains(k) else { return }; lumeCeruta = k; defer { lumeCeruta = 0 }; let n = Self.numeLumi[k]
+        let i = try await Task.detached(priority: .userInitiated) { try ["", "_n", "_cer"].map { ImagineSef(img: try Arta.imagine(n + $0)) } }.value, t = i.map { let x = SKTexture(cgImage: $0.img); x.filteringMode = .linear; return x }
+        await SKTexture.preload(t); foaie = t[0]; uFoaie.textureValue = t[1]; uCerLume.textureValue = t[2]; lume = k
+    }
     private let toate: [SKTexture]
 
     public struct Imagini: @unchecked Sendable { let tabel: Tabel; let img: [String: CGImage] }
@@ -57,6 +68,8 @@ import StelarRegie
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
         shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .sef: corp("sef"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
         shFundal = SKShader(source: Shadere.text("fundal"), uniforms: [SKUniform(name: "u_straturi", texture: tex("planeta_n")), SKUniform(name: "u_cer", texture: tex("cer")), SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton])
+        uFoaie = SKUniform(name: "u_straturi", texture: tex("zgomot")); uCerLume = SKUniform(name: "u_cer", texture: tex("zgomot"))
+        shLume = SKShader(source: Shadere.text("centura"), uniforms: [uFoaie, uCerLume, SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton])
     }
     private static func taie(_ k: Tabel.Cadru, _ t: Tabel, _ x: SKTexture) -> SKTexture { let p = t.pagini[k.pagina], y = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: x); y.filteringMode = .linear; return y }
     private static func carena(_ t: Tabel, _ x: SKTexture, _ h: SKTexture) -> Carena { let p = t.pagini.last!; return Carena(t, t.cadre[t.comune...].map { taie($0, t, x) }, h, SIMD2(Float(p.w / 2), Float(p.h / 2))) }
@@ -107,11 +120,15 @@ import StelarRegie
     /// Chemate în fiecare cadru, înainte și după `Regie.cadru`.
     public var inainte: ((Double) -> Void)?, dupa: (() -> Void)?
     public private(set) var masura = Masura(), pregatita = false, sarite = 0
+    /// Compilează din primele cadre shaderul celorlalte lumi, ca schimbarea lumii să nu oprească imaginea.
+    private let incalzire: SKSpriteNode, foaieDe = Lume()
+    private final class Lume { var k = 0; var t: SKTexture? }
     private var acum = 0.0, urmatoarea: Regie?, intuneric = 0.0
 
     public init(_ a: Arta) {
-        arta = a; fundal = SKSpriteNode(texture: a.planeta); super.init(size: CGSize(width: Ecran.w, height: Ecran.h)); scaleMode = .aspectFill; backgroundColor = .black; anchorPoint = .zero
+        arta = a; fundal = SKSpriteNode(texture: a.planeta); incalzire = SKSpriteNode(texture: a.zgomot); super.init(size: CGSize(width: Ecran.w, height: Ecran.h)); scaleMode = .aspectFill; backgroundColor = .black; anchorPoint = .zero
         fundal.size = size; fundal.anchorPoint = .zero; fundal.shader = a.shFundal; fundal.blendMode = .replace; fundal.zPosition = -1; addChild(fundal)
+        incalzire.size = CGSize(width: 2, height: 2); incalzire.position = CGPoint(x: 104, y: 124); incalzire.zPosition = -5; incalzire.shader = a.shLume; addChild(incalzire)
         for (m, k) in Self.marimi {
             let g = Grup(m); for _ in 0..<k {
                 let n = SKSpriteNode(texture: m.dinPagina && m != .sef ? nil : a.zgomot); n.shader = a.shadere[m]; n.blendMode = m == .lumina || m == .raza ? .add : .alpha; n.zPosition = -5; n.size = CGSize(width: 2, height: 2); n.position = CGPoint(x: 104, y: 124)
@@ -131,6 +148,7 @@ import StelarRegie
     /// Trece la imaginea navei din scenă, dacă este alta.
     private func imbraca(_ r: Regie) {
         if let s = r.sef, arta.activeazaSef(s.nume) { let g = grupuri[Int(Mat.sef.rawValue)], x = arta.sefActiv!.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
+        let k = Int(r.fundal.soare.w), x = k == 0 ? arta.planeta : arta.foaie; if k != foaieDe.k || foaieDe.t !== x, let x { foaieDe.k = k; foaieDe.t = x; fundal.texture = x; fundal.shader = k == 0 ? arta.shFundal : arta.shLume; fundal.size = size }
         guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 }
     }
     public var inTrecere: Bool { urmatoarea != nil }
@@ -138,7 +156,7 @@ import StelarRegie
     public override func update(_ t: TimeInterval) {
         let t0 = ProcessInfo.processInfo.systemUptime, d = acum == 0 ? 1.0 / 60 : t - acum; acum = t
         if cald > 0 {   // primele cadre: toate nodurile sunt desenate o dată, sub fundal, ca memoria și shaderele să fie gata înaintea luptei
-            cald -= 1; if cald == 0 { for g in grupuri { for n in g.noduri { n.isHidden = true } }; pregatita = true }; return
+            cald -= 1; if cald == 0 { for g in grupuri { for n in g.noduri { n.isHidden = true } }; incalzire.removeFromParent(); pregatita = true }; return
         }
         masura.cadru(d, t); inainte?(d)
         if urmatoarea != nil || intuneric > 0 {

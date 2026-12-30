@@ -50,3 +50,5 @@
 - Un cristal este un romb înalt care plutește între navă și formații. Reflexia este cea reală, după normala feței: o salvă dreaptă pleacă la vreo 41° spre margine, iar gloanțele inamice sunt aruncate în lături. De aceea sub cristal e adăpost, dar tragi pieziș: o alegere, nu doar un obstacol.
 - Rachetele ocolesc cristalele; bumerangul și sfera gravitațională trec prin ele; raza laserului se îndoaie și lovește mai departe.
 - Cel mult 3 cristale odată, așezate din sămânța nivelului, cu coloane libere între ele. La boss pleacă.
+- Peisajul este o singură foaie modelată în Blender (2048 × 2048 px, se repetă fără cusătură), cu patru ferestre de 256 de puncte: câte un decor pentru fiecare zonă. Shaderul `centura` o citește de două ori, la scări diferite, plus cerul și praful: patru straturi care alunecă diferit. Cristalele din decor refractă ce este în spatele lor, pe culori.
+- Pe ceas, foaia lumii se citește când este nevoie de ea; până vine, rămâne peisajul primei lumi. În memorie stau prima lume (ecranul de pornire) și cel mult încă una.

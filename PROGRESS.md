@@ -18,4 +18,6 @@
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |
-| Etapa 4, lumea 2: regula cristalelor care reflectă proiectilele (și raza laserului) | regula este scrisă și testată pe Linux; încă nu are imagini, niveluri sau boși, deci nu se vede în joc |
+| Etapa 4, lumea 2, peisajul: 4 zone (Drift Ice, Violet Canyon, Jade Geode, Shattered Heart), cu refracție și lumină proprie | gata pe previzualizare; încă necompilat pe Mac |
+| Etapa 4, lumea 2: cristalele care reflectă proiectilele și îndoaie raza laserului | reguli testate, desenate; se văd deocamdată doar în scenele de verificare |
+| Etapa 4, lumea 2: niveluri, inamici noi, boși, muzică | urmează |

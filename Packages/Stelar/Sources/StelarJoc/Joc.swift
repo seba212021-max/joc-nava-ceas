@@ -76,6 +76,7 @@ import WatchKit
     @ObservationIgnored private var scenariu: Scenariu?
     @ObservationIgnored private var cerere: Task<Void, Never>?
     @ObservationIgnored private var sefAdus: String?
+    @ObservationIgnored private var lumeAdusa: Int?
     @ObservationIgnored private var anuntDe = 0.0
     @ObservationIgnored private var castigate: [Trofeu] = []
     @ObservationIgnored private var rotit = 0.0
@@ -115,7 +116,7 @@ import WatchKit
     private func regie(_ f: Regie.Fel, nivel n: Int? = nil, din: Bool = false, ultimata u: String? = nil, cu q: Echipare? = nil) -> Regie {
         var e = q ?? progres.gataDeLupta; if let u { e.ultimata = u }; let k = n ?? min(progres.urmator, niveluri); return regie(Lupta(nivel: k, echipare: e, reluat: progres.stele(la: k) > 0), f, din)
     }
-    private func regie(_ l: Lupta, _ f: Regie.Fel, _ din: Bool = false) -> Regie { let a = arta!, r = Regie(a.tabel(l.echipare.nava) ?? a.tabel(a.pastrata) ?? a.tabel, l, f, dinVitrina: din); r.efecteReduse = progres.efecteReduse; return r }
+    private func regie(_ l: Lupta, _ f: Regie.Fel, _ din: Bool = false) -> Regie { let a = arta!, r = Regie(a.tabel(l.echipare.nava) ?? a.tabel(a.pastrata) ?? a.tabel, l, f, dinVitrina: din); r.efecteReduse = progres.efecteReduse; r.lumiAduse = a.lumiAduse; return r }
     /// Face `f` când imaginea `id` este încărcată; o cerere nouă o înlocuiește pe cea dinainte, deci derularea rapidă nu încarcă tot.
     private func cere(_ id: String, _ f: @escaping @MainActor () -> Void) {
         cerere?.cancel(); guard let a = arta else { return }; if a.tabel(id) != nil { f(); return }
@@ -129,7 +130,7 @@ import WatchKit
         guard e != ecran else { return }; let era = ecran; sfat = nil; confirma = false; withAnimation(Stil.trecere) { ecran = e }   // întâi ecranul: o imagine deja încărcată se arată pe loc
         switch e {
         case .acasa: ales = [.trofee, .incheiere, .clasament].contains(era) ? 1 : era == .hangar ? 2 : era == .niveluri ? 3 : era == .setari ? 4 : 0; robot = nil; cerere?.cancel(); nou = progres.noutate(); scena?.regie?.zonaFixa = nil; if scena?.regie?.fel != .vitrina || scena?.inTrecere == true || era == .rezultat { scena?.schimba(regie(.vitrina)) }
-        case .niveluri: ales = min(progres.urmator, niveluri) - 1; scena?.regie?.zonaFixa = ales % 100 / 25
+        case .niveluri: ales = min(progres.urmator, niveluri) - 1; scena?.regie?.zonaFixa = ales / 25
         case .hangar:
             if era == .acasa || era == .rezultat || era == .incheiere { if let o = nou, let s = (0..<3).first(where: { obiecte($0).contains(o) }) { sectiune = s; ales = obiecte(s).firstIndex(of: o)! } else { sectiune = 0; ales = echipat(0) }; progres.aVazut(); nou = nil; salveaza() } else { ales = obiectul.flatMap { obiecte(sectiune).firstIndex(of: $0) } ?? 0 }
             proaspat = false; arataObiectul()
@@ -308,12 +309,16 @@ import WatchKit
 
     // MARK: cadrul
     /// Pagina bossului se citește în timpul valurilor, cu mult înainte să intre.
+    private func aduLumea(_ r: Regie) {
+        guard let a = arta else { return }; let k = r.lumeCeruta; r.lumiAduse = a.lumiAduse; guard !a.lumiAduse.contains(k), lumeAdusa != k else { return }
+        lumeAdusa = k; Task { [weak self] in try? await a.incarcaLume(k); self?.lumeAdusa = nil }
+    }
     private func aduSeful(_ r: Regie) {
         guard let f = r.sefCerut, r.sef?.nume != f, let a = arta else { return }; if let p = a.sef(f) { r.sef = p; return }
         guard sefAdus != f else { return }; sefAdus = f; Task { [weak self] in try? await a.incarcaSef(f); self?.sefAdus = nil }
     }
     private func inainte(_ d: Double) {
-        ceas += d; guard let s = scena, let r = s.regie else { return }; aduSeful(r)
+        ceas += d; guard let s = scena, let r = s.regie else { return }; aduLumea(r); aduSeful(r)
         if scenariu != nil { return }
         switch ecran {
         case .revenire: cronometru -= d; let k = max(0, Int(cronometru.rounded(.up))); if k != secunde, k > 0 { withAnimation(Stil.alegere) { secunde = k }; vibrator.clic() }; if cronometru <= 0 { r.stai = false; withAnimation(Stil.trecere) { ecran = .lupta } }

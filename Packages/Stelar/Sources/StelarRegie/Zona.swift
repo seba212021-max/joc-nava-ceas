@@ -3,7 +3,10 @@ import StelarCore
 /// Peisajul unei zone: unde stă planeta, de unde vine lumina și ce culoare are aerul. O zonă ține 25 de niveluri.
 struct Zona {
     /// Planeta: centrul x, y, raza și luminozitatea fundalului. Soarele: unghiul, înălțimea la început și la sfârșit.
+    /// În celelalte lumi: fereastra din foaia de decor (x), viteza cu care curge, scara și luminozitatea; `aer` = ceața, `ton` = piatra și strălucirea cristalelor.
     var vedere, soare, aer, ton, ambient, culoare: F4
+    /// 0 = Orbita Albastră, 1 = Centura de Cristal.
+    var lume = 0
     static let toate = [
         // ziua, deasupra oceanului
         Zona(vedere: F4(188, 70, 172, 1), soare: F4(2.15, 0.62, 0.22, 0), aer: F4(0.20, 0.50, 1.0, 1), ton: F4(1, 1, 1, 1), ambient: F4(0.50, 0.60, 0.76, 1), culoare: F4(0.86, 0.88, 0.95, 0)),
@@ -13,6 +16,14 @@ struct Zona {
         Zona(vedere: F4(116, -178, 306, 0.86), soare: F4(1.95, 0.22, 0.02, 0), aer: F4(0.98, 0.46, 0.34, 1.6), ton: F4(1.10, 0.86, 0.74, 1.1), ambient: F4(0.68, 0.55, 0.60, 1), culoare: F4(1.16, 0.90, 0.82, 0)),
         // orbita înaltă, între resturi: planeta e mică, cerul e viu
         Zona(vedere: F4(150, 176, 66, 1.05), soare: F4(2.5, 0.45, 0.20, 0), aer: F4(0.36, 0.72, 1.0, 1), ton: F4(0.92, 0.98, 1.08, 2.5), ambient: F4(0.52, 0.49, 0.74, 1), culoare: F4(1.0, 0.95, 1.14, 0)),
+        // Centura de Cristal: câmpul deschis, soare alb și rece, stânci pe margini
+        Zona(vedere: F4(128, 17, 1, 1), soare: F4(2.35, 0.50, 0.30, 0), aer: F4(0.20, 0.55, 0.85, 0.9), ton: F4(1.0, 1.05, 1.15, 0.95), ambient: F4(0.50, 0.62, 0.78, 1), culoare: F4(0.95, 0.97, 1.0, 0), lume: 1),
+        // canionul: pereți de cristal violet, foarte aproape
+        Zona(vedere: F4(384, 21, 1, 1), soare: F4(1.25, 0.62, 0.45, 0), aer: F4(0.42, 0.34, 1.0, 1.2), ton: F4(0.95, 0.88, 1.20, 1.15), ambient: F4(0.56, 0.52, 0.86, 1), culoare: F4(0.92, 0.88, 1.12, 0), lume: 1),
+        // geoda: lumină joasă verde-aurie care trece prin cristale uriașe
+        Zona(vedere: F4(640, 13, 1, 1), soare: F4(0.35, 0.30, 0.16, 0), aer: F4(0.16, 0.85, 0.62, 1.5), ton: F4(0.90, 1.10, 0.92, 1.25), ambient: F4(0.46, 0.70, 0.62, 1), culoare: F4(1.02, 1.04, 0.80, 0), lume: 1),
+        // inima spartă: aproape întuneric, cristalele luminează singure
+        Zona(vedere: F4(896, 26, 1, 1), soare: F4(3.6, 0.26, 0.10, 0), aer: F4(0.34, 0.20, 0.95, 1.9), ton: F4(0.62, 0.66, 1.05, 2.2), ambient: F4(0.54, 0.52, 0.90, 1), culoare: F4(0.80, 0.84, 1.24, 0), lume: 1),
     ]
-    mutating func spre(_ v: Zona, _ k: Double) { let k = Float(k); vedere += (v.vedere - vedere) * k; soare += (v.soare - soare) * k; aer += (v.aer - aer) * k; ton += (v.ton - ton) * k; ambient += (v.ambient - ambient) * k; culoare += (v.culoare - culoare) * k }
+    mutating func spre(_ v: Zona, _ k: Double) { guard v.lume == lume else { self = v; return }; let k = Float(k); vedere += (v.vedere - vedere) * k; soare += (v.soare - soare) * k; aer += (v.aer - aer) * k; ton += (v.ton - ton) * k; ambient += (v.ambient - ambient) * k; culoare += (v.culoare - culoare) * k }
 }
