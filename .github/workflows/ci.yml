@@ -85,6 +85,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: teste, path: capturi }
+  # Apăsări și rotiri la întâmplare, foarte dese, prin toate ecranele: aplicația nu are voie să cadă.
+  haos:
+    needs: ceas
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sim }
+      - run: tar -xzf sim.tgz; R=0; ASTEAPTA=420 bash scripts/ci-capturi.sh build/sim capturi haos || R=$?; cat capturi/*.txt; exit $R
+      - run: bash scripts/pune-capturi.sh capturi haos jpg
+        if: always() && github.ref_type == 'branch'
   # Jocul se joacă singur 30 de minute; doar la versiuni și la pornire manuală.
   proba-lunga:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
@@ -140,7 +152,7 @@ jobs:
           exit 0
   publicare:
     if: github.ref_type == 'tag'
-    needs: [reguli, arta, spritekit, capturi, interfata, ipa, windows, proba-lunga]
+    needs: [reguli, arta, spritekit, capturi, interfata, haos, ipa, windows, proba-lunga]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

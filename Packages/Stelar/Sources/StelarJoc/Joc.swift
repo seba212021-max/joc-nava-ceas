@@ -122,7 +122,7 @@ import WatchKit
         // câteva secunde de luptă trecute dinainte, ca ecranul să se deschidă în plină acțiune
         for _ in 0..<150 { if let a = robot?.pas(r.lupta) { r.muta(a.dx) }; r.cadru(Lupta.dt) }; r.proba { $0.ultimata.incarcare = 0.9; $0.ultimata.folosiri = max(1, $0.ultimata.folosiri) }; scena?.schimba(r)
     }
-    func echipeaza() { progres.ultimaUltimata = ultimate[ales].id; progres.echipare.ultimata = ultimate[ales].id; salveaza(); apasa(); mergi(.acasa) }
+    func echipeaza() { guard ecran == .ultimate, ultimate.indices.contains(ales) else { return }; progres.ultimaUltimata = ultimate[ales].id; progres.echipare.ultimata = ultimate[ales].id; salveaza(); apasa(); mergi(.acasa) }
 
     // MARK: lupta
     func joaca(_ n: Int) {
@@ -253,6 +253,7 @@ import WatchKit
         case "coroana": masoaraCoroana()
         case "proba": incepeProba(20)
         case "auto": nivel = 0; automat()
+        case "haos": mergi(.acasa); Task { await haos() }
         case "victorie", "infrangere": nivel = 3; monedeInainte = 1240; // finalul adevărat al unei lupte: nava a plecat, respectiv a fost distrusă
             let q = Scenariu(d == "victorie" ? "joc:3:nova:bun:3" : "infrangere:2", arta!.tabel); for k in 0..<5400 where !q.r.plecat { q.cadru(k) }; q.r.semnale.removeAll(keepingCapacity: true); scena?.regie = q.r
             rezultat = Rezultat(victorie: d == "victorie", stele: d == "victorie" ? 3 : 0, monede: d == "victorie" ? 186 : 41, scor: 3420, timp: 41.2, faraLovitura: d == "victorie", distruse: 31, serie: 31); record = d == "victorie"; progres.adauga(rezultat, nivel: 3); mergi(.rezultat)
@@ -264,6 +265,29 @@ import WatchKit
         }
     }
     private func automat() { nivel = nivel % niveluri + 1; robot = Robot(.bun, seed: UInt64(ceas) + 3); let r = regie(.lupta, nivel: nivel, ultimata: nivel % 2 == 0 ? "nova" : "singularitate"); scena?.schimba(r); ecran = .lupta; sfat = nil }
+    /// Apasă, rotește și schimbă ecrane la întâmplare, foarte repede, până este oprit. Aplicația nu are voie să cadă orice ar face degetele.
+    private func haos() async {
+        var z = Zar(UInt64(Date().timeIntervalSince1970)), k = 0, urma: [String] = []
+        while !inchis {
+            try? await Task.sleep(for: .milliseconds(z.unit() < 0.5 ? 30 : 420)); k += 1; let e = ecran, f = z.below(10); urma.append("\(e)/\(f)")
+            // ultimii pași ajung pe disc înainte de a fi făcuți, ca după o cădere să se vadă ce a provocat-o
+            try? urma.suffix(12).joined(separator: " ").write(to: FileManager.default.temporaryDirectory.appendingPathComponent("haos-ultimii.txt"), atomically: true, encoding: .utf8)
+            if urma.count > 40 { urma.removeFirst(28) }; if k % 100 == 0 { scrie(String(format: "haos %d pași  %.0f MB  %.0f FPS", k, memorie(), scena?.masura.fps ?? 0)) }
+            if f < 4 { for _ in 0...z.below(6) { coroana(valoare + z.range(-1.2, 1.2)) }; continue }
+            if f == 4 { activ(false); if z.unit() < 0.5 { try? await Task.sleep(for: .milliseconds(200)) }; activ(true); continue }
+            switch e {
+            case .acasa: switch f { case 5, 6: joaca(1 + z.below(4)); case 7: mergi(.niveluri); case 8: mergi(.ultimate); default: z.unit() < 0.8 ? mergi(.setari) : exercitiu() }
+            case .niveluri: if f < 7 { alege(z.below(niveluri), din: niveluri) } else if f == 7 { joaca(ales + 1) } else { mergi(.acasa) }
+            case .ultimate: if f < 7 { alege(z.below(ultimate.count), din: ultimate.count) } else if f == 7 { echipeaza(); echipeaza() } else { mergi(.acasa); if f == 9 { mergi(.ultimate) } }
+            case .setari: switch f { case 5: schimba { $0.sunet.toggle() }; case 6: schimba { $0.muzica.toggle() }; case 7: schimba { $0.efecteReduse.toggle() }; default: mergi(.acasa) }
+            case .lupta: if f < 8 { atinge(CGPoint(x: z.range(0, 208), y: z.range(0, 248))) } else { pauza() }
+            case .pauza: if f < 7 { continua() } else if f == 7 { deLaCapat() } else { iesi() }
+            case .revenire: if f < 7 { atinge(.zero) } else { pauza() }
+            case .rezultat: if f < 8 { joaca(1 + z.below(4)) } else { mergi(.acasa) }
+            default: if e != .exercitiu { mergi(.acasa) }
+            }
+        }
+    }
     private func scrie(_ s: String) { let u = FileManager.default.temporaryDirectory.appendingPathComponent("auto.txt"); let v = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (v + s + "\n").write(to: u, atomically: true, encoding: .utf8) }
 }
 
