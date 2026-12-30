@@ -47,6 +47,15 @@ def mediu(out):
     Image.fromarray(srgb8(gaussian_filter(col, (1.2, 1.2, 0)), 4)).save(f"{out}/mediu.png")
 
 
+def centura_mediu(out):
+    """Centura de Cristal în metal: fațete reci, violet și turcoaz, despărțite de muchii albe; soarele rămâne sus-stânga."""
+    n = 128; y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; y = -y; r = np.random.default_rng(12); P = r.uniform(-1.1, 1.1, (17, 2)); d = np.sqrt((x[..., None] - P[:, 0]) ** 2 + ((y[..., None] - P[:, 1]) * .62) ** 2); o = np.sort(d, -1); k = d.argmin(-1)
+    pal = np.array([[.05, .06, .20], [.20, .12, .55], [.05, .34, .46], [.02, .03, .09], [.32, .22, .78], [.03, .12, .26]]); col = pal[k % 6] * (.35 + 1.1 * step(-1, 1, .5 * y - .3 * x + .5 * np.sin(k * 2.4)))[..., None]; col += (np.exp(-((o[..., 1] - o[..., 0]) / .028) ** 2) * step(-.9, .9, y + .4 * np.sin(k)))[..., None] * np.array([.50, .72, 1.0]) * .75
+    def blob(cx, cy, sx, sy, a=0): c, s = np.cos(a), np.sin(a); u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c; return np.exp(-(u / sx) ** 2 - (v / sy) ** 2)
+    col += blob(-.42, .52, .13, .34, .7)[..., None] * np.array([1.5, 1.45, 1.4]) + blob(.55, -.35, .10, .5, -.5)[..., None] * np.array([.10, .75, .70]) * .8 + blob(.15, .72, .5, .07, -.15)[..., None] * np.array([.55, .5, .95])
+    Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/centura_mediu.png")
+
+
 def zgomot(out):
     n = 256; a = fbm((n, n), 4, 11, 6, .55); b = fbm((n, n), 4, 23, 5, .55, True); c = fbm((n, n), 16, 37, 4, .6); q = lambda v: (np.clip((v - np.quantile(v, .01)) / (np.quantile(v, .99) - np.quantile(v, .01)), 0, 1) * 255).astype(np.uint8)
     Image.fromarray(np.dstack([q(a), q(b), q(c)])).save(f"{out}/zgomot.png")
@@ -54,4 +63,4 @@ def zgomot(out):
 
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    for f in (planeta, cer, mediu, zgomot): f(o)
+    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, zgomot): f(o)

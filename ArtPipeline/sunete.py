@@ -1,33 +1,6 @@
 """Toate sunetele și muzica jocului, sintetizate aici de la zero. python3 sunete.py <iesire>
 Difuzorul ceasului nu redă bine sub 350 Hz: fiecare sunet grav primește și armonice medii, ca să se audă și acolo."""
-import sys, os, wave
-import numpy as np
-from scipy.signal import butter, sosfilt, fftconvolve
-R = 22050; out = sys.argv[1]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7)
-
-def T(d): return np.arange(int(d * R)) / R
-def env(t, a, d, p=1.0): return np.clip(t / max(a, 1e-4), 0, 1) * np.exp(-np.maximum(0, t - a) / d) ** p
-def sweep(t, f0, f1, k): f = f1 + (f0 - f1) * np.exp(-t / k); return 2 * np.pi * np.cumsum(f) / R
-def zg(n): return rng.uniform(-1, 1, n)
-def filt(x, lo=None, hi=None, o=2):
-    if lo: x = sosfilt(butter(o, lo, "highpass", fs=R, output="sos"), x)
-    if hi: x = sosfilt(butter(o, min(hi, R * .45), "lowpass", fs=R, output="sos"), x)
-    return x
-def mov(x, f0, f1, k, q=.25):
-    """Zgomot trecut printr-un filtru care coboară: corpul exploziilor."""
-    n = len(x); y = np.zeros(n); lp = bp = 0.0; t = np.arange(n) / R; f = 2 * np.sin(np.pi * np.minimum((f1 + (f0 - f1) * np.exp(-t / k)), R / 6.5) / R)
-    for i in range(n): lp += f[i] * bp; hp = x[i] - lp - q * 2 * bp; bp += f[i] * hp; y[i] = lp
-    return y
-def sat(x, k=1.5): return np.tanh(x * k) / np.tanh(k)
-def sala(x, d=.35, k=.16, coada=.5):
-    n = int(d * R); ir = zg(n) * np.exp(-np.arange(n) / R / (d * .28)); ir = filt(ir, 300, 5200); ir /= np.sqrt((ir ** 2).sum()); y = np.concatenate([x, np.zeros(int(coada * n))]); return y + k * fftconvolve(y, ir)[:len(y)]
-def scrie(n, x, v=.9, capat=.012):
-    x = np.asarray(x, float); x = x - x.mean() * 0; m = np.abs(x).max(); x = x / m * v; k = int(capat * R); x[-k:] *= np.linspace(1, 0, k); a = int(.0008 * R); x[:a] *= np.linspace(0, 1, a)
-    with wave.open(f"{out}/{n}.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x * 32767).astype("<i2").tobytes())
-def bum(d, f0, lo, k, corp=.8, troz=.3):
-    t = T(d); a = mov(zg(len(t)), f0, lo, k) * env(t, .002, d * .24); b = np.sin(sweep(t, 230, 52, .06)) * env(t, .001, d * .20); c = filt(zg(len(t)), 1800) * env(t, .0005, .018) * .7
-    r = filt(zg(len(t)) * (rng.random(len(t)) > .985), 900, 6000) * env(t, .03, d * .3) * 5 * troz; return sala(sat(a * 2.0 + b * corp + sat(b * 3) * .22 + c + r, 1.8), .4, .22)
-
+from sintez import *
 # --- arme și lovituri
 t = T(.11); scrie("tir", sat(np.sin(sweep(t, 2300, 520, .018)) * env(t, .0008, .026) + .45 * np.sign(np.sin(sweep(t, 1150, 260, .018))) * env(t, .0008, .018) + .5 * filt(zg(len(t)), 2500) * env(t, .0004, .007), 1.3), .8)
 t = T(.20); scrie("foc_inamic", sat(np.sin(sweep(t, 900, 300, .05) + 2.2 * np.sin(sweep(t, 460, 170, .05))) * env(t, .003, .055), 1.4), .75)

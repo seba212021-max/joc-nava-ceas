@@ -310,7 +310,7 @@ import WatchKit
     // MARK: cadrul
     /// Pagina bossului se citește în timpul valurilor, cu mult înainte să intre.
     private func aduLumea(_ r: Regie) {
-        guard let a = arta else { return }; let k = r.lumeCeruta; r.lumiAduse = a.lumiAduse; guard !a.lumiAduse.contains(k), lumeAdusa != k else { return }
+        guard let a = arta else { return }; let k = r.lumeCeruta; r.lumiAduse = a.lumiAduse; if [.vitrina, .lupta].contains(r.fel) { boxa.lume(r.lumeCeruta) }; guard !a.lumiAduse.contains(k), lumeAdusa != k else { return }
         lumeAdusa = k; Task { [weak self] in try? await a.incarcaLume(k); self?.lumeAdusa = nil }
     }
     private func aduSeful(_ r: Regie) {

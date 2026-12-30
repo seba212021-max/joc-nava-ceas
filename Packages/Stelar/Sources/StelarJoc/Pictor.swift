@@ -25,13 +25,16 @@ import StelarRegie
     /// Foaia de decor a lumii curente (2–5). Prima lume rămâne mereu, pentru ecranul de pornire; din celelalte stă în memorie cel mult una.
     private static let numeLumi = ["", "centura"]
     private let uFoaie: SKUniform, uCerLume: SKUniform
+    /// Ce se oglindește în metal: fiecare lume are harta ei mică.
+    private let uMediu: SKUniform, mediuAcasa: SKTexture; private var mediuLume: SKTexture?
+    fileprivate func oglindeste(_ k: Int) { let t = k == 0 ? mediuAcasa : mediuLume ?? mediuAcasa; if uMediu.textureValue !== t { uMediu.textureValue = t } }
     fileprivate private(set) var foaie: SKTexture?, lume = 0
     public var lumiAduse: Set<Int> { lume == 0 ? [0] : [0, lume] }
     private var lumeCeruta = 0
     public func incarcaLume(_ k: Int) async throws {
         guard k > 0, k != lume, k != lumeCeruta, Self.numeLumi.indices.contains(k) else { return }; lumeCeruta = k; defer { lumeCeruta = 0 }; let n = Self.numeLumi[k]
-        let i = try await Task.detached(priority: .userInitiated) { try ["", "_n", "_cer"].map { ImagineSef(img: try Arta.imagine(n + $0)) } }.value, t = i.map { let x = SKTexture(cgImage: $0.img); x.filteringMode = .linear; return x }
-        await SKTexture.preload(t); foaie = t[0]; uFoaie.textureValue = t[1]; uCerLume.textureValue = t[2]; lume = k
+        let i = try await Task.detached(priority: .userInitiated) { try ["", "_n", "_cer", "_mediu"].map { ImagineSef(img: try Arta.imagine(n + $0)) } }.value, t = i.map { let x = SKTexture(cgImage: $0.img); x.filteringMode = .linear; return x }
+        await SKTexture.preload(t); foaie = t[0]; uFoaie.textureValue = t[1]; uCerLume.textureValue = t[2]; mediuLume = t[3]; lume = k
     }
     private let toate: [SKTexture]
 
@@ -59,11 +62,12 @@ import StelarRegie
         cadre = i.tabel.cadre[..<i.tabel.comune].map { Self.taie($0, i.tabel, tex(i.tabel.pagini[$0.pagina].nume)) }
         let c = Self.carena(i.tabel, tex("nava"), tex("nava_h")); activa = c; carene[i.tabel.nava] = c; ordine = [i.tabel.nava]; uHarta = SKUniform(name: "u_harta", texture: c.harta); uPagina = SKUniform(name: "u_pagina", vectorFloat2: c.marime)
         uHartaSef = SKUniform(name: "u_harta", texture: tex("zgomot")); uPaginaSef = SKUniform(name: "u_pagina", vectorFloat2: SIMD2(1024, 512)); let hS = uHartaSef, pS = uPaginaSef; zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values); let hN = uHarta, pN = uPagina
+        mediuAcasa = tex("mediu"); uMediu = SKUniform(name: "u_mediu", texture: tex("mediu")); let hM = uMediu
         let pq = [SKAttribute(name: "a_p", type: .vectorFloat4), SKAttribute(name: "a_q", type: .vectorFloat4)], lum = ["a_l1", "a_c1", "a_l2", "a_c2"].map { SKAttribute(name: $0, type: .vectorFloat4) }
         let lumini = [soare, culoare, ambient]
         func corp(_ n: String) -> SKShader {
             let p = i.tabel.pagini.first { $0.nume == (n == "sef" ? "nava" : n) }!, proprii = n == "nava" ? [hN, pN] : n == "sef" ? [hS, pS] : [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))]
-            let s = SKShader(source: Shadere.text("corp"), uniforms: proprii + [SKUniform(name: "u_mediu", texture: tex("mediu"))] + lumini); s.attributes = pq + lum; return s
+            let s = SKShader(source: Shadere.text("corp"), uniforms: proprii + [hM] + lumini); s.attributes = pq + lum; return s
         }
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
         shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .sef: corp("sef"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
@@ -148,7 +152,7 @@ import StelarRegie
     /// Trece la imaginea navei din scenă, dacă este alta.
     private func imbraca(_ r: Regie) {
         if let s = r.sef, arta.activeazaSef(s.nume) { let g = grupuri[Int(Mat.sef.rawValue)], x = arta.sefActiv!.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
-        let k = Int(r.fundal.soare.w), decor: SKTexture? = k == 0 ? arta.planeta : arta.foaie; if k != foaieDe.k || foaieDe.t !== decor, let decor { foaieDe.k = k; foaieDe.t = decor; fundal.texture = decor; fundal.shader = k == 0 ? arta.shFundal : arta.shLume; fundal.size = size }
+        let k = Int(r.fundal.soare.w), decor: SKTexture? = k == 0 ? arta.planeta : arta.foaie; if k != foaieDe.k || foaieDe.t !== decor, let decor { foaieDe.k = k; foaieDe.t = decor; fundal.texture = decor; fundal.shader = k == 0 ? arta.shFundal : arta.shLume; fundal.size = size }; arta.oglindeste(foaieDe.k)
         guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 }
     }
     public var inTrecere: Bool { urmatoarea != nil }

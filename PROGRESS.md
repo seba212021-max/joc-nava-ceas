@@ -22,6 +22,8 @@
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |
 | Etapa 4, lumea 2, peisajul: 4 zone (Drift Ice, Violet Canyon, Jade Geode, Shattered Heart), cu refracție și lumină proprie | gata; SpriteKit de pe Mac arată la fel ca previzualizarea |
-| Etapa 4, lumea 2: cristalele care reflectă proiectilele și îndoaie raza laserului | reguli testate, desenate; se văd deocamdată doar în scenele de verificare |
-| Etapa 4, lumea 2: 4 inamici noi (Mirrorback, Rockling, Prism, Linker), fiecare cu regula lui | gata, testați pe Linux; apar doar în scena de verificare până există nivelurile |
-| Etapa 4, lumea 2: 100 de niveluri, 20 de boși, muzică | urmează |
+| Etapa 4, lumea 2: cristalele care reflectă proiectilele și îndoaie raza laserului | gata; plutesc în aproape toate nivelurile 101–200 și în sectoarele Endless ale lumii 2 |
+| Etapa 4, lumea 2: 4 inamici noi (Mirrorback, Rockling, Prism, Linker), fiecare cu regula lui | gata; apar în niveluri, câte unul nou la cel puțin 5 niveluri |
+| Etapa 4, lumea 2: nivelurile 101–200 și 20 de boși (Facet, Burrower, Weaver, Ray, câte 4 evoluții; Icebreaker, Chandelier, Stone Idol, Heart of the Belt) cu 6 atacuri noi | gata; robotul termină fiecare nivel cu echipamentul potrivit, fiecare atac lasă un drum; 104 teste trec pe Linux |
+| Etapa 4, lumea 2: muzica ei și reflexiile de cristal din metalul navelor | scrise; muzica este verificată doar pe cifre (volum, frecvențe, cusătura buclei), **neascultată** |
+| Etapa 4, lumile 3–5, trofeele 4–10 | urmează |
