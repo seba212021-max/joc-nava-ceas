@@ -78,11 +78,11 @@ extension Regie {
     }
     /// Trofeul pe masa lucioasă: lumină caldă din stânga, contur rece din dreapta, reflexie dedesubt și răsplata ca hologramă.
     private func trofeul(_ an: Tabel.Ancore) {
-        let s = Curba.iesire(sosire * 1.6), N = Double(viraje), r = (rotit.x + ceas * 0.03) * N, k = ((Int(r.rounded()) % viraje) + viraje) % viraje, c = V2(104, 128 + 10 * (1 - s)), luat = aprins, id = t.nava
+        let s = Curba.iesire(sosire * 1.6), N = Double(viraje), r = (rotit.x + ceas * 0.03) * N, k = ((Int(r.rounded()) % viraje) + viraje) % viraje, c = V2(104, 142 + 10 * (1 - s)), luat = aprins, id = t.nava
         let cald: SIMD3<Float> = id.hasSuffix("argint") ? SIMD3(0.75, 0.9, 1) : SIMD3(1, 0.82, 0.55), a = luat ? 1.0 : 0.62 + 0.05 * sin(ceas * 2.1)
-        lumini.pune(V2(58 + 10 * sin(ceas * 0.7), 188), cald, 95, 2.6 * s); lumini.pune(V2(162, 118), Self.albastru, 70, 1.8 * s)
+        lumini.pune(V2(58 + 10 * sin(ceas * 0.7), 202), cald, 95, 2.6 * s); lumini.pune(V2(162, 132), Self.albastru, 70, 1.8 * s)
         // conul de lumină și praful din el
-        pun(.lumina, halo, 104, 168, 0.55, 1.5, Self.f4(cald) * Float(0.20 * s)); for (p, k) in praf { pun(.lumina, prafC, 60 + p.x * 0.42, p.y * 0.7 + 60, 0.7, 0.3, gri((0.08 + 0.14 * k) * s)) }
+        pun(.lumina, halo, 104, 178, 0.55, 1.5, Self.f4(cald) * Float(0.20 * s)); for (p, k) in praf { pun(.lumina, prafC, 60 + p.x * 0.42, p.y * 0.7 + 60, 0.7, 0.3, gri((0.08 + 0.14 * k) * s)) }
         metal(.inamici, platou, V2(104, c.y - 47), 1.05, emisie: 0.4, lum: 0.75)
         metal(.nava, corp[(viraje - k) % viraje], V2(c.x, c.y - 92), rot: .pi, emisie: 0.3, lum: 0.4, alfa: 0.20 * s)
         metal(.nava, corp[k], c, emisie: luat ? 1 : 0.55, luciu: V2(rotit.x * 0.2, 0), lum: luat ? 1.12 : 0.85, alfa: a * s)
@@ -90,7 +90,7 @@ extension Regie {
         else { pun(.lumina, haloMic, c.x, c.y + (id.hasSuffix("aur") ? 21 : 12), 1.2 + 0.1 * sin(ceas * 3), Self.f4(cald) * Float(0.35 * a * s)) }
         if luat { for i in 0..<6 { let u = (ceas * 0.35 + Double(i) * 0.37).truncatingRemainder(dividingBy: 1), w = Double((i * 47) % 70) - 35; pun(.lumina, scanteie, 104 + w, 88 + 90 * u, 0.55, 0.32, Self.f4(cald) * Float(Curba.varf(u, 0.3) * 0.9)) } }
         // holograma răsplății, pe nava jucătorului
-        let h = V2(172, 146 + 2 * sin(ceas * 1.6)), pal = Float((0.62 + 0.10 * sin(ceas * 23) * sin(ceas * 7)) * s), z = 0.62; pun(.lumina, haloMic, h.x, h.y - 26, 1.5, 0.35, Self.f4(Self.albastru) * (0.5 * pal))
+        let h = V2(172, 158 + 2 * sin(ceas * 1.6)), pal = Float((0.62 + 0.10 * sin(ceas * 23) * sin(ceas * 7)) * s), z = 0.62; pun(.lumina, haloMic, h.x, h.y - 26, 1.5, 0.35, Self.f4(Self.albastru) * (0.5 * pal))
         if id.hasSuffix("aur") { for i in 0..<4 { let u = (ceas * 0.9 + Double(i) * 0.25).truncatingRemainder(dividingBy: 1); pun(.lumina, holo, h.x + 9 * (u - 0.5), h.y, z, F4(1, 0.8, 0.4, 1) * (pal * Float(1 - u))) } }
         else { pun(.lumina, holo, h.x, h.y, z, (id.hasSuffix("argint") ? F4(0.86, 0.95, 1, 1) * Float(0.9 + 0.35 * sin(ceas * 2.4)) : Self.f4(Self.albastru)) * pal) }
         if id.hasSuffix("bronz") { for i in 0..<9 { let u = (ceas * 1.5 + Double(i) / 9).truncatingRemainder(dividingBy: 1); pun(.lumina, haloMic, h.x + 3 * sin(ceas * 6 + Double(i) * 3) * u, h.y - 14 - 26 * u, 0.42 * (1 - 0.6 * u), F4(1, 0.62, 0.24, 1) * (pal * 1.5 * Float(1 - u))) } }

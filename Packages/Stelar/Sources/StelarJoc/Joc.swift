@@ -211,7 +211,7 @@ import WatchKit
         if zilnica { r = Endless.zilnica(azi); r.nivel = max(1, progres.urmator) } else if !noua, let v = progres.runda { r = v }
         cere(r.echipare.nava) { [weak self] in
             guard let s = self, let sc = s.scena, [.trofee, .incheiere, .clasament].contains(s.ecran) else { return }
-            let q = s.regie(Lupta(runda: r), .lupta); s.robot = s.demo == "endless" ? Robot(.bun, seed: 5) : nil; s.coroana.uita(); s.castigate = []; s.nivel = 0; s.anunt = nil; s.sfat = nil; s.potrivesteTinta(q); sc.schimba(q); s.progres.runda = q.lupta.runda; s.salveaza(); withAnimation(Stil.trecere) { s.ecran = .lupta }; if q.lupta.faza == .alegere { s.ales = 0; s.ecran = .alegere }
+            let q = s.regie(Lupta(runda: r), .lupta); s.robot = s.demo == "endless" ? Robot(.bun, seed: 5) : nil; s.coroana.uita(); s.castigate = []; s.nivel = 0; s.anunt = nil; s.sfat = nil; s.potrivesteTinta(q); sc.schimba(q); s.progres.runda = q.lupta.runda; s.salveaza(); withAnimation(Stil.trecere) { s.ecran = .lupta }; if q.lupta.faza == .alegere { s.oferta = q.lupta.oferta; s.ales = 0; s.ecran = .alegere }
         }
     }
     private func potrivesteTinta(_ r: Regie) {
@@ -226,13 +226,13 @@ import WatchKit
         for e in r.stiri { switch e {
         case .valEndless(let n): progres.runda = r.lupta.runda; salveaza(); spune(n % 5 == 0 ? "Boss wave" : "Wave \(n)", 1.1)
         case .valCurat: if anunt == nil { spune("Clean wave", 0.8) }
-        case .alegere: progres.runda = r.lupta.runda; salveaza(); ales = 0; anunt = nil; if robot != nil { r.alege(0) } else { withAnimation(Stil.trecere) { ecran = .alegere } }
+        case .alegere: oferta = r.lupta.oferta; progres.runda = r.lupta.runda; salveaza(); ales = 0; anunt = nil; if robot != nil { r.alege(0) } else { withAnimation(Stil.trecere) { ecran = .alegere } }
         case .putere(let p): spune(p.nume, 1.1)
         default: break } }
         r.stiri.removeAll(keepingCapacity: true)
     }
     private func spune(_ s: String, _ t: Double) { anuntDe = t; withAnimation(Stil.trecere) { anunt = s } }
-    var oferta: [Putere] { scena?.regie?.lupta.oferta ?? [] }
+    private(set) var oferta: [Putere] = []
     func alegePuterea(_ i: Int) { guard ecran == .alegere, let r = scena?.regie, r.lupta.oferta.indices.contains(i) else { return }; apasa(); coroana.uita(); r.alege(i); semnale(r); withAnimation(Stil.trecere) { ecran = .lupta } }
     private func gataRunda() {
         guard let l = scena?.regie?.lupta, let q = l.runda, ecran == .lupta || ecran == .pauza else { return }; let d = l.distruse, t = l.timpRunda; sfarsit = Final(valoare: l.masurat, val: l.valNumar, monede: l.monede, scop: q.scop, zilnica: q.zi != nil, trofee: castigate)
@@ -311,9 +311,9 @@ import WatchKit
         switch ecran {
         case .revenire: cronometru -= d; let k = max(0, Int(cronometru.rounded(.up))); if k != secunde, k > 0 { withAnimation(Stil.alegere) { secunde = k }; vibrator.clic() }; if cronometru <= 0 { r.stai = false; withAnimation(Stil.trecere) { ecran = .lupta } }
         case .hangar, .obiect:
-            demoDe += d; if let a = robot?.pas(r.lupta), r.fel == .demonstratie { r.muta(a.dx) }; if r.fel == .demonstratie {
-                r.proba { $0.nava.invulnerabil = 1; $0.nava.viata = $0.nava.viataMax; if $0.ultimata.folosiri == 0, $0.ult.folosiri != nil, !$0.ultimata.activa { $0.ultimata.folosiri = 1; $0.ultimata.incarcare = 0 } else if !$0.ultimata.activa { $0.ultimata.incarcare = min(1, $0.ultimata.incarcare + d / 3) } }
-                if r.lupta.ultimataGata, r.lupta.inamici.contains(where: { $0.expus && $0.p.y > 120 }) { r.atinge() }; if r.lupta.faza == .victorie, !s.inTrecere { demonstratie() }
+            let ult = if case .ultimata? = obiectul { true } else { false }; demoDe += d; if let a = robot?.pas(r.lupta), r.fel == .demonstratie { r.muta(a.dx) }; if r.fel == .demonstratie {
+                r.proba { $0.nava.invulnerabil = 1; $0.nava.viata = $0.nava.viataMax; if $0.ultimata.folosiri == 0, $0.ult.folosiri != nil, !$0.ultimata.activa { $0.ultimata.folosiri = 1; $0.ultimata.incarcare = 0 } else if !$0.ultimata.activa { $0.ultimata.incarcare = min(1, $0.ultimata.incarcare + d / 3) }; if !ult { $0.ultimata.incarcare = 0 } }
+                if ult, r.lupta.ultimataGata, r.lupta.inamici.contains(where: { $0.expus && $0.p.y > 120 }) { r.atinge() }; if r.lupta.faza == .victorie, !s.inTrecere { demonstratie() }
             }
         case .lupta, .proba: if robot != nil { if let a = robot?.pas(r.lupta) { r.muta(a.dx); if a.atinge || (ecran == .proba && r.lupta.ultimataGata) { r.atinge() } }
             if ecran == .proba { r.proba { $0.nava.invulnerabil = 1; $0.nava.viata = $0.nava.viataMax; if let b = $0.boss { $0.boss?.viata = max(b.viata, b.viataMax * 0.3) }; if $0.ultimata.folosiri == 0 { $0.ultimata.folosiri = 3 } } } }

@@ -137,10 +137,10 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
             if j.proaspat { Text("Yours!").font(Stil.litera(17, .bold)).foregroundStyle(Stil.aur).shadow(color: .black, radius: 4).position(x: lat / 2, y: 98).transition(.scale.combined(with: .opacity)) }
             Button { j.deschideObiectul() } label: {
                 HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 2) { Text(nume).font(Stil.litera(14, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(ce).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.stins).lineLimit(1).minimumScaleFactor(0.75) }; Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 2) { Text(nume).font(Stil.litera(14, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(ce).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.stins).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.9).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0)
                     if pus { Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(Stil.cian) } else if are { Text("Equip").font(Stil.litera(12, .bold)).foregroundStyle(Stil.aur) } else if j.confirma { Text("Buy?").font(Stil.litera(13, .bold)).foregroundStyle(Stil.aur) } else if case .trofeu = p { Image(systemName: "trophy.fill").font(.system(size: 15)).foregroundStyle(Stil.aur) } else if case .nivel(let n) = p { Text("Lv \(n)").font(Stil.litera(12, .bold)).foregroundStyle(Stil.stins) } else { pret(o).opacity(p == nil ? 1 : 0.6) }
-                }.padding(.horizontal, 13).frame(width: 186, height: 48).sticla(20, are, pus ? Stil.cian : Stil.aur)
-            }.buttonStyle(Apasat()).position(x: lat / 2, y: tras ? 172 : 200).id(o).transition(.opacity).accessibilityLabel(nume).accessibilityIdentifier("obiect")
+                }.padding(.horizontal, 13).frame(width: 186, height: 58).sticla(20, are, pus ? Stil.cian : Stil.aur)
+            }.buttonStyle(Apasat()).position(x: lat / 2, y: tras ? 168 : 197).id(o).transition(.opacity).accessibilityLabel(nume).accessibilityIdentifier("obiect")
             Puncte(n: L.count, k: j.ales, mic: true).position(x: lat / 2, y: tras ? 204 : 234)
         }.contentShape(Rectangle()).simultaneousGesture(gest(L.count))
     }
@@ -149,7 +149,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
         return ZStack {
             Umbra(sus: 0.92, jos: 0.15); Inapoi { j.apasa(); j.mergi(.hangar) }.position(x: 34, y: 32)
             VStack(alignment: .leading, spacing: 1) { Text(nume).font(Stil.litera(15, .bold)).lineLimit(1).minimumScaleFactor(0.7); Text(ce).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.cian).lineLimit(2).minimumScaleFactor(0.85) }.frame(width: 136, alignment: .leading).position(x: 130, y: 48)
-            bare(o).position(x: lat / 2, y: 91)
+            bare(o).padding(.horizontal, 9).padding(.vertical, 7).background(.black.opacity(0.5), in: .rect(cornerRadius: 12)).position(x: lat / 2, y: 95)
             Group {
                 if are {
                     HStack(spacing: 7) {
@@ -211,7 +211,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
             Button { j.pornesteRunda() } label: { Color.clear.contentShape(Rectangle()) }.buttonStyle(.plain).frame(width: lat, height: 104).position(x: lat / 2, y: 122).accessibilityLabel("Start Endless")
             Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
             HStack(spacing: 4) { ForEach([Scop.timp, .distruse], id: \.self) { q in Button { j.numara(q) } label: { HStack(spacing: 3) { Image(systemName: q == .timp ? "timer" : "burst.fill").font(.system(size: 11, weight: .bold)); Text(q == .timp ? "Time" : "Kills").font(Stil.litera(11, .bold)) }.foregroundStyle(q == s ? Stil.aur : .white.opacity(0.7)).frame(width: 62, height: 28).sticla(14, q == s, Stil.aur).frame(height: 40) }.buttonStyle(Apasat()).accessibilityLabel(q == .timp ? "Time" : "Kills") } }.position(x: 128, y: 50)
-            Text(t.recompensa).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Stil.cian).multilineTextAlignment(.center).frame(width: 62).shadow(color: .black, radius: 3).position(x: 172, y: 140).allowsHitTesting(false)
+            Text(t.recompensa).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Stil.cian).multilineTextAlignment(.center).frame(width: 62).shadow(color: .black, radius: 3).position(x: 172, y: 126).allowsHitTesting(false)
             VStack(spacing: 0) { ForEach(L.indices, id: \.self) { i in Button { j.priveste(i) } label: { Image(systemName: i < p.trofee ? "trophy.fill" : "trophy").font(.system(size: 12, weight: .semibold)).foregroundStyle(i < p.trofee ? Stil.aur : .white.opacity(i == j.trofeu ? 0.9 : 0.4)).shadow(color: i < p.trofee ? Stil.aur : .clear, radius: 5).scaleEffect(i == j.trofeu ? 1.25 : 0.9).frame(width: 30, height: 34).contentShape(Rectangle()) }.buttonStyle(Apasat()).accessibilityLabel(L[i].nume) } }.position(x: 26, y: 112)
             ZStack { Circle().stroke(.white.opacity(0.16), lineWidth: 3.5); Circle().trim(from: 0, to: luat ? 1 : min(1, Double(rec) / Double(prag))).stroke(luat ? Stil.aur : Stil.cian, style: .init(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90)); Image(systemName: luat ? "checkmark" : "trophy.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(luat ? Stil.aur : .white) }.frame(width: 34, height: 34).position(x: 30, y: 184).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) { HStack(spacing: 5) { Text(t.nume).font(Stil.litera(13, .bold)); Text(scrie(prag, s)).font(Stil.litera(13, .bold)).foregroundStyle(Stil.aur) }; Text(rec > 0 ? "best \(scrie(rec, s))" : s == .timp ? "survive this long" : "destroy this many").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.stins) }.frame(width: 140, alignment: .leading).lineLimit(1).minimumScaleFactor(0.75).position(x: 126, y: 184).accessibilityElement(children: .combine)
@@ -240,7 +240,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
     private var alegere: some View {
         let L = j.oferta
         return ZStack {
-            Color.black.opacity(0.5); Text("Choose a power").font(Stil.litera(13.5, .bold)).foregroundStyle(Stil.aur).position(x: 112, y: 42)
+            Color.black.opacity(0.5); Umbra(sus: 0.7, jos: 0.3); Text("Choose a power").font(Stil.litera(13.5, .bold)).foregroundStyle(Stil.aur).position(x: 112, y: 42)
             VStack(spacing: 6) { ForEach(L.indices, id: \.self) { i in let p = L[i], a = i == j.ales
                 Button { j.alegePuterea(i) } label: { HStack(spacing: 10) { Image(systemName: p.simbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(a ? Stil.aur : Stil.cian).frame(width: 26); VStack(alignment: .leading, spacing: 1) { Text(p.nume).font(Stil.litera(13, .bold)).lineLimit(1).minimumScaleFactor(0.8); Text(p.descriere).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Stil.stins).lineLimit(1).minimumScaleFactor(0.8) }; Spacer(minLength: 0) }.padding(.horizontal, 12).frame(width: 188, height: 52).sticla(18, a, a ? Stil.aur : Stil.cian) }.buttonStyle(Apasat()).scaleEffect(a ? 1 : 0.95).opacity(a ? 1 : 0.8).accessibilityLabel(p.nume).accessibilityIdentifier("putere \(i)")
             } }.position(x: lat / 2, y: 145)
@@ -296,7 +296,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
     // MARK: pauză și exercițiu
     private var pauza: some View {
         ZStack {
-            Color.black.opacity(0.55); VStack(spacing: 7) { Text("Paused").font(Stil.litera(17, .bold)).padding(.bottom, 2); actiune(0, "play.fill", "Resume", Stil.aur) { j.continua() }; actiune(1, j.eRunda ? "flag.checkered" : "arrow.counterclockwise", j.eRunda ? "End run" : "Restart", Stil.cian) { j.deLaCapat() }; actiune(2, "house.fill", j.eRunda ? "Save & quit" : "Quit", Stil.cian) { j.iesi() } }.offset(y: 6)
+            Color.black.opacity(0.55); Umbra(sus: j.eRunda ? 0.95 : 0.5, jos: 0); VStack(spacing: 7) { Text("Paused").font(Stil.litera(17, .bold)).padding(.bottom, 2); actiune(0, "play.fill", "Resume", Stil.aur) { j.continua() }; actiune(1, j.eRunda ? "flag.checkered" : "arrow.counterclockwise", j.eRunda ? "End run" : "Restart", Stil.cian) { j.deLaCapat() }; actiune(2, "house.fill", j.eRunda ? "Save & quit" : "Quit", Stil.cian) { j.iesi() } }.offset(y: 6)
         }
     }
     private func actiune(_ i: Int, _ s: String, _ t: String, _ c: Color, _ f: @escaping () -> Void) -> some View {
