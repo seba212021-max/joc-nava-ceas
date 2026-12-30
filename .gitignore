@@ -3,3 +3,10 @@
 __pycache__/
 .DS_Store
 DerivedData/
+Apps/*/Info.plist
+build/
+*.ipa
+*.ipa.sha256
+capturi/*
+!capturi/ci
+*.log

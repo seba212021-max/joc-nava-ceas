@@ -96,11 +96,19 @@ def hull(name, color, metal=0.55, rough=0.32, panel=0.42, accent=None, accent_ma
     c = n.mix(edge, c, (0.78, 0.82, 0.88, 1))
     c = n.mix(n.math("MULTIPLY", cav, 0.6), c, (0.01, 0.012, 0.018, 1))
     c = n.mix(n.math("MULTIPLY", lines, line), c, (0.006, 0.008, 0.014, 1))
+    jar = None
+    if os.environ.get("RANITA"):
+        # panouri crăpate: fisuri subțiri în câteva zone, funingine în jur și jar în adâncime
+        zona = n.ramp(n("ShaderNodeTexNoise", {"Vector": o, "Scale": 1.7, "Detail": 1.0, "W": 3.1}, noise_dimensions="4D").outputs[0], [(0.50, 0.0), (0.60, 1.0)])
+        stramb = n("ShaderNodeVectorMath", {0: o, 1: n("ShaderNodeVectorMath", {0: n("ShaderNodeTexNoise", {"Vector": o, "Scale": 6.0}).outputs[1], "Scale": 0.16}, operation="SCALE").outputs[0]}, operation="ADD").outputs[0]
+        v = n("ShaderNodeTexVoronoi", {"Vector": stramb, "Scale": 2.3}, feature="DISTANCE_TO_EDGE").outputs[0]
+        fis = n.math("MULTIPLY", n.ramp(v, [(0.045, 1.0), (0.075, 0.0)]), zona); fun = n.math("MULTIPLY", n.ramp(v, [(0.0, 0.85), (0.22, 0.12)]), zona)
+        c = n.mix(fun, c, (0.012, 0.011, 0.012, 1)); c = n.mix(fis, c, (0.0, 0.0, 0.0, 1)); jar = n.math("MULTIPLY", n.ramp(v, [(0.004, 1.0), (0.024, 0.0)]), n.math("MULTIPLY", zona, 1.1))
     r = n.math("ADD", rough, n.math("MULTIPLY", n.math("SUBTRACT", noise, 0.5), 0.25), clamp=True)
     r = n.math("ADD", r, n.math("MULTIPLY", lines, 0.3), clamp=True)
     mt = n.math("MAXIMUM", metal, edge)
     bump = n("ShaderNodeBump", {"Height": n.math("SUBTRACT", 1.0, lines), "Strength": 0.55, "Distance": 0.03}).outputs[0]
-    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Metallic": mt, "Roughness": r, "Normal": bump, "Coat Weight": 0.35, "Coat Roughness": 0.12})
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Metallic": mt, "Roughness": r, "Normal": bump, "Coat Weight": 0.35, "Coat Roughness": 0.12, **({"Emission Color": (1.0, 0.20, 0.03, 1), "Emission Strength": jar} if jar else {})})
     n("ShaderNodeOutputMaterial", {0: p.outputs[0]})
     gloss = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, r), n.math("ADD", 0.35, n.math("MULTIPLY", mt, 0.65)))
     n("ShaderNodeOutputAOV", {"Value": gloss}, aov_name="Metal")

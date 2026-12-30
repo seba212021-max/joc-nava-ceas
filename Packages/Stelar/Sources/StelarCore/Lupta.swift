@@ -118,6 +118,9 @@ public struct Lupta: Sendable {
     public var fractieBoss: Double { boss.map { max(0, $0.viata / $0.viataMax) } ?? 0 }
     public var bossPrezent: Bool { boss.map { $0.pas != .mort } ?? false }
 
+    /// Timpul trece doar pentru decor: ecranul de pornire și exercițiul de coroană.
+    public mutating func odihna(_ d: Double) { timp += d }
+
     // MARK: pasul fix
     public mutating func pas() {
         tick += 1; let dt = Self.dt

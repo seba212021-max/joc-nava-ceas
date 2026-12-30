@@ -1,0 +1,89 @@
+# Proiectul Xcode se generează din acest fișier: `xcodegen generate`. Nu edita .xcodeproj.
+name: CoroanaStelara
+options:
+  deploymentTarget: { iOS: "17.0", watchOS: "10.0" }
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+packages:
+  Stelar: { path: Packages/Stelar }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Cele două identificatoare sunt stabilite definitiv: schimbarea lor ar însemna o aplicație nouă și progres pierdut.
+    STELAR_ID: ro.coroanastelara.joc
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    DEAD_CODE_STRIPPING: "YES"
+targets:
+  PhoneHost:
+    type: application
+    platform: iOS
+    sources: [Apps/PhoneHost, Apps/Shared]
+    dependencies:
+      - { target: WatchApp }
+      - { package: Stelar, product: StelarCore }
+      - { package: Stelar, product: StelarTelefon }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STELAR_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Apps/PhoneHost/Info.plist
+    info:
+      path: Apps/PhoneHost/Info.plist
+      properties:
+        CFBundleDisplayName: Coroana Stelară
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: ro
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: ro.coroanastelara.salvare
+            UTTypeDescription: Salvare Coroana Stelară
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [stelarsave] }
+  WatchApp:
+    type: application
+    platform: watchOS
+    sources: [Apps/WatchApp, Apps/Shared]
+    dependencies:
+      - { package: Stelar, product: StelarCore }
+      - { package: Stelar, product: StelarJoc }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STELAR_ID).watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Apps/WatchApp/Info.plist
+        SKIP_INSTALL: "YES"
+        TARGETED_DEVICE_FAMILY: "4"
+    info:
+      path: Apps/WatchApp/Info.plist
+      properties:
+        CFBundleDisplayName: Coroana
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: ro
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(STELAR_ID)
+  ProbaCeas:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [Apps/Probe]
+    dependencies: [{ target: WatchApp }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STELAR_ID).proba
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: WatchApp
+schemes:
+  PhoneHost:
+    build: { targets: { PhoneHost: all, WatchApp: all } }
+    run: { config: Release }
+  WatchApp:
+    build: { targets: { WatchApp: all } }
+    run: { config: Release }
+  ProbaCeas:
+    build: { targets: { WatchApp: [test], ProbaCeas: [test] } }
+    test: { targets: [ProbaCeas], config: Release }

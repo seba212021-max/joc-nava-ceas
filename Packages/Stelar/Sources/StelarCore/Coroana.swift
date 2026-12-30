@@ -9,6 +9,8 @@ public struct Comenzi: Codable, Equatable, Sendable {
     public init() {}
     /// Câte puncte de ecran acoperă o rotație completă, la mișcare lentă.
     public var punctePeTura: Double { [215, 272, 336, 420, 530][clamp(sensibilitate)] }
+    /// Ceasul purtat cu coroana în stânga oglindește mișcarea degetului.
+    public var semn: Double { inversat != mainStanga ? -1 : 1 }
     private func clamp(_ s: Int) -> Int { min(4, max(0, s - 1)) }
 }
 
@@ -34,6 +36,6 @@ public struct Coroana: Sendable {
         let acum = abs(ture) / dt
         if dt > 0.15 { viteza = min(acum, Self.lent) } else { viteza += (acum - viteza) * min(1, dt / 0.03) }
         let p = Curba.lin((viteza - Self.lent) / (Self.rapid - Self.lent)), castig = 1 + (Self.maxim - 1) * p
-        return ture * c.punctePeTura * castig * (c.inversat ? -1 : 1)
+        return ture * c.punctePeTura * castig * c.semn
     }
 }

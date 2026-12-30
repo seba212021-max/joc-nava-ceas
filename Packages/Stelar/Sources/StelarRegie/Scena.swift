@@ -23,7 +23,7 @@ extension Regie {
     func deseneaza() {
         desene.removeAll(keepingCapacity: true); let l = lupta, kx = px(cx.x), ky = px(cy.x), n = l.nava, ult = l.ultimata
         // ---- starea navei
-        let y0 = Ecran.navaY - 95 * (1 - Curba.iesire(sosire)) + 235 * Curba.intrare(max(0, plecare - 0.12) / 0.75), plut = sin(ceas * 1.75) * 0.8 * (1 - deschis.x), nx = px(n.x) + kx, ny = px(y0 + plut + jos.x) + ky
+        let y0 = vitrina ? Self.sus - (Self.sus + 60) * (1 - Curba.lin(sosire)) : Ecran.navaY + sosireDe * (1 - Curba.lin(sosire)) + 235 * Curba.intrare(max(0, plecare - 0.12) / 0.75), plut = sin(ceas * 1.75) * 0.8 * (1 - deschis.x), nx = px(n.x) + kx, ny = px(y0 + plut + jos.x) + ky
         let b = Int((clamp(viraj.x, -1, 1) * 10).rounded()) + 10, o = Int((clamp(deschis.x, 0, 1) * 6).rounded()), idx = o * Self.viraje + b, an = t.ancore[idx], np = V2(nx, ny)
         // ---- luminile cadrului
         lumini.reset()
@@ -63,14 +63,15 @@ extension Regie {
         coloane(kx, ky)
         for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = Curba.iesire(q.varsta / 0.12), r = q.greu ? 1.35 : 1; pun(.lumina, glontH, p.x + kx, p.y + ky, 0.78 * r * s, gri(0.75 + 0.15 * sin(ceas * 16 + p.x))) }
         for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = 0.5 + 0.5 * Curba.iesire(q.varsta / 0.10); pun(.fx, q.greu ? glontG : glont, p.x + kx, p.y + ky, s, gri(1)) }
-        hud(nx)
+        if fel == .lupta { hud(nx) }
     }
 
     private func efecte(_ s: Efect.Strat, _ kx: Double, _ ky: Double, _ nx: Double, _ ny: Double) {
         for e in fx where e.viu && e.strat == s {
             let u = e.t / e.dur, k = Curba.iesire(u), sc = mix(e.s0, e.s1, k); var p = e.p
             if e.laTras { if e.cadru == scanteie { p = e.p + (e.tras - e.p) * Curba.intrare(u) * 0.95 }; p = p + V2(nx, ny) } else { p = p + V2(kx, ky) }
-            if e.mat == .fx { pun(.fx, e.cadru + min(e.cate - 1, Int(u * Double(e.cate))), p.x, p.y, sc, sc, rot: e.rot, e.c) }
+            if e.stins { pun(.fx, e.cadru, p.x, p.y, sc, sc, rot: e.rot, e.c * Float(e.alfa * Curba.varf(u, 0.25))) }
+            else if e.mat == .fx { pun(.fx, e.cadru + min(e.cate - 1, Int(u * Double(e.cate))), p.x, p.y, sc, sc, rot: e.rot, e.c) }
             else if e.mat == .inamici { metal(.inamici, e.cadru, p, sc, rot: e.rot, emisie: 1, lum: 1, alfa: 1 - Curba.lin((u - 0.6) / 0.4)) }
             else { let a = e.varf > 0 ? Curba.varf(u, e.varf) : Curba.stingere(u); pun(.lumina, e.cadru, p.x, p.y, sc * e.sx, sc * e.sy, rot: e.rot, e.c * Float(a * e.alfa)) }
         }
@@ -88,8 +89,8 @@ extension Regie {
         let r0 = Curba.stingere(n.recul.0 / 0.12), r1 = Curba.stingere(n.recul.1 / 0.12), luciu = V2((n.x - 104) * 0.0011 + viraj.x * 0.05, sin(ceas * 0.6) * 0.02)
         let clip = n.invulnerabil > 0 && l.faza == .lupta && !n.scut ? 0.74 + 0.26 * sin(ceas * 26) : 1, em = (0.86 + 0.16 * sin(ceas * 2.6) + deschis.x * 0.9) * palp
         // țevile se retrag sub carenă: câte una, în ritmul tragerii
-        metal(.nava, tun[idx], p, emisie: 1, luciu: luciu, lum: 1, alfa: clip, dy: -2.6 * max(r0, r1))
-        metal(.nava, corp[idx], p, albire: albire * 0.8, emisie: em, luciu: luciu, lum: 1, alfa: clip)
+        metal(.nava, tun[0][idx], p, luciu: luciu, alfa: clip, dy: -3.4 * r0); metal(.nava, tun[1][idx], p, luciu: luciu, alfa: clip, dy: -3.4 * r1)
+        metal(.nava, slab ? ranit[idx] : corp[idx], p, albire: albire * 0.8, emisie: em, luciu: luciu, lum: 1, alfa: clip)
         if deschis.x > 0.04 { let m = a(an.miez); pun(.lumina, haloMic, m.x, m.y, 0.9 + 0.5 * deschis.x, 1.3 + 0.7 * deschis.x, F4(0.4, 0.85, 1, 1) * Float(0.75 * deschis.x)) }
         if foc > 0.02 { let k = n.recul.0 < n.recul.1 ? 0 : 1; let q = a(an.tun[k]), c = gura[(l.tick / 7 + k) % gura.count], h = t.cadre[c].h / 4; pun(.lumina, c, q.x, q.y + h * 0.82 - 2, 0.70 + 0.2 * foc, 0.62 + 0.38 * foc, gri(foc)); pun(.lumina, haloMic, q.x, q.y + 2, 0.55, F4(0.3, 0.75, 1, 1) * Float(foc * 0.75)); if l.bonusuri[1] > 0 { let q2 = a(an.tun[1 - k]); pun(.lumina, c, q2.x, q2.y + h * 0.82 - 2, 0.8, 0.8, gri(foc)) } }
         for (k, v) in an.varf.enumerated() { let q = a(v), f = razantLa < 0.2 ? Curba.stingere(razantLa / 0.2) : 0; _ = k; if f > 0.02 { pun(.lumina, haloMic, q.x, q.y, 0.35 + 0.3 * f, F4(0.8, 1, 1, 1) * Float(f * 0.4)) } }

@@ -26,6 +26,8 @@ for g, L in PAG.items():
     Image.fromarray(P).save(f"{out}/{g}.png", optimize=False, compress_level=9); pages.append([g, S, H])
     if has: Image.fromarray(M).save(f"{out}/{g}_h.png", compress_level=9)
     print(g, len(L), "cadre", H, "px")
+# fiecare țeavă se retrage singură: cadrul tunurilor se taie pe axa navei
+for n in [k for k in T if k.startswith("tun_")]: g, x, y, w, h, ax, ay = T.pop(n); m = int(round(ax)); T["tunst" + n[3:]] = [g, x, y, m, h, ax, ay]; T["tundr" + n[3:]] = [g, x + m, y, w - m, h, round(ax - m, 2), ay]
 anc = {}
 for f in glob.glob(f"{src}/nava/ancore_*.json"): anc.update(json.load(open(f)))
 json.dump({"pagini": pages, "cadre": T, "ancore": anc}, open(f"{out}/atlas.json", "w"), separators=(",", ":"), sort_keys=True)

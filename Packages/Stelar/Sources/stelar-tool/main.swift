@@ -22,5 +22,10 @@ case "cadre":
         v.withUnsafeBytes { out.append(contentsOf: $0) }
     }
     try! out.write(to: URL(fileURLWithPath: a[2])); let l = sc.r.lupta; print("cadre \(k), cel mult \(maxim) desene, timp \(Int(l.timp)) s, viata \(l.nava.viata), \(l.faza)")
+case "noduri":
+    // cele mai multe noduri folosite deodată, pe fiecare material, și câte se schimbă între grupuri: de aici vin mărimile din Pictor
+    let t = try! Tabel(try! Data(contentsOf: URL(fileURLWithPath: a[1]))); var m = [Int](repeating: 0, count: Mat.allCases.count), g = 0, tot = 0
+    for n in 1...5 { for u in ["nova", "singularitate"] { for f in ["incepator", "bun"] { let sc = Scenariu("joc:\(n):\(u):\(f):\(n * 7)", t); for k in 0..<(60 * 75) { sc.cadru(k); var c = [Int](repeating: 0, count: m.count), r = 0, v = -1; for d in sc.r.desene { let q = Int(d.mat.rawValue); c[q] += 1; if q != v { r += 1; v = q } }; g = max(g, r); tot = max(tot, sc.r.desene.count); for i in m.indices { m[i] = max(m[i], c[i]) } } } } }
+    print(zip(Mat.allCases, m).map { "\($0) \($1)" }.joined(separator: ", "), "| grupuri \(g), total \(tot)")
 default: print("comenzi: robot [partide]")
 }

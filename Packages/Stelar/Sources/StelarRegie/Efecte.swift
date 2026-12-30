@@ -10,7 +10,8 @@ struct Efect {
     var t = 0.0, dur = 1.0
     var s0 = 1.0, s1 = 1.0, sx = 1.0, sy = 1.0     // scara de la–până la, alungirea
     var c = F4(1, 1, 1, 1), alfa = 1.0, varf = 0.0
-    var tras = V2.zero, laTras = false             // atras spre un punct (adunarea de energie)
+    var tras = V2.zero, laTras = false, stins = false   // `stins`: imaginea se stinge treptat
+    // atras spre un punct (adunarea de energie)
 }
 struct Lumina { var p = V2.zero, c = SIMD3<Float>(1, 1, 1), raza = 60.0, i = 0.0, t = 0.0, dur = 0.0, viu = false }
 

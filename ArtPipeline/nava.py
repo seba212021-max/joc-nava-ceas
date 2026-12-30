@@ -122,10 +122,11 @@ if __name__ == "__main__":
             if sel and (b, o) not in sel: continue
             pose(root, roll, P, 2 * b / (BANKS - 1) - 1, o / (OPENS - 1)); table[f"{b},{o}"] = anchors(root, P)
             for t in T: t.hide_render = True
+            if os.environ.get("RANITA"): c, m = bake(shot()); np.savez_compressed(f"{out}/ranit_{b}_{o}.npz", c=c, m=m); continue
             c, m = bake(shot()); np.savez_compressed(f"{out}/corp_{b}_{o}.npz", c=c, m=m)
             hid = [x for x in bpy.data.objects if x.type == "MESH" and x not in T and not x.hide_render]
             for t in T: t.hide_render = False
             for x in hid: x.is_holdout = False; x.hide_render = True
             c, m = bake(shot()); np.savez_compressed(f"{out}/tun_{b}_{o}.npz", c=c, m=m)
             for x in hid: x.hide_render = False
-    json.dump(table, open(f"{out}/ancore_{os.getpid()}.json", "w"))
+    if not os.environ.get("RANITA"): json.dump(table, open(f"{out}/ancore_{os.getpid()}.json", "w"))

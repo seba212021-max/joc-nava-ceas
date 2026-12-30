@@ -1,0 +1,150 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore: ['**.md', 'ArtPipeline/**', 'capturi/**']
+  workflow_dispatch:
+concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+permissions: { contents: write }
+env: { DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer }
+jobs:
+  reguli:
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/Stelar -c release -Xswiftc -enable-testing --parallel
+  arta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/verifica-arta.py
+  # Shaderele și scena, desenate de SpriteKit adevărat pe Mac; pozele se compară cu previzualizarea WebGL.
+  spritekit:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          swift build --package-path Packages/Stelar -c release --product stelar-poze 2>&1 | tee poze.log | grep -E 'error:|Build' | head -40 || { tail -40 poze.log; exit 1; }
+      - run: Packages/Stelar/.build/release/stelar-poze poze $(cat scripts/poze.txt)
+      - uses: actions/upload-artifact@v4
+        with: { name: poze, path: poze }
+      - run: bash scripts/pune-capturi.sh poze spritekit png
+        if: github.ref_type == 'branch'
+  # Aplicația de ceas se compilează o dată; capturile și testele de interfață merg apoi în paralel.
+  ceas:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && (which xcodegen || brew install xcodegen) && xcodegen generate
+      - name: Build pentru simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project CoroanaStelara.xcodeproj -scheme ProbaCeas -configuration Release -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee sim.log | grep -E 'error:|BUILD|\*\*' || { tail -60 sim.log; exit 1; }
+          tar -czf sim.tgz build/sim/Build/Products
+      - uses: actions/upload-artifact@v4
+        with: { name: sim, path: sim.tgz, retention-days: 2 }
+  capturi:
+    needs: ceas
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sim }
+      - run: tar -xzf sim.tgz && bash scripts/ci-capturi.sh build/sim capturi "$(cat scripts/scene.txt | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturi, path: capturi }
+      - run: bash scripts/pune-capturi.sh capturi simulator jpg
+        if: always() && github.ref_type == 'branch'
+  interfata:
+    needs: ceas
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sim }
+      - name: Teste de interfață
+        run: |
+          set -o pipefail; tar -xzf sim.tgz; T=$(ls build/sim/Build/Products/*.xctestrun | head -1)
+          xcodebuild -xctestrun "$T" -destination 'platform=watchOS Simulator,name=Apple Watch Series 10 (46mm)' -resultBundlePath build/proba.xcresult test-without-building 2>&1 | tee proba.log | grep -E "error:|Test Case|\*\*" || { tail -40 proba.log; exit 1; }
+      - name: Capturile din teste
+        if: always()
+        run: |
+          [ -d build/proba.xcresult ] || exit 0
+          mkdir -p capturi; xcrun xcresulttool export attachments --path build/proba.xcresult --output-path build/atasate && python3 scripts/capturi-teste.py build/atasate capturi || true
+          [ "$GITHUB_REF_TYPE" = branch ] && bash scripts/pune-capturi.sh capturi teste jpg || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: teste, path: capturi }
+  # Jocul se joacă singur 30 de minute; doar la versiuni și la pornire manuală.
+  proba-lunga:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - run: (which xcodegen || brew install xcodegen) && xcodegen generate
+      - run: xcodebuild -quiet -project CoroanaStelara.xcodeproj -scheme WatchApp -configuration Release -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - run: ASTEAPTA=1800 bash scripts/ci-capturi.sh build/sim capturi auto
+      - run: cat capturi/auto.txt && python3 scripts/verifica-proba.py capturi/auto.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: proba-lunga, path: capturi }
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: (which xcodegen || brew install xcodegen) && xcodegen generate
+      - name: Build de dispozitiv, fără semnătură
+        run: |
+          set -o pipefail
+          V="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = tag ] || V=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          xcodebuild -project CoroanaStelara.xcodeproj -scheme PhoneHost -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/dev MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee dev.log | grep -E 'error:|warning: var|BUILD|\*\*' || { tail -60 dev.log; exit 1; }
+          mkdir -p ipa/Payload && cp -R build/dev/Build/Products/Release-iphoneos/PhoneHost.app ipa/Payload/
+          (cd ipa && zip -qry ../CoroanaStelara.ipa Payload) && bash scripts/verifica-ipa.sh CoroanaStelara.ipa
+          shasum -a 256 CoroanaStelara.ipa | tee CoroanaStelara.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: 'CoroanaStelara.ipa*' }
+  windows:
+    runs-on: windows-latest
+    needs: ipa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ipa, path: ipa }
+      - name: Scriptul de reînnoire, fără telefon
+        shell: powershell
+        run: |
+          $env:STELAR_TEST = '1'; $env:STELAR_FOLDER = Join-Path $env:RUNNER_TEMP 'Coroana cu spatii'
+          $env:STELAR_IPA_LOCAL = "$PWD\ipa"
+          powershell -NoProfile -ExecutionPolicy Bypass -File instalare\reinnoieste.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Cod $LASTEXITCODE" }
+          Get-ChildItem -Recurse $env:STELAR_FOLDER | Select-Object -First 30 FullName, Length
+          if (-not (Test-Path "$env:STELAR_FOLDER\CoroanaStelara.ipa")) { throw 'Lipseste IPA-ul' }
+          if (-not (Test-Path "$env:STELAR_FOLDER\WatchBridge\WatchBridge.exe")) { throw 'Lipseste WatchBridge' }
+          # IPA stricat: scriptul trebuie sa refuze si sa pastreze copia buna
+          $bun = (Get-FileHash "$env:STELAR_FOLDER\CoroanaStelara.ipa").Hash
+          Set-Content ipa\CoroanaStelara.ipa 'gresit'
+          powershell -NoProfile -ExecutionPolicy Bypass -File instalare\reinnoieste.ps1
+          if ((Get-FileHash "$env:STELAR_FOLDER\CoroanaStelara.ipa").Hash -ne $bun) { throw 'A inlocuit copia buna cu un fisier stricat' }
+          exit 0
+  publicare:
+    if: github.ref_type == 'tag'
+    needs: [reguli, arta, spritekit, capturi, interfata, ipa, windows, proba-lunga]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ipa }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sha256sum -c CoroanaStelara.ipa.sha256
+          gh release create "$GITHUB_REF_NAME" CoroanaStelara.ipa CoroanaStelara.ipa.sha256 instalare/REINNOIESTE.bat instalare/reinnoieste.ps1 instalare/reinnoieste.command --latest --title "Coroana Stelara $GITHUB_REF_NAME" --notes "IPA nesemnat (iPhone + Apple Watch). Pe Windows descarcă REINNOIESTE.bat și dă dublu-click. Pașii: INSTALARE.md din repo."

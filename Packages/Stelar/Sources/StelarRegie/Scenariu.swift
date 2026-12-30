@@ -1,16 +1,15 @@
 import Foundation
 import StelarCore
-import StelarRegie
 
 /// Scene scrise dinainte, pentru verificarea animațiilor cadru cu cadru. „joc:5:nova:bun” = robotul joacă nivelul 5.
-final class Scenariu {
-    let r: Regie, nume: String; var robot: Robot?
-    init(_ n: String, _ t: Tabel) {
+public final class Scenariu {
+    public let r: Regie; let nume: String; var robot: Robot?
+    public init(_ n: String, _ t: Tabel) {
         nume = n; let p = n.split(separator: ":").map(String.init)
         if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
         else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Echipare(ultimata: p.count > 2 ? p[2] : "nova")); l.ultimata.incarcare = 1; r = Regie(t, l) }
     }
-    func cadru(_ k: Int) {
+    public func cadru(_ k: Int) {
         let t = Double(k) / 60
         if robot != nil { let a = robot!.pas(r.lupta); r.muta(a.dx); if a.atinge { r.atinge() } }
         else {
