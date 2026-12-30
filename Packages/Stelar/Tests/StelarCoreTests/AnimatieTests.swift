@@ -57,6 +57,10 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         for _ in 0..<120 { r.muta(0.2); r.cadru(1.0 / 60) }; #expect(r.lupta.timp == t && r.lupta.inamici.map(\.p.y) == e); #expect(abs(r.lupta.nava.x - x - 24) < 1e-6); r.stai = false; r.cadru(1.0 / 60); #expect(r.lupta.timp > t && r.lupta.timp < t + 0.05)
     }
     /// Trecerea din ecranul de pornire în luptă este continuă: nava coboară, planeta alunecă.
+    /// Scenele de final din capturi ajung chiar la final: nava pleacă, respectiv este distrusă.
+    @Test(arguments: [("joc:3:nova:bun:3", Faza.victorie), ("infrangere:2", .infrangere)]) func finalurile(_ n: String, _ f: Faza) {
+        let q = Scenariu(n, tabel); for k in 0..<5400 where !q.r.plecat { q.cadru(k) }; #expect(q.r.plecat && q.r.lupta.faza == f)
+    }
     @Test func dinVitrinaInLupta() {
         let v = Regie(tabel, Lupta(nivel: 1), .vitrina); for _ in 0..<200 { v.cadru(1.0 / 60) }; let r = Regie(tabel, Lupta(nivel: 1), .lupta, dinVitrina: true); r.dela = v.fundal; var y = v.desene.last { $0.mat == .nava }!.y, w = v.fundal.vedere
         for k in 0..<80 { r.cadru(1.0 / 60); let n = r.desene.last { $0.mat == .nava }!; #expect(abs(n.y - y) < 4, "cadrul \(k): \(n.y - y)"); y = n.y; let q = r.fundal.vedere; #expect(abs(q.x - w.x) < 3 && abs(q.w - w.w) < 0.02, "fundal \(k)"); w = q }; #expect(abs(y - Ecran.navaY) < 3)
