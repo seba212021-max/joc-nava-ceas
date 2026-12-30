@@ -1,0 +1,35 @@
+# Teste de făcut acasă, pe ceasul tău
+
+Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un Mac din GitHub Actions. Bifează pe rând și spune-mi ce nu iese.
+
+## Instalare
+- [ ] `REINNOIESTE.bat` pornește, găsește iPhone-ul și deschide WatchBridge.
+- [ ] Jocul se instalează pe iPhone și pe ceas și pornește.
+- [ ] Termină un nivel, apoi instalează încă o dată peste. Monedele și stelele trebuie să fie la loc.
+- [ ] După 7 zile: nu mai pornește, îl reînnoiești, progresul este la loc.
+
+## Coroana (cel mai important)
+- [ ] La prima pornire, exercițiul alege sensul natural: rotești spre lumină și nava merge acolo.
+- [ ] La sensibilitatea 3, **o jumătate de rotație** duce nava dintr-o margine în alta. Dacă este altfel, spune-mi cât rotești.
+- [ ] La margine, când schimbi sensul, nava pleacă imediat.
+- [ ] Rotire lentă: nava se mută fin, fără trepte. Rotire rapidă: nu sare și nu rămâne în urmă.
+- [ ] Setări > apasă de 5 ori pe Versiunea > **Răspunsul coroanei**. Trimite-mi media și maximul.
+- [ ] Coroana merge și după pauză, după mâna coborâtă și după meniuri.
+
+## Atingerea
+- [ ] O atingere oriunde pornește ultimata pe loc. Colțul din stânga sus pune pauză.
+- [ ] Mâna coborâtă pune pauză singură; la întoarcere numără 2 secunde.
+
+## Viteză
+- [ ] Setări > de 5 ori pe Versiunea > **Test de 3 minute**. Trimite-mi textul. PASS = cel puțin 59 FPS în medie și sub 1% cadre peste 20 ms. Până atunci: **60 FPS nedovedit**.
+- [ ] **Test de 10 minute**: ceasul nu se încinge și rezultatul rămâne PASS.
+- [ ] Bateria: câte procente consumă 15 minute.
+
+## Aspect, sunet, vibrații
+- [ ] Vezi proiectilele inamice (nucleu alb, contur cald) și în cel mai aglomerat moment.
+- [ ] Cifrele și textele se citesc fără să apropii ceasul de ochi.
+- [ ] Sunetele se aud bine în difuzorul ceasului și respectă modul silențios. **Nimeni nu le-a ascultat încă**; le-am verificat doar cu analiză de spectru.
+- [ ] Vibrațiile de ultimată, lovitură și trecere razantă se deosebesc între ele și nu sunt prea dese.
+
+## iPhone
+- [ ] „Ia o copie de pe ceas” primește progresul; „Pune un progres pe ceas…” cere confirmare pe ceas.

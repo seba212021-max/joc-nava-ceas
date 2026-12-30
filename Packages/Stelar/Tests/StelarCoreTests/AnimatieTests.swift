@@ -45,4 +45,20 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         let d = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources"), t = try! String(contentsOf: d.appendingPathComponent("StelarRegie/Regie.swift"), encoding: .utf8)
         var n = 0; for l in t.components(separatedBy: "suna(").dropFirst() { let a = l.prefix { $0 != "," }; for q in a.components(separatedBy: "\"").enumerated() where q.offset % 2 == 1 && q.element != "lance" { n += 1; #expect(FileManager.default.fileExists(atPath: d.appendingPathComponent("StelarJoc/Resources/Sunete/\(q.element).wav").path), "\(q.element)") } }; #expect(n > 25)
     }
+    /// Mărimile grupurilor de noduri din Pictor.swift: dacă o luptă ar cere mai multe, ceva n-ar mai fi desenat.
+    @Test(arguments: 1...5) func nodurileAjung(_ n: Int) throws {
+        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
+        for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
+        for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }
+    }
+    /// În pauză lupta stă, dar nava ascultă de coroană; la reluare nimic nu sare.
+    @Test func pauzaTineLuptaPeLoc() {
+        let r = Regie(tabel, Lupta(nivel: 2)); for _ in 0..<240 { r.cadru(1.0 / 60) }; let t = r.lupta.timp, x = r.lupta.nava.x, e = r.lupta.inamici.map(\.p.y); r.stai = true
+        for _ in 0..<120 { r.muta(0.2); r.cadru(1.0 / 60) }; #expect(r.lupta.timp == t && r.lupta.inamici.map(\.p.y) == e); #expect(abs(r.lupta.nava.x - x - 24) < 1e-6); r.stai = false; r.cadru(1.0 / 60); #expect(r.lupta.timp > t && r.lupta.timp < t + 0.05)
+    }
+    /// Trecerea din ecranul de pornire în luptă este continuă: nava coboară, planeta alunecă.
+    @Test func dinVitrinaInLupta() {
+        let v = Regie(tabel, Lupta(nivel: 1), .vitrina); for _ in 0..<200 { v.cadru(1.0 / 60) }; let r = Regie(tabel, Lupta(nivel: 1), .lupta, dinVitrina: true); r.dela = v.fundal; var y = v.desene.last { $0.mat == .nava }!.y, w = v.fundal.vedere
+        for k in 0..<80 { r.cadru(1.0 / 60); let n = r.desene.last { $0.mat == .nava }!; #expect(abs(n.y - y) < 4, "cadrul \(k): \(n.y - y)"); y = n.y; let q = r.fundal.vedere; #expect(abs(q.x - w.x) < 3 && abs(q.w - w.w) < 0.02, "fundal \(k)"); w = q }; #expect(abs(y - Ecran.navaY) < 3)
+    }
 }

@@ -93,6 +93,16 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
     @Test func salvareVecheFaraCampuriNoi() throws { let p = try JSONDecoder().decode(Progres.self, from: Data(#"{"monede":77,"stele":[2,9],"ceva":true}"#.utf8)); #expect(p.monede == 77 && p.stele == [2, 3] && p.sunet && p.versiune == Progres.versiuneCurenta) }
 }
 
+@Suite struct MonedeInLuptaTests {
+    @Test func inchisInMijloculLuptei() {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("stelar-\(UUID().uuidString)"); var p = Progres(); p.monede = 100; p.monedeLupta = 37; Depozit(u).salveaza(p)
+        var q = Depozit(u).incarca(); q.recupereaza(); #expect(q.monede == 137 && q.monedeLupta == 0); q.recupereaza(); #expect(q.monede == 137)
+    }
+    @Test func terminareaNuLeNumaraDeDouaOri() { var p = Progres(); p.monedeLupta = 37; p.adauga(Rezultat(victorie: true, stele: 1, monede: 50), nivel: 1); p.recupereaza(); #expect(p.monede == 50) }
+    @Test func copiaDePeIphone() { var p = Progres(); p.monede = 9; var d = Depozit.date(p); #expect(Depozit.citesteDate(d) == p); d[d.count - 3] ^= 1; #expect(Depozit.citesteDate(d) == nil && Depozit.citesteDate(Data()) == nil) }
+    @Test func manaStangaOglindeste() { var c = Comenzi(); #expect(c.semn == 1); c.mainStanga = true; #expect(c.semn == -1); c.inversat = true; #expect(c.semn == 1) }
+}
+
 @Suite struct NiveluriTests {
     /// Fiecare salvă lasă loc de trecut: se încearcă toate locurile de pe ecran, cu viteza unei mâini obișnuite.
     @Test(arguments: 1...5) func existaMereuUnLocLiber(_ n: Int) {
