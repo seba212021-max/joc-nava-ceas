@@ -110,9 +110,9 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
 
 /// Economia pe toate cele 500 de niveluri, simulată pentru trei stiluri de joc.
 @Suite struct EconomieTests {
-    @Test(arguments: Simulare.Stil.allCases) func nuObligaLaRepetare(_ s: Simulare.Stil) { let R = (1...20).map { Simulare.ruleaza(s, seed: $0) }; #expect(R.map(\.repetare).reduce(0, +) / 20 < 0.15); #expect(R.allSatisfy { $0.incercari < 1000 }) }
-    @Test func primeleLucruriVinRepede() { let R = (1...20).map { Simulare.ruleaza(.cumparaTot, seed: $0) }; func m(_ k: String) -> Int { R.map { $0.primul[k] ?? 999 }.reduce(0, +) / 20 }; #expect((5...11).contains(m("ultimata")) && (9...18).contains(m("arma")) && (13...24).contains(m("nava"))) }
-    @Test func endlessNuEsteMinaDeBani() { func b(_ s: Simulare.Stil) -> Double { (1...20).map { let r = Simulare.ruleaza(s, seed: $0); return Double(r.castigat) / r.minute }.reduce(0, +) / 20 }; #expect(b(.multEndless) < b(.cumparaTot) * 1.5) }
+    @Test(arguments: Simulare.Stil.allCases) func nuObligaLaRepetare(_ s: Simulare.Stil) { let R = (1...20).map { Simulare.ruleaza(s, seed: UInt64($0)) }; #expect(R.map(\.repetare).reduce(0, +) / 20 < 0.15); #expect(R.allSatisfy { $0.incercari < 1000 }) }
+    @Test func primeleLucruriVinRepede() { let R = (1...20).map { Simulare.ruleaza(.cumparaTot, seed: UInt64($0)) }; func m(_ k: String) -> Int { R.map { $0.primul[k] ?? 999 }.reduce(0, +) / 20 }; #expect((5...11).contains(m("ultimata")) && (9...18).contains(m("arma")) && (13...24).contains(m("nava"))) }
+    @Test func endlessNuEsteMinaDeBani() { func b(_ s: Simulare.Stil) -> Double { (1...20).map { let r = Simulare.ruleaza(s, seed: UInt64($0)); return Double(r.castigat) / r.minute }.reduce(0, +) / 20 }; #expect(b(.multEndless) < b(.cumparaTot) * 1.5) }
 }
 
 @Suite struct NiveluriTests {
