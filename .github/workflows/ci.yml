@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -version && (which xcodegen || brew install xcodegen) && xcodegen generate
+      - uses: ./.github/actions/proiect
       - name: Build pentru simulator
         run: |
           set -o pipefail
@@ -90,7 +90,7 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
-      - run: (which xcodegen || brew install xcodegen) && xcodegen generate
+      - uses: ./.github/actions/proiect
       - run: xcodebuild -quiet -project CoroanaStelara.xcodeproj -scheme WatchApp -configuration Release -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
       - run: ASTEAPTA=1800 bash scripts/ci-capturi.sh build/sim capturi auto
       - run: cat capturi/auto.txt && python3 scripts/verifica-proba.py capturi/auto.txt
@@ -102,7 +102,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: (which xcodegen || brew install xcodegen) && xcodegen generate
+      - uses: ./.github/actions/proiect
       - name: Build de dispozitiv, fără semnătură
         run: |
           set -o pipefail

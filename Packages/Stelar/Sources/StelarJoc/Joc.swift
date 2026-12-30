@@ -193,7 +193,7 @@ import WatchKit
                 if r.lupta.ultimataGata, r.lupta.inamici.contains(where: { $0.expus && $0.p.y > 120 }) { r.atinge() }; if r.lupta.faza == .victorie, !s.inTrecere { demonstratie() }
             }
         case .lupta, .proba: if robot != nil { if let a = robot?.pas(r.lupta) { r.muta(a.dx); if a.atinge || (ecran == .proba && r.lupta.ultimataGata) { r.atinge() } }
-            if ecran == .proba { r.proba { $0.nava.invulnerabil = 1; $0.nava.viata = $0.nava.viataMax; $0.boss?.viata = max($0.boss?.viata ?? 0, ($0.boss?.viataMax ?? 0) * 0.3); if $0.ultimata.folosiri == 0 { $0.ultimata.folosiri = 3 } } } }
+            if ecran == .proba { r.proba { $0.nava.invulnerabil = 1; $0.nava.viata = $0.nava.viataMax; if let b = $0.boss { $0.boss?.viata = max(b.viata, b.viataMax * 0.3) }; if $0.ultimata.folosiri == 0 { $0.ultimata.folosiri = 3 } } } }
         default: break
         }
     }

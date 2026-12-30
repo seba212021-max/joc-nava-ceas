@@ -35,9 +35,10 @@ import StelarRegie
         cadre = i.tabel.cadre.map { k in let p = i.tabel.pagini[k.pagina]; let x = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: tex(p.nume)); x.filteringMode = .linear; return x }
         zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values)
         let pq = [SKAttribute(name: "a_p", type: .vectorFloat4), SKAttribute(name: "a_q", type: .vectorFloat4)], lum = ["a_l1", "a_c1", "a_l2", "a_c2"].map { SKAttribute(name: $0, type: .vectorFloat4) }
+        let lumini = [soare, culoare, ambient]
         func corp(_ n: String) -> SKShader {
             let p = i.tabel.pagini.first { $0.nume == n }!
-            let s = SKShader(source: Shadere.text("corp"), uniforms: [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_mediu", texture: tex("mediu")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2))), soare, culoare, ambient]); s.attributes = pq + lum; return s
+            let s = SKShader(source: Shadere.text("corp"), uniforms: [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_mediu", texture: tex("mediu")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))] + lumini); s.attributes = pq + lum; return s
         }
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
         shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]

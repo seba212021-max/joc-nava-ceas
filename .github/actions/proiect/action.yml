@@ -1,0 +1,19 @@
+name: Proiectul Xcode
+description: Generează CoroanaStelara.xcodeproj; XcodeGen vine din Homebrew și rămâne în cache, fiindcă pe Intel se compilează din surse.
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache/restore@v4
+      with: { path: ~/xcodegen, key: 'xcodegen-${{ runner.os }}-${{ runner.arch }}-1' }
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        which xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+        rm -rf ~/xcodegen; cp -R "$(brew --prefix xcodegen)/" ~/xcodegen
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with: { path: ~/xcodegen, key: 'xcodegen-${{ runner.os }}-${{ runner.arch }}-1' }
+    - shell: bash
+      run: xcodebuild -version && ~/xcodegen/bin/xcodegen generate
