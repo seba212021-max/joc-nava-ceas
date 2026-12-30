@@ -172,17 +172,26 @@ extension Regie {
             pun(.lumina, dara, q.x - si * 5 * far, q.y + co * 5 * far, 0.42 * sc, 0.9 * far, rot: r, F4(1, 0.22, 0.42, 1) * Float(0.6 + 0.2 * sin(ceas * 14 + Double(i))))
         }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
-            let p = poz(e), f = l.cat.inamici[e.tip].fel, c = chip[i], sir = cete[e.tip], n = sir.count; var k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(n - 1)).rounded()), s = Ecran.scaraInamic, em = 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, al = 1.0
+            let f = l.cat.inamici[e.tip].fel, c = chip[i], sir = cete[e.tip], n = sir.count; var p = poz(e), k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(n - 1)).rounded()), s = Ecran.scaraInamic, em = 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, al = 1.0
             if f == "mina" { k = Int(e.varsta * 14 + e.faza * 3) % n; let v = e.stare == .tinteste ? 34.0 : 7.0; em = sin(e.varsta * v) > 0.2 ? 1.7 : 0.35; if e.stare == .tinteste { s *= 1 + 0.22 * Curba.lin(e.t / 0.7) } }
             if e.stare == .dispare || e.stare == .apare { let u = Curba.lin(e.t / 0.4), v = e.stare == .dispare ? 1 - u : u; al = v; em += 2 * (1 - v); s *= 0.45 + 0.55 * v; pun(.lumina, haloMic, p.x, p.y, 0.5 + 0.7 * (1 - v), F4(1, 0.35, 0.55, 1) * Float(0.9 * sin(u * .pi) + 0.15)); pun(.lumina, linie, p.x, p.y, 0.5 * v + 0.1, 1.5 * (1 - v) + 0.2, F4(1, 0.5, 0.7, 1) * Float(1 - v)) }
-            metal(.inamici, sir[k], p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al)
+            var cadru = sir[k]; if f == "geoda", e.scut > 0 { cadru = cuPiatra[k]; p.x += e.scutLovit < 0.12 ? sin(ceas * 90) * 0.8 : 0 }
+            if f == "oglinda" { let u = Curba.lin(e.oglinda); if e.reflecta { cadru = cuOglinda[k] }; em += 0.9 * sin(u * .pi); s *= 1 - 0.10 * sin(u * .pi) }   // plăcile se închid printr-o strângere scurtă
+            metal(.inamici, cadru, p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al)
+        }
+        // raza dintre doi Linker: un fir gros, cu noduri de lumină care aleargă între capete
+        l.legaturi { a, b in
+            let p = poz(a), q = poz(b), d = q - p, m = p + d * 0.5, puls = 0.8 + 0.2 * sin(ceas * 21 + a.faza), rot = atan2(-d.x, d.y)
+            pun(.lumina, linie, m.x, m.y, 1.5, d.length / 32, rot: rot, F4(1, 0.16, 0.36, 1) * Float(0.55 * puls)); pun(.lumina, linie, m.x, m.y, 0.42, d.length / 32, rot: rot, F4(1, 0.78, 0.86, 1) * Float(puls))
+            for k in 0..<2 { let u = (ceas * 1.3 + Double(k) * 0.5).truncatingRemainder(dividingBy: 1), w = p + d * u; pun(.lumina, haloMic, w.x, w.y + sin(ceas * 30 + Double(k)) * 1.2, 0.5, F4(1, 0.6, 0.75, 1) * Float(sin(u * .pi))) }
         }
         for q in reparatii where q.2 < 0.5 { let d = q.1 - q.0, a = Curba.varf(q.2 / 0.5); pun(.lumina, linie, (q.0.x + q.1.x) / 2 + kx, (q.0.y + q.1.y) / 2 + ky, 0.5, d.length / 32, rot: atan2(-d.x, d.y), F4(1, 0.72, 0.86, 1) * Float(a)); pun(.lumina, haloMic, q.1.x + kx, q.1.y + ky, 0.9, F4(1, 0.7, 0.85, 1) * Float(a)) }
         // gerul lui Timp Rece se așază pe fiecare inamic
         if ger.x > 0.02 { for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 { let p = poz(e); pun(.lumina, haloMic, p.x, p.y, 0.92 + 0.06 * sin(ceas * 5 + Double(i)), F4(0.35, 0.75, 1, 1) * Float(0.62 * ger.x)) } }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
             let p = poz(e), c = chip[i], f = l.cat.inamici[e.tip].fel
-            if e.scut > 0 { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float(0.55 + 0.45 * e.scut / e.scutMax)); desene.append(d) }
+            if e.scut > 0, f != "geoda" { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float(0.55 + 0.45 * e.scut / e.scutMax)); desene.append(d) }
+            if e.oglinda > 0.02 { let u = Curba.lin(e.oglinda), sc = Ecran.scaraInamic, t = (e.varsta * 0.9).truncatingRemainder(dividingBy: 1); pun(.lumina, haloMic, p.x, p.y - 11 * sc, 1.5 * u, 0.5 * u, F4(0.55, 0.62, 0.8, 1) * Float(u)); pun(.lumina, haloMic, p.x + (t * 2 - 1) * 20 * sc, p.y - (14 - abs(t * 2 - 1) * 10) * sc, 0.34, gri(u * sin(t * .pi))) }
             if e.stare == .tinteste, f == "mina" { let u = e.t / 0.7; pun(.lumina, haloMic, p.x, p.y, 0.8 + 0.9 * u, F4(1, 0.25, 0.25, 1) * Float(0.35 + 0.65 * u)) }
             else if e.stare == .tinteste, f != "kamikaze" { let u = Curba.lin(e.t / 0.65), g = V2(p.x, p.y - (f == "scut" ? 9 : 11) * Ecran.scaraInamic); pun(.lumina, glontH, g.x, g.y, 0.25 + 0.6 * u, gri(0.4 + 0.6 * u)); pun(.lumina, haloMic, g.x, g.y, 0.10 + 0.24 * u, gri(u)) }
             if f == "kamikaze", e.stare == .tinteste { let u = e.t / 0.7; pun(.lumina, linie, p.x, (p.y - 16) / 2, 0.30 + 0.35 * u, (p.y - 16) / 32, F4(1, 0.30, 0.22, 1) * Float((0.18 + 0.5 * Curba.lin(u)) * (u > 0.72 ? 0.75 + 0.25 * sin(e.t * 60) : 1))) }

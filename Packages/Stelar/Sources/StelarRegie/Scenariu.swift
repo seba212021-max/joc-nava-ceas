@@ -7,8 +7,10 @@ public final class Scenariu {
     public init(_ n: String, _ t: Tabel) {
         nume = n; tabel = t; let p = n.split(separator: "/")[0].split(separator: ":").map(String.init)
         if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Self.echipare(n, arma: p.count > 5 ? p[5] : "impuls", ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
-        // „zona:<zona>:<nivel>:<robot>:<sămânță>”: un nivel cunoscut, jucat în peisajul altei zone, cu cristale
-        else if p[0] == "zona" { var v = Catalog.comun.nivel(Int(p[2])!); v.cristale = 3; robot = Robot(Robot.Fel(rawValue: p[3])!, seed: UInt64(p[4])!); r = Regie(t, Lupta(nivel: v.nr, echipare: Self.echipare(n, arma: p.count > 5 ? p[5] : "impuls"), cat: Catalog.comun.cu(niveluri: [v]))); r.zonaFixa = Int(p[1])! }
+        // „zona:<zona>:<nivel, 0 = cei patru inamici ai lumii 2>:<robot>:<sămânță>”: un nivel cunoscut, jucat în peisajul altei zone, cu cristale
+        else if p[0] == "zona" { var v = Catalog.comun.nivel(Int(p[2])!); v.cristale = 3
+            if p[2] == "0" { v.cristale = 1; v.viata = 1.6; v.valuri = [(String, Int, String, Double)]([("legat", 4, "linie", 192), ("oglinda", 4, "arc", 176), ("geoda", 5, "v", 190), ("prisma", 3, "linie", 186)]).map { Val(tip: $0.0, nr: $0.1, forma: $0.2, intrare: "sus", ritm: 0.12, y: $0.3, plonjeu: 0, pana: 3) } }
+            robot = Robot(Robot.Fel(rawValue: p[3])!, seed: UInt64(p[4])!); r = Regie(t, Lupta(nivel: v.nr, echipare: Self.echipare(n, arma: p.count > 5 ? p[5] : "impuls"), cat: Catalog.comun.cu(niveluri: [v]))); r.zonaFixa = Int(p[1])! }
         else if p[0] == "hangar" || p[0] == "trofeu" { r = Regie(t, Lupta(nivel: 1, echipare: p[0] == "hangar" ? Self.echipare(n) : Echipare()), p[0] == "hangar" ? .hangar : .trofeu); r.aprins = p.count < 2 || p[1] != "stins" }
         // „sef:<nivel>:<ultimată>:<robot>:<sămânță>”: direct la bossul nivelului, după un singur val scurt; „:faza3” la sfârșit = în ultima fază
         else if p[0] == "sef" { let n = Int(p[1])!; var v = Catalog.comun.nivel(n); v.valuri = [Val(tip: "roi", nr: 2, forma: "linie", intrare: "sus", y: 190, plonjeu: 0, pana: 0)]; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "bun")!, seed: p.count > 4 ? UInt64(p[4])! : 1); r = Regie(t, Lupta(nivel: n, echipare: Self.echipare(n > 0 ? nume : "", ultimata: p.count > 2 ? p[2] : "nova"), cat: Catalog.comun.cu(niveluri: [v])), .lupta) }

@@ -2,9 +2,9 @@ import Foundation
 
 public struct TipInamic: Codable, Sendable {
     public let id, nume: String, viata, raza, scor, greutate: Double
-    /// Tiparul de foc: `nimic`, `tinta`, `trei`. `pauza` = secunde între salve, `viteza` = puncte pe secundă.
+    /// Tiparul de foc: `nimic`, `tinta`, `trei`, `prisma` (se desface în trei). `pauza` = secunde între salve, `viteza` = puncte pe secundă.
     public let foc: String, pauza, viteza: Double
-    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`, `mina`, `reparator`, `teleportat`, `divizor`. `dela` = nivelul de la care apare.
+    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`, `mina`, `reparator`, `teleportat`, `divizor`; lumea 2: `oglinda`, `geoda`, `prisma`, `legat`. `dela` = nivelul de la care apare.
     public let fel: String
     public let scut: Double, dela: Int
 }

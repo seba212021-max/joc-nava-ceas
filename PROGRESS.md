@@ -22,4 +22,5 @@
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |
 | Etapa 4, lumea 2, peisajul: 4 zone (Drift Ice, Violet Canyon, Jade Geode, Shattered Heart), cu refracție și lumină proprie | gata pe previzualizare; încă necompilat pe Mac |
 | Etapa 4, lumea 2: cristalele care reflectă proiectilele și îndoaie raza laserului | reguli testate, desenate; se văd deocamdată doar în scenele de verificare |
-| Etapa 4, lumea 2: niveluri, inamici noi, boși, muzică | urmează |
+| Etapa 4, lumea 2: 4 inamici noi (Mirrorback, Rockling, Prism, Linker), fiecare cu regula lui | gata, testați pe Linux; apar doar în scena de verificare până există nivelurile |
+| Etapa 4, lumea 2: 100 de niveluri, 20 de boși, muzică | urmează |

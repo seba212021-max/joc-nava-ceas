@@ -104,6 +104,66 @@ def divizor(M, r):
     for k in range(4): y = .24 - k * .17; plate("c", [(-.09, y + .035), (.09, y + .035), (.09, y - .035), (-.09, y - .035)], .04, .19, M["roz2"] if k % 2 else M["roz"], r, bevel=.01)
 
 
+# ---------- lumea 2: Centura de Cristal ----------
+def cristalin(nume="cr2", adanc="#6d0c34", mijloc="#ff3f7d", varf="#ffe3ea"):
+    """Cristal cald, al inamicilor: culorile reci rămân ale navei și ale cristalelor neutre."""
+    n = N(nume); o = n("ShaderNodeTexCoord").outputs["Object"]; f = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 4.5, "Detail": 4.0, "Distortion": 1.3}).outputs[0]; fa = n("ShaderNodeLayerWeight", {0: .4}).outputs["Facing"]
+    c = n.ramp(n.math("ADD", n.math("MULTIPLY", f, .9), n.math("MULTIPLY", fa, .35)), [(.25, lin(adanc)), (.58, lin(mijloc)), (.95, lin(varf))])
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .12, "Metallic": .25, "Coat Weight": .8, "Coat Roughness": .08, "Emission Color": c, "Emission Strength": .55}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .75}, aov_name="Metal"); return n.m
+def piatra2():
+    n = N("st2"); o = n("ShaderNodeTexCoord").outputs["Object"]; a = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.2, "Detail": 8.0, "Roughness": .62}).outputs[0]; v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 2.6}, feature="DISTANCE_TO_EDGE").outputs[0]
+    c = n.ramp(a, [(.3, lin("#2f2c33")), (.55, lin("#6e6770")), (.8, lin("#a79d9d"))]); g = n.ramp(v, [(0, 1.0), (.045, 0.0)]); b = n("ShaderNodeBump", {"Height": a, "Strength": .8, "Distance": .12}).outputs[0]
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .78, "Metallic": .1, "Normal": b, "Emission Color": lin("#ff3b6a"), "Emission Strength": n.math("MULTIPLY", g, 2.2)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
+def spin2(nume, a, b, w, m, r, z=.02):
+    """Prismă ascuțită, de la baza `a` la vârful `b`."""
+    dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; V = []
+    for t, k in ((0, .75), (.62, 1.0)): V += [(a[0] + dx * t - uy * w * k * math.cos(q), a[1] + dy * t + ux * w * k * math.cos(q), z + w * k * math.sin(q)) for q in [2 * math.pi * i / 6 + .3 for i in range(6)]]
+    V.append((b[0], b[1], z)); F = [tuple(range(5, -1, -1))] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [(6 + i, 6 + (i + 1) % 6, 12) for i in range(6)]; return add(nume, V, F, m, r, smooth=False)
+
+
+def oglinda(M, r, sus=False):
+    """Oglindă: corp îngust și două plăci lustruite. Strânse pe spate cât e vulnerabil, unite în față cât reflectă."""
+    n = N("og"); x = n("ShaderNodeSeparateXYZ", {0: n("ShaderNodeTexCoord").outputs["Object"]}); t = n.math("FRACT", n.math("ADD", n.math("MULTIPLY", x.outputs[0], 1.7), n.math("MULTIPLY", x.outputs[1], 2.3)))   # dungi de lumină, ca pe o sticlă lustruită
+    c = n.ramp(t, [(0, lin("#7f8ea8")), (.35, lin("#c9d4e6")), (.5, lin("#ffffff")), (.62, lin("#b4c0d4")), (1, lin("#7f8ea8"))]); q = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Metallic": .9, "Roughness": .12, "Coat Weight": .6, "Emission Color": c, "Emission Strength": .5}); n("ShaderNodeOutputMaterial", {0: q.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": 1.0}, aov_name="Metal"); m = n.m
+    body("b", [(-.34, .05, .05, 0), (-.20, .14, .13, .02), (.10, .17, .16, .02), (.36, .10, .10, 0), (.46, .04, .04, 0)], M["graf"], r, n=22, m=26); ball("o", .085, (0, -.10, .13), M["roz2"], r)
+    for s in (-1, 1):
+        tube("mot", [(.30, .06), (.44, .075), (.48, .06), (.46, .02)], M["negru"], r, (s * .13, 0, 0), m=16)
+        if sus:
+            plate("pl", [(s * .015, -.60), (s * .36, -.44), (s * .74, -.10), (s * .70, .10), (s * .38, -.16), (s * .015, -.30)], .02, .13, m, r, bevel=.03, top=.93); plate("ra", [(s * .015, -.64), (s * .38, -.48), (s * .78, -.10), (s * .74, -.10), (s * .36, -.44), (s * .015, -.60)], .02, .15, M["roz"], r, bevel=.006); plate("br", [(s * .10, .10), (s * .46, .02), (s * .44, -.10), (s * .10, -.04)], -.04, .04, M["otel"], r, bevel=.015)
+        else:
+            plate("pl", [(s * .20, .30), (s * .34, .52), (s * .66, .62), (s * .70, .50), (s * .46, .20), (s * .26, -.02)], -.02, .08, m, r, bevel=.025, top=.92); plate("ra", [(s * .34, .55), (s * .66, .66), (s * .66, .62), (s * .34, .52)], -.01, .09, M["carm"], r, bevel=.006); plate("br", [(s * .10, .16), (s * .32, .18), (s * .30, .06), (s * .10, .04)], -.04, .04, M["otel"], r, bevel=.015); plate("um", [(s * .12, .02), (s * .34, -.06), (s * .28, -.26), (s * .14, -.18)], -.03, .08, M["carm"], r, bevel=.02)
+
+
+def geoda(M, r, piatra=False):
+    """Rockling: gândac cu spatele de cristale; la început stă închis într-un bolovan crăpat."""
+    if piatra:
+        import random; z = random.Random(4); m = piatra2()
+        for x, y, q, R0 in ((0, 0, 0, .52), (-.30, .16, .04, .30), (.32, .12, .02, .32), (.10, -.30, .05, .30), (-.24, -.24, .02, .27), (.06, .34, 0, .28)): o = ball("s", R0, (x, y, q), m, r, (1, .92, .6), seg=20); [setattr(v, "co", v.co * z.uniform(.90, 1.09)) for v in o.data.vertices]
+        for a, b in (((-.16, .30), (-.34, .66)), ((.26, .28), (.44, .58)), ((.34, -.14), (.66, -.22))): spin2("k", a, b, .075, cristalin(), r, .12)
+        return
+    body("b", [(-.40, .06, .05, 0), (-.26, .20, .15, 0), (.06, .30, .20, 0), (.30, .20, .15, 0), (.42, .05, .05, 0)], M["graf"], r, n=24, m=30); m = cristalin()
+    for a, b, w in (((0, .02), (0, .74), .11), ((-.12, .02), (-.36, .60), .085), ((.12, .02), (.36, .60), .085), ((-.18, -.06), (-.60, .26), .065), ((.18, -.06), (.60, .26), .065)): spin2("k", a, b, w, m, r, .16)
+    for s in (-1, 1):
+        plate("g", [(s * .10, -.30), (s * .30, -.28), (s * .36, -.50), (s * .20, -.68), (s * .24, -.48), (s * .14, -.42)], -.02, .10, M["carm"], r, bevel=.02, top=.92); ball("o", .055, (s * .10, -.26, .16), M["roz2"], r); plate("p", [(s * .24, -.06), (s * .54, -.20), (s * .50, -.30), (s * .24, -.18)], -.05, .02, M["otel"], r, bevel=.012)
+
+
+def prisma(M, r):
+    """Prism: o prismă triunghiulară într-o ramă de metal, cu lumina adunată în vârful de jos."""
+    T = lambda k, y=0: [(0, -.62 * k + y), (.54 * k, .34 * k + y), (-.54 * k, .34 * k + y)]
+    plate("r", [(-.12, -.62), (.12, -.62), (.68, .32), (.58, .48), (-.58, .48), (-.68, .32)], -.10, .06, M["graf"], r, bevel=.04, top=.94); plate("s", T(.86, .02), .02, .24, cristalin("cr3", "#7a1238", "#ff5a86", "#fff0ee"), r, bevel=.02, top=.42)
+    for a in (0, 120, 240): g = empty("g", r); g.rotation_euler = (0, 0, math.radians(a)); plate("c", [(-.10, .40), (.10, .40), (.14, .56), (-.14, .56)], -.06, .16, M["carm"], g, bevel=.025, top=.9)
+    ball("v", .07, (0, -.60, .10), M["roz2"], r)
+    for s in (-1, 1): tube("m", [(.40, .07), (.56, .09), (.60, .07), (.58, .02)], M["negru"], r, (s * .28, 0, 0), m=18)
+
+
+def legat(M, r):
+    """Linker: bobină rotundă cu două coarne între care sare raza."""
+    tube("i", [(-.09, .40), (-.07, .48), (.07, .48), (.10, .40), (.07, .31), (-.07, .31)], M["graf"], r, axis="Z", m=48); tube("l", [(.075, .43), (.10, .425), (.10, .375), (.075, .37)], M["roz"], r, axis="Z", m=48); ball("c", .20, (0, 0, .02), M["plasma"], r, (1, 1, .8))
+    for k in range(3): g = empty("g", r); g.rotation_euler = (0, 0, math.radians(120 * k + 90)); plate("sp", [(.16, -.035), (.36, -.05), (.36, .05), (.16, .035)], -.03, .06, M["otel"], g, bevel=.012)
+    for s in (-1, 1): plate("co", [(s * .40, .20), (s * .60, .16), (s * .74, -.06), (s * .70, -.22), (s * .62, -.06), (s * .46, .0)], -.05, .10, M["carm"], r, bevel=.025, top=.92); ball("v", .06, (s * .71, -.21, .03), M["roz2"], r)
+    plate("cr", [(-.10, .40), (.10, .40), (.05, .70), (-.05, .70)], -.04, .09, M["carm"], r, bevel=.02, top=.85)
+
+
 def boss_corp(M, r, op):
     """Miezul Strajei: carcasă cu șase petale care descoperă un miez de plasmă."""
     tube("baza", [(-.16, .80), (-.10, .92), (.04, .94), (.12, .84), (.15, .66), (.10, .56)], M["graf"], r, axis="Z", m=72)
@@ -243,6 +303,8 @@ def job(name):
     if name == "reparator": banks("reparator", 60, 60, reparator, 7, 26)
     if name == "teleportat": banks("teleportat", 48, 56, teleportat, 9, 60)
     if name == "divizor": banks("divizor", 60, 48, divizor, 7, 30)
+    if name == "centura":
+        banks("oglinda", 64, 56, oglinda, 7, 26); banks("oglinda_o", 64, 56, lambda M, r: oglinda(M, r, True), 7, 26); banks("geoda", 56, 64, geoda, 7, 34); banks("geoda_p", 64, 60, lambda M, r: geoda(M, r, True), 7, 34); banks("prisma", 56, 56, prisma, 7, 26); banks("legat", 60, 56, legat, 7, 30)
     if name == "mina":
         for k in range(6):
             def go(k=k): r = empty("r"); q = empty("q", r); mina(mats(), q); r.rotation_euler = (math.radians(14), math.radians(10), 0); q.rotation_euler = (0, 0, math.radians(15 * k))
@@ -265,7 +327,7 @@ def job(name):
     return J
 
 
-SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
+SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "oglinda": 1.2, "geoda": 1.2, "prisma": 1.15, "legat": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for g in sys.argv[2].split(","):

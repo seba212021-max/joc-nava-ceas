@@ -71,6 +71,7 @@ extension Lupta {
         laser.activ = true; let dubla = bonusuri[Bonus.dubla.rawValue] > 0, lat = dubla ? 5.0 : 2.5; var y = Ecran.h + 6, k = -1
         for i in inamici.indices where inamici[i].expus { let r = cat.inamici[inamici[i].tip].raza + (inamici[i].scut > 0 ? 4 : 1); if abs(inamici[i].p.x - nava.x) < r + lat, inamici[i].p.y > Ecran.navaY + 14, inamici[i].p.y - r * 0.5 < y { y = inamici[i].p.y - r * 0.5; k = i } }
         if let b = boss, let at = b.raza(nava.x, 4), at.y < y { y = at.y; k = 100 }
+        if let (i, yr) = raza(peste: nava.x), yr < y { y = yr; k = 200 + i }
         laser.cot = nil; laser.capat = V2(nava.x, y); if let (c, yc) = cristalInRaza(nava.x, y) { k = indoaie(c, V2(nava.x, yc), lat); y = yc }
         // se încălzește cât lovește ceva; se răcește puțin când schimbă ținta
         if k >= 0 { if k != laser.tinta { laser.caldura *= 0.55 }; laser.caldura = min(1, laser.caldura + dt / 1.3) } else { laser.caldura = max(0, laser.caldura - dt / 0.6) }
@@ -78,7 +79,7 @@ extension Lupta {
         nava.racire += nava.pauzaFoc * 0.62 * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); if nava.racire < -0.05 { nava.racire = 0 }
         nava.recul = (min(nava.recul.0, 0.03), min(nava.recul.1, 0.03)); if tick % 10 < 5 { evenimente.append(.foc(tun: nava.tun)); nava.tun ^= 1 }
         guard k >= 0 else { return }; let d = nava.damage * arma.dmg * nava.putereArma * fortaNavei * (dubla ? 1.7 : 1) * (1 + 1.6 * laser.caldura), at = laser.capat; laser.sclipire = 0; if fel == .ecou { tineMinte(Glont(viu: true, p: V2(nava.x, Ecran.navaY + 14), v: V2(0, 430), fel: .impuls, dmg: d)) }
-        let g = Glont(p: at, fel: .laser, dmg: d); if k == 100 { ranesteBoss(d, at); if tick % 3 == 0 { dupaBoss(g, at) } } else { raneste(k, d, at); if tick % 3 == 0 { dupaLovitura(g, k, at) } }
+        let g = Glont(p: at, fel: .laser, dmg: d); if k == 100 { ranesteBoss(d, at); if tick % 3 == 0 { dupaBoss(g, at) } } else if k >= 200 { ranesteRaza(k - 200, d, at, tick % 4 == 0) } else { raneste(k, inamici[k].reflecta ? d * 0.3 : d, at); if tick % 3 == 0 { dupaLovitura(g, k, at) } }
     }
 
     /// Raza îndoită de un cristal merge mai departe pe direcția feței, până la primul inamic. Întoarce ținta, -1 dacă nu e niciuna.
@@ -114,10 +115,16 @@ extension Lupta {
                 if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.9, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 3.6 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }
                 dupaBoss(g, p); if !trece { continue }
             }
+            // raza dintre doi Linker oprește proiectilele care nu străpung; forța lor ajunge la capete
+            if !trece, arma != .rachete, let (k, y) = raza(peste: p.x), p.y >= y, p.y - g.v.y * dt <= y + 1 { trageri[i].viu = false; ranesteRaza(k, lovitura(g, k), V2(p.x, y)); continue }
             for j in inamici.indices where inamici[j].expus && g.lovite & (1 << UInt64(j)) == 0 {
                 let r = cat.inamici[inamici[j].tip].raza + (inamici[j].scut > 0 ? 4 : 1), q = inamici[j].p
                 guard abs(q.x - p.x) < r + larg, abs(q.y - p.y) < r + max(5, larg) else { continue }
                 let at = V2(clamp(p.x, q.x - r, q.x + r), min(p.y, q.y - r * 0.4))
+                // oglinda ridicată aruncă salvele în lături; rachetele și ce străpunge trec de ea
+                if inamici[j].reflecta, !trece, arma != .rachete, arma != .gravitatie {
+                    let s = p.x < q.x ? -1.0 : 1.0; trageri[i].v = V2(s * 0.90, 0.44) * g.v.length; trageri[i].lovite |= 1 << UInt64(j); trageri[i].reflectat = true; evenimente.append(.oglinda(at, j)); break
+                }
                 if trece { trageri[i].lovite |= 1 << UInt64(j); g.lovite = trageri[i].lovite; raneste(j, lovitura(g, j), at); dupaLovitura(g, j, at); continue }
                 // puterea Străpunge: mai trece prin câte un inamic
                 if g.lovite.nonzeroBitCount < are(.strapunge), !g.mic, arma == .impuls || arma == .evantai { trageri[i].lovite |= 1 << UInt64(j); g.lovite = trageri[i].lovite; raneste(j, lovitura(g, j), at); dupaLovitura(g, j, at); continue }

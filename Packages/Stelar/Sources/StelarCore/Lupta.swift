@@ -29,6 +29,8 @@ public struct Inamic: Sendable {
     public var arde = 0.0
     public var lovit = 99.0, scutLovit = 99.0, varsta = 0.0, faza = 0.0
     public var drum: (V2, V2, V2, V2) = (.zero, .zero, .zero, .zero)
+    /// Oglinda ridicată (0…1) și perechea legată prin rază; -1 = singur.
+    public var oglinda = 0.0, legat = -1
     public var viu: Bool { stare != .liber }
     /// Vizibil pe ecran și deci atacabil.
     public var expus: Bool { viu && p.y < Ecran.h + 4 && p.y > -10 && asteapta <= 0 }
@@ -38,6 +40,8 @@ public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero
     public var lovite: UInt64 = 0, fel = Arma.impuls, dmg = 1.0, tinta = -1, intors = false
     /// Ciob, proiectil de dronă sau reflectat: nu mai pornește alte efecte.
     public var mic = false
+    /// Proiectilul Prismei: sub înălțimea asta se desface în trei.
+    public var rupe = 0.0
 }
 public struct Prada: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, valoare = 0; public var bonus: Bonus? }
 public enum Bonus: Int, CaseIterable, Codable, Sendable { case rapid, dubla, scut, magnet }
@@ -54,6 +58,8 @@ public enum Ev: Sendable, Equatable {
     case arc(V2, V2), pocnet(V2), vartej(V2), rachetaUlt, meteor(V2), sters(V2), arde(V2), absorbit(V2)
     /// Un proiectil s-a reflectat într-un cristal: locul și cristalul.
     case reflexie(V2, Int)
+    /// Lumea 2: salvă întoarsă de o oglindă, piatra spartă a unui Rockling, proiectil desfăcut, rază de legătură lovită.
+    case oglinda(V2, Int), piatra(V2), prisma(V2), legatura(V2)
     case implozie(V2), victorie, infrangere
     case valEndless(Int), valCurat, alegere, putere(Putere), critic(V2), trofeu(Int)
 }
@@ -175,7 +181,7 @@ public struct Lupta: Sendable {
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
-    mutating func trageInamic(_ p: V2, _ v: V2, greu: Bool = false, ghid: Double = 0) { for i in gloante.indices where !gloante[i].viu { gloante[i] = Glont(viu: true, p: p, v: v, greu: greu, ghid: ghid); return } }
+    mutating func trageInamic(_ p: V2, _ v: V2, greu: Bool = false, ghid: Double = 0, rupe: Double = 0) { for i in gloante.indices where !gloante[i].viu { gloante[i] = Glont(viu: true, p: p, v: v, greu: greu, ghid: ghid, rupe: rupe); return } }
 
     // MARK: valuri
     private mutating func valuri(_ dt: Double) {
@@ -247,6 +253,7 @@ public struct Lupta: Sendable {
             e.p = e.drum.0; e.pp = e.p; e.foc = d.pauza * (0.45 + 0.75 * zar.unit()) / ritmFoc()
             inamici[i] = e; k += 1
         }
+        if d.fel == "legat" { leagaPerechi(valUrmator, t) }
     }
 
     // MARK: inamici
@@ -269,6 +276,7 @@ public struct Lupta: Sendable {
             var e = inamici[i]; let d = cat.inamici[e.tip]; e.pp = e.p; e.lovit += dt; e.scutLovit += dt
             if e.asteapta > 0 { e.asteapta -= dt; inamici[i] = e; continue }
             e.t += dt; e.varsta += dt; var p = e.p - e.tras
+            if d.fel == "oglinda" { e.oglinda = clamp(e.oglinda + (e.vreaOglinda ? dt : -dt) / 0.22, 0, 1) }
             switch e.stare {
             case .intra:
                 let u = Curba.lin(e.t / e.durata) * 0.35 + clamp(e.t / e.durata, 0, 1) * 0.65, s = leagan(e), k = Curba.lin((e.t / e.durata - 0.6) / 0.4)
@@ -278,6 +286,7 @@ public struct Lupta: Sendable {
                 p = e.loc + leagan(e)
                 if faza == .lupta, !hold { e.foc -= dt }
                 if d.fel == "mina" { e.stare = .atac; e.t = 0; e.drum.0 = p }
+                else if d.fel == "geoda" { if e.scut <= 0, e.foc <= 0, faza == .lupta, !hold { e.foc = d.pauza; inamici[i] = e; plonjeaza(i); e = inamici[i] } }
                 else if d.fel == "reparator", e.foc <= 0 { e.foc = d.pauza; repara(i) }
                 else if d.fel == "teleportat", e.t > 2.6, !hold { e.stare = .dispare; e.t = 0 }
                 if e.foc <= 0, e.stare == .tine {
@@ -300,7 +309,7 @@ public struct Lupta: Sendable {
                 } else if e.t >= 0.65 {
                     e.stare = .tine; e.t = 0; let o = V2(e.p.x, e.p.y - d.raza), to = (V2(nava.x, Ecran.navaY) - o).unit
                     if o.y > 95 {
-                        if d.foc == "trei" { for q in [-0.30, 0, 0.30] { trageInamic(o, V2(to.x * cos(q) - to.y * sin(q), to.x * sin(q) + to.y * cos(q)) * d.viteza) } } else { trageInamic(o, to * d.viteza) }
+                        if d.foc == "trei" { for q in [-0.30, 0, 0.30] { trageInamic(o, V2(to.x * cos(q) - to.y * sin(q), to.x * sin(q) + to.y * cos(q)) * d.viteza) } } else { trageInamic(o, to * d.viteza, rupe: d.foc == "prisma" && o.y > Lupta.rupere + 14 ? Lupta.rupere : 0) }
                         evenimente.append(.focInamic(o))
                     }
                 }
@@ -348,7 +357,7 @@ public struct Lupta: Sendable {
     /// Lovește inamicul `i`. Scutul se consumă primul.
     mutating func raneste(_ i: Int, _ dmg: Double, _ at: V2) {
         guard inamici[i].viu else { return }
-        if inamici[i].scut > 0 { inamici[i].scut -= dmg; inamici[i].scutLovit = 0; evenimente.append(.scutLovit(at, i)); if inamici[i].scut > 0 { return }; inamici[i].scut = 0; return }
+        if inamici[i].scut > 0 { inamici[i].scut -= dmg; inamici[i].scutLovit = 0; evenimente.append(.scutLovit(at, i)); if inamici[i].scut > 0 { return }; inamici[i].scut = 0; if cat.inamici[inamici[i].tip].fel == "geoda" { sparge(i) }; return }
         inamici[i].viata -= dmg; inamici[i].lovit = 0
         if inamici[i].viata <= 0 { distruge(i) } else { evenimente.append(.lovit(at)) }
     }
@@ -383,6 +392,7 @@ public struct Lupta: Sendable {
                 gloante[i].ghid -= dt; let v = gloante[i].v, to = c - gloante[i].p; if to.y < -40 { let a = atan2(v.y, v.x); var d = atan2(to.y, to.x) - a; d = atan2(sin(d), cos(d)); let n = a + clamp(d, -1.5 * dt, 1.5 * dt), l = min(86, v.length + 14 * dt); gloante[i].v = V2(cos(n), sin(n)) * l }
             }
             gloante[i].varsta += dt; gloante[i].p = gloante[i].p + gloante[i].v * dt; let p = gloante[i].p
+            if gloante[i].rupe > 0, p.y < gloante[i].rupe { desface(i) }
             if let v = reflexie(p, gloante[i].v, 2) { gloante[i].v = v; gloante[i].reflectat = true }
             if p.y < -10 || p.y > Ecran.h + 14 || p.x < -10 || p.x > Ecran.w + 10 { gloante[i].viu = false; continue }
             if raza, p.y > Ecran.navaY, abs(p.x - nava.x) < 21 { gloante[i].viu = false; continue }

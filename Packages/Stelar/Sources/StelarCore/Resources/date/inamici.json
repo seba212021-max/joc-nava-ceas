@@ -110,5 +110,61 @@
   "fel": "teleportat",
   "scut": 0,
   "dela": 21
+ },
+ {
+  "id": "oglinda",
+  "nume": "Mirrorback",
+  "viata": 6,
+  "raza": 8.6,
+  "scor": 190,
+  "greutate": 2.4,
+  "foc": "tinta",
+  "pauza": 5.4,
+  "viteza": 80,
+  "fel": "oglinda",
+  "scut": 0,
+  "dela": 101
+ },
+ {
+  "id": "geoda",
+  "nume": "Rockling",
+  "viata": 4,
+  "raza": 8.8,
+  "scor": 170,
+  "greutate": 2.2,
+  "foc": "nimic",
+  "pauza": 5.0,
+  "viteza": 0,
+  "fel": "geoda",
+  "scut": 6,
+  "dela": 106
+ },
+ {
+  "id": "prisma",
+  "nume": "Prism",
+  "viata": 6,
+  "raza": 8.2,
+  "scor": 200,
+  "greutate": 2.6,
+  "foc": "prisma",
+  "pauza": 5.6,
+  "viteza": 80,
+  "fel": "prisma",
+  "scut": 0,
+  "dela": 111
+ },
+ {
+  "id": "legat",
+  "nume": "Linker",
+  "viata": 5,
+  "raza": 7.8,
+  "scor": 180,
+  "greutate": 2.2,
+  "foc": "tinta",
+  "pauza": 6.8,
+  "viteza": 78,
+  "fel": "legat",
+  "scut": 0,
+  "dela": 116
  }
 ]

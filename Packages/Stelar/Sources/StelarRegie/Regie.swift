@@ -56,7 +56,7 @@ public final class Regie {
     let halo, haloMic, scanteie, prafC, tir, glont, glontG, glontH, unda, undaMica, dara, linie, viata, viataGol, bara, baraPlin, ban, pauza, statie, satelit, platou, cX, cV: Int, cifre: [Int], alb: Int
     /// Lumina navei, reculul țevilor și treapta 0…4 a pieselor adăugate de îmbunătățiri.
     let culoare: SIMD3<Float>, recul: Double, treapta: Int
-    let luna, santier, epava: Int, asteroid: [Int], cristal: [Int]
+    let luna, santier, epava: Int, asteroid: [Int], cristal: [Int], cuPiatra: [Int], cuOglinda: [Int]
     let aschie, racheta, bumerang, meteorC, holo: Int, plasmaG: [Int], gravit: [Int], fulger: [Int]
     /// Gerul lui Timp Rece, copia de lumină a Dublurii, umbrele ultimatelor.
     var ger = Arc(hz: 4), copie = Arc(hz: 6), copieP = 104.0, ploaie = 9.0
@@ -70,7 +70,7 @@ public final class Regie {
         self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; marimeDe = dinVitrina ? 1 : Ecran.scaraNava; if f == .demonstratie { sosire = 1 }; if f == .trofeu { lum = Arc(0.30, hz: 5) }; if f == .hangar { sosire = 1; lum = Arc(0.42, hz: 5) }
         viraje = t.viraje; trepte = t.trepte; let sp = l.cat.nava(l.echipare.nava); culoare = SIMD3(sp.culoare[0], sp.culoare[1], sp.culoare[2]); recul = sp.recul; treapta = l.echipare.treaptaNavei; let vp = l.cat.stil(l.echipare.vopsea, coada: false), im = vp.culoare.map { min(63, ($0 * 42).rounded()) }; vopsea = (Float(vp.fel), im[0] + 64 * im[1] + 4096 * im[2]); coada = l.echipare.coada == "originala" ? nil : l.cat.stil(l.echipare.coada, coada: true)
         let trofeu = t.nava.hasPrefix("trofeu"); var c: [Int] = [], rn: [Int] = [], g: [[Int]] = [[], []]; if trofeu { c = (0..<t.viraje).map { t.unul("corp_\($0)_0") } } else { for o in 0..<t.trepte { for b in 0..<t.viraje { c.append(t.unul("corp_\(b)_\(o)")); if o == 0 { rn.append(t.unul("ranit_\(b)_0")) }; g[0].append(t.unul("tunst_\(b)_\(o)")); g[1].append(t.unul("tundr_\(b)_\(o)")) } } }; corp = c; ranit = rn; tun = g; plus = (1...4).map { k in var r: [Int] = []; while let i = t.nume["plus_\(k)_\(r.count)"] { r.append(i) }; return r }; drona = t.sir("drona"); platou = t.unul("platou")
-        cete = l.cat.inamici.map { t.sir($0.id) }; roi = t.sir("roi"); luna = t.unul("luna"); santier = t.unul("santier"); epava = t.unul("epava"); asteroid = t.sir("asteroid"); cristal = t.sir("cristal")
+        cete = l.cat.inamici.map { t.sir($0.id) }; roi = t.sir("roi"); luna = t.unul("luna"); santier = t.unul("santier"); epava = t.unul("epava"); asteroid = t.sir("asteroid"); cristal = t.sir("cristal"); cuPiatra = t.sir("geoda_p"); cuOglinda = t.sir("oglinda_o")
         ciob = t.sir("ciob"); moneda = t.sir("moneda"); bonus = ["rapid", "dubla", "scut", "magnet"].map { t.unul("bonus_" + $0) }; focA = t.sir("foc_a"); focB = t.sir("foc_b"); focMare = t.sir("foc_mare"); plasma = t.sir("plasma"); gura = t.sir("gura"); fum = t.sir("fum"); flacara = t.sir(l.corp == .scanteia ? "flacara" : "flacara_n")
         halo = t.unul("halo"); haloMic = t.unul("halo_mic"); scanteie = t.unul("scanteie"); prafC = t.unul("praf"); tir = t.unul("tir"); glont = t.unul("glont"); glontG = t.unul("glont_greu"); glontH = t.unul("glont_halo"); unda = t.unul("unda"); undaMica = t.unul("unda_mica"); dara = t.unul("dara"); linie = t.unul("linie")
         viata = t.unul("viata"); viataGol = t.unul("viata_gol"); bara = t.unul("bara"); baraPlin = t.unul("bara_plin"); ban = t.unul("ban"); pauza = t.unul("pauza"); statie = t.unul("statie"); satelit = t.unul("satelit"); cX = t.unul("c_x"); cV = t.unul("c_v"); cifre = (0...9).map { t.unul("c\($0)") }; alb = t.unul("alb"); aschie = t.unul("aschie"); racheta = t.unul("racheta"); bumerang = t.unul("bumerang"); meteorC = t.unul("meteor"); holo = t.sir("holo")[Corp.allCases.firstIndex(of: l.corp)!]; plasmaG = t.sir("plasma_g"); gravit = t.sir("gravit"); fulger = t.sir("fulger")
@@ -171,6 +171,10 @@ public final class Regie {
         case .arc, .pocnet, .vartej: evArma(e)
         case .reflexie(let p, _):   // lumina se rupe în culori: când rece, când caldă spre violet, niciodată culoarea pericolelor
             let c = zar.unit() < 0.5 ? SIMD3<Float>(0.45, 0.95, 1) : SIMD3<Float>(0.72, 0.62, 1); scantei(p, 3, c, 120); aprinde(p, c, 34, 1.1, 0.16)
+        case .oglinda(let p, _): scantei(p, 2, SIMD3(0.9, 0.95, 1), 130); aprinde(p, SIMD3(0.8, 0.9, 1), 26, 0.9, 0.12); suna("scut_inamic", 0.3, ton: Float(zar.range(5, 7)))
+        case .piatra(let p): resturi(p, V2(0, 10), 5); scantei(p, 7, SIMD3(1, 0.5, 0.6), 150); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.28, s0: 0.4, s1: 1.3, c: Self.f4(Self.roz))); undaFundal(p, 4); suna("pocnet", 0.7, ton: -3)
+        case .prisma(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.2, s0: 1.1, s1: 0.4, c: F4(1, 0.7, 0.5, 1))); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.24, s0: 0.2, s1: 0.8, c: F4(1, 0.6, 0.4, 1))); suna("foc_inamic", 0.45, ton: 5)
+        case .legatura(let p): scantei(p, 2, SIMD3(1, 0.6, 0.75), 120); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.8, s1: 0.4, c: Self.f4(Self.roz))); suna("arc", 0.22, ton: Float(zar.range(2, 5)))
         case .focInamic(let p): pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("foc_inamic", 0.4, ton: Float(zar.range(-1, 1)))
         case .lovit(let p):
             pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.10, s0: 0.62, s1: 0.30, c: F4(0.65, 0.93, 1, 1))); if zar.below(2) == 0 { scantei(p, 1, SIMD3(0.7, 0.95, 1), 120, spre: V2(0, -50), 0.2, 0.7) }; suna("lovit", 0.22, ton: Float(zar.range(-2, 2)))

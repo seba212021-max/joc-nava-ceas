@@ -148,7 +148,7 @@ import StelarRegie
     /// Trece la imaginea navei din scenă, dacă este alta.
     private func imbraca(_ r: Regie) {
         if let s = r.sef, arta.activeazaSef(s.nume) { let g = grupuri[Int(Mat.sef.rawValue)], x = arta.sefActiv!.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
-        let k = Int(r.fundal.soare.w), x = k == 0 ? arta.planeta : arta.foaie; if k != foaieDe.k || foaieDe.t !== x, let x { foaieDe.k = k; foaieDe.t = x; fundal.texture = x; fundal.shader = k == 0 ? arta.shFundal : arta.shLume; fundal.size = size }
+        let k = Int(r.fundal.soare.w), decor: SKTexture? = k == 0 ? arta.planeta : arta.foaie; if k != foaieDe.k || foaieDe.t !== decor, let decor { foaieDe.k = k; foaieDe.t = decor; fundal.texture = decor; fundal.shader = k == 0 ? arta.shFundal : arta.shLume; fundal.size = size }
         guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 }
     }
     public var inTrecere: Bool { urmatoarea != nil }
