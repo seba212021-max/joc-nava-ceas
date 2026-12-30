@@ -1,5 +1,6 @@
 // Planeta care se rotește sub navă, cu nori, umbra lor, atmosferă și orașe pe partea de noapte.
 // u_vedere = centrul planetei x, y, raza, rotirea; u_nori = rotirea norilor, luminozitate, deplasarea cerului, efecte
+// u_aer = culoarea atmosferei, lumina orașelor; u_ton = nuanța suprafeței, lumina cerului
 // u_unda1, u_unda2 = centrul undei, raza, puterea; u_gaura = centrul, raza, puterea
 void main() {
     vec2 p = v_tex_coord * u_ecran;
@@ -22,16 +23,16 @@ void main() {
     float luc = max(0.0, dot(n, normalize(u_soare.xyz + vec3(0.0, 0.0, 1.0))));
     luc = pow(luc, 26.0) * mas.g * (1.0 - nor);
     vec3 amurg = mix(vec3(1.0, 0.46, 0.22), vec3(1.0, 0.97, 0.93), clamp(l * 3.2, 0.0, 1.0));
-    vec3 c = sup * (1.0 - umb * 0.62) * zi * amurg;
+    vec3 c = sup * u_ton.rgb * (1.0 - umb * 0.62) * zi * amurg;
     c += vec3(0.75, 0.88, 1.0) * luc * zi * 0.42;
     c = mix(c, amurg * (0.93 * zi) + vec3(0.012, 0.02, 0.045), nor * 0.92);
-    c += vec3(1.0, 0.66, 0.30) * mas.b * (1.0 - zi) * (1.0 - nor * 0.8) * 0.95;
+    c += vec3(1.0, 0.66, 0.30) * mas.b * (1.0 - zi) * (1.0 - nor * 0.8) * 0.95 * u_aer.a;
     float f = 1.0 - z; f = f * f;
-    c = mix(c, vec3(0.20, 0.50, 1.0) * (0.16 + 0.95 * zi), clamp(f * 1.05, 0.0, 0.94));
+    c = mix(c, u_aer.rgb * (0.16 + 0.95 * zi), clamp(f * 1.05, 0.0, 0.94));
     float af = max(0.0, r - 1.0);
-    vec3 cer = texture2D(u_cer, fract(p / vec2(256.0, 320.0) + vec2(0.1, u_nori.z))).rgb;
+    vec3 cer = texture2D(u_cer, fract(p / vec2(256.0, 320.0) + vec2(0.1, u_nori.z))).rgb * u_ton.a;
     float la2 = clamp(dot(s / r, u_soare.xy) * 0.6 + 0.62, 0.05, 1.2);
-    cer += vec3(0.16, 0.44, 1.0) * (exp(-af * 26.0) * 0.85 + exp(-af * 7.0) * 0.20) * la2;
+    cer += u_aer.rgb * vec3(0.80, 0.88, 1.0) * (exp(-af * 26.0) * 0.85 + exp(-af * 7.0) * 0.20) * la2;
     float marg = clamp((1.0 - r) * u_vedere.z * 1.3 + 0.5, 0.0, 1.0);
     c = mix(cer, c, marg);
     c += vec3(0.35, 0.62, 1.0) * (ka * ka * abs(u_unda1.w) + kb * kb * abs(u_unda2.w)) * 0.016;

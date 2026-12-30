@@ -73,6 +73,7 @@ import WatchKit
     @ObservationIgnored private var jurnalLa = 20.0
     @ObservationIgnored private var scenariu: Scenariu?
     @ObservationIgnored private var cerere: Task<Void, Never>?
+    @ObservationIgnored private var sefAdus: String?
     @ObservationIgnored private var anuntDe = 0.0
     @ObservationIgnored private var castigate: [Trofeu] = []
     @ObservationIgnored private var rotit = 0.0
@@ -125,8 +126,8 @@ import WatchKit
     func mergi(_ e: Ecran) {
         guard e != ecran else { return }; let era = ecran; sfat = nil; confirma = false; withAnimation(Stil.trecere) { ecran = e }   // întâi ecranul: o imagine deja încărcată se arată pe loc
         switch e {
-        case .acasa: ales = [.trofee, .incheiere, .clasament].contains(era) ? 1 : era == .hangar ? 2 : era == .niveluri ? 3 : era == .setari ? 4 : 0; robot = nil; cerere?.cancel(); nou = progres.noutate(); if scena?.regie?.fel != .vitrina || scena?.inTrecere == true || era == .rezultat { scena?.schimba(regie(.vitrina)) }
-        case .niveluri: ales = min(progres.urmator, niveluri) - 1
+        case .acasa: ales = [.trofee, .incheiere, .clasament].contains(era) ? 1 : era == .hangar ? 2 : era == .niveluri ? 3 : era == .setari ? 4 : 0; robot = nil; cerere?.cancel(); nou = progres.noutate(); scena?.regie?.zonaFixa = nil; if scena?.regie?.fel != .vitrina || scena?.inTrecere == true || era == .rezultat { scena?.schimba(regie(.vitrina)) }
+        case .niveluri: ales = min(progres.urmator, niveluri) - 1; scena?.regie?.zonaFixa = ales % 100 / 25
         case .hangar:
             if era == .acasa || era == .rezultat || era == .incheiere { if let o = nou, let s = (0..<3).first(where: { obiecte($0).contains(o) }) { sectiune = s; ales = obiecte(s).firstIndex(of: o)! } else { sectiune = 0; ales = echipat(0) }; progres.aVazut(); nou = nil; salveaza() } else { ales = obiectul.flatMap { obiecte(sectiune).firstIndex(of: $0) } ?? 0 }
             proaspat = false; arataObiectul()
@@ -138,7 +139,7 @@ import WatchKit
         default: break
         }
     }
-    func alege(_ i: Int, din n: Int) { let v = max(0, min(n - 1, i)); guard v != ales else { return }; vibrator.clic(); boxa.canta("clic", 0.25); scena?.regie?.inclina(v > ales ? 1 : -1); withAnimation(Stil.alegere) { ales = v }; if ecran == .hangar { obiectul = obiecte(sectiune)[v]; proaspat = false; arataObiectul() } }
+    func alege(_ i: Int, din n: Int) { let v = max(0, min(n - 1, i)); guard v != ales else { return }; vibrator.clic(); boxa.canta("clic", 0.25); scena?.regie?.inclina(v > ales ? 1 : -1); withAnimation(Stil.alegere) { ales = v }; if ecran == .niveluri { scena?.regie?.zonaFixa = v % 100 / 25 }; if ecran == .hangar { obiectul = obiecte(sectiune)[v]; proaspat = false; arataObiectul() } }
     func apasa() { vibrator.clic(); boxa.canta("clic", 0.5) }
     func steaua(_ k: Int) { boxa.canta("moneda", 0.6, ton: Float(k * 4)); vibrator.bate(.moneda) }
     private var cate: Int { switch ecran { case .acasa: 5; case .niveluri: niveluri; case .hangar: obiecte(sectiune).count; case .setari: Setari.randuri; case .pauza, .alegere: 3; case .trepte: 5; case .rezultat, .incheiere: 2; default: 0 } }
@@ -287,7 +288,7 @@ import WatchKit
         default:
             var d = v - vechi; if d > Coroana.capat { d -= 2 * Coroana.capat } else if d < -Coroana.capat { d += 2 * Coroana.capat }
             if t - citit > 0.4 { treapta = 0 }; citit = t; treapta += d / Coroana.unitatiPeTura * ([.acasa, .niveluri, .hangar].contains(ecran) ? progres.comenzi.semn : 1)
-            let pas = ecran == .setari || ecran == .trepte ? 0.09 : 0.13; if abs(treapta) >= pas { let k = Int(treapta / pas); treapta -= Double(k) * pas; alege(ales + k, din: cate) }
+            let pas = ecran == .setari || ecran == .trepte ? 0.09 : ecran == .niveluri ? max(0.03, 0.10 - abs(d) * 0.05) : 0.13; if abs(treapta) >= pas { let k = Int(treapta / pas); treapta -= Double(k) * pas; alege(ales + k, din: cate) }
         }
     }
 
@@ -304,8 +305,13 @@ import WatchKit
     private func gataExercitiu() { let prima = !progres.coroanaStiuta; progres.coroanaStiuta = true; salveaza(); if prima { joaca(1) } else { mergi(.setari); scena?.schimba(regie(.vitrina)) } }
 
     // MARK: cadrul
+    /// Pagina bossului se citește în timpul valurilor, cu mult înainte să intre.
+    private func aduSeful(_ r: Regie) {
+        guard let f = r.sefCerut, r.sef?.nume != f, let a = arta else { return }; if let p = a.sef(f) { r.sef = p; return }
+        guard sefAdus != f else { return }; sefAdus = f; Task { [weak self] in try? await a.incarcaSef(f); self?.sefAdus = nil }
+    }
     private func inainte(_ d: Double) {
-        ceas += d; guard let s = scena, let r = s.regie else { return }
+        ceas += d; guard let s = scena, let r = s.regie else { return }; aduSeful(r)
         if scenariu != nil { return }
         switch ecran {
         case .revenire: cronometru -= d; let k = max(0, Int(cronometru.rounded(.up))); if k != secunde, k > 0 { withAnimation(Stil.alegere) { secunde = k }; vibrator.clic() }; if cronometru <= 0 { r.stai = false; withAnimation(Stil.trecere) { ecran = .lupta } }

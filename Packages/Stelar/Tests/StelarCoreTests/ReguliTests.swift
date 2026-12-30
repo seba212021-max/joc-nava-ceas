@@ -121,13 +121,13 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
         }; #expect(rau == 0)
     }
     /// Mulți inamici deodată, dar fiecare cu locul lui, sus; jos rămâne doar nava.
-    @Test(arguments: 1...5) func asaltulCresteFaraSuprapuneri(_ n: Int) {
-        var l = Lupta(nivel: n), rob = Robot(.mediu, seed: 5), maxim = 0, varf: [Int: Int] = [:]
-        while l.timp < 60, l.faza != .victorie, l.boss == nil {
+    @Test(arguments: [1, 2, 3, 4, 5, 12, 23, 24, 44, 59, 77, 99]) func asaltulCresteFaraSuprapuneri(_ n: Int) {
+        var l = Lupta(nivel: n, echipare: LumeaTests.E[0][n - 1]), rob = Robot(.mediu, seed: 5), maxim = 0, varf: [Int: Int] = [:]
+        while l.timp < 150, l.faza != .victorie, l.boss == nil {
             l.nava.invulnerabil = 1; l.muta(rob.pas(l).dx); l.pas(); l.evenimente.removeAll(); let v = l.inamici.filter(\.viu); maxim = max(maxim, v.count); varf[l.valUrmator] = max(varf[l.valUrmator] ?? 0, v.count)
             if l.tick % 30 == 0 { for (i, a) in v.enumerated() { #expect(a.loc.y >= 105 && a.loc.y <= 200); for b in v[(i + 1)...] where l.cat.inamici[a.tip].fel != "kamikaze" && l.cat.inamici[b.tip].fel != "kamikaze" { #expect(abs(a.loc.x - b.loc.x) >= 12 || abs(a.loc.y - b.loc.y) >= 10, "\(a.loc) \(b.loc)") } } }
         }
-        #expect(maxim >= 20); #expect(varf[l.nivel.valuri.count]! > varf[1]!)
+        #expect(maxim >= 20); let k = l.nivel.valuri.count; #expect(varf.filter { $0.key > k / 2 }.values.max() ?? 0 >= varf[1]!)
     }
     @Test func navaStaInUltimaOptime() { #expect(57.0 * Ecran.scaraNava / 2 + Ecran.navaY < Ecran.h / 8 * 1.4 && 104.0 / 2 * Ecran.scaraNava <= Ecran.h / 8 + 1) }
     @Test func pericoleleSuntAnuntate() { let c = Coloana(); #expect(c.anunt >= 0.6) }

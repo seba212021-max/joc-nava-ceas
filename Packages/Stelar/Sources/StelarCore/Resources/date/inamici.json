@@ -10,7 +10,8 @@
   "pauza": 12,
   "viteza": 72,
   "fel": "plonjor",
-  "scut": 0
+  "scut": 0,
+  "dela": 1
  },
  {
   "id": "tunar",
@@ -23,7 +24,8 @@
   "pauza": 5.0,
   "viteza": 78,
   "fel": "formatie",
-  "scut": 0
+  "scut": 0,
+  "dela": 2
  },
  {
   "id": "kamikaze",
@@ -36,7 +38,8 @@
   "pauza": 5.2,
   "viteza": 235,
   "fel": "kamikaze",
-  "scut": 0
+  "scut": 0,
+  "dela": 3
  },
  {
   "id": "scutier",
@@ -49,6 +52,63 @@
   "pauza": 5.0,
   "viteza": 84,
   "fel": "scut",
-  "scut": 4
+  "scut": 4,
+  "dela": 4
+ },
+ {
+  "id": "mina",
+  "nume": "Mine",
+  "viata": 4,
+  "raza": 7.5,
+  "scor": 110,
+  "greutate": 1.4,
+  "foc": "nimic",
+  "pauza": 9,
+  "viteza": 24,
+  "fel": "mina",
+  "scut": 0,
+  "dela": 6
+ },
+ {
+  "id": "divizor",
+  "nume": "Splitter",
+  "viata": 6,
+  "raza": 8.6,
+  "scor": 150,
+  "greutate": 2.2,
+  "foc": "tinta",
+  "pauza": 6.5,
+  "viteza": 76,
+  "fel": "divizor",
+  "scut": 0,
+  "dela": 11
+ },
+ {
+  "id": "reparator",
+  "nume": "Mender",
+  "viata": 6,
+  "raza": 8.4,
+  "scor": 220,
+  "greutate": 2.6,
+  "foc": "nimic",
+  "pauza": 2.6,
+  "viteza": 0,
+  "fel": "reparator",
+  "scut": 0,
+  "dela": 16
+ },
+ {
+  "id": "teleportat",
+  "nume": "Blinker",
+  "viata": 4,
+  "raza": 7.6,
+  "scor": 180,
+  "greutate": 2.0,
+  "foc": "tinta",
+  "pauza": 2.6,
+  "viteza": 86,
+  "fel": "teleportat",
+  "scut": 0,
+  "dela": 21
  }
 ]

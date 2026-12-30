@@ -7,10 +7,10 @@ extension Regie {
     func gri(_ a: Double) -> F4 { let f = Float(a); return F4(f, f, f, f) }
     /// Sprite de metal: primește cele mai puternice două lumini din jur.
     private func metal(_ m: Mat, _ c: Int, _ p: V2, _ s: Double = 1, rot: Double = 0, albire: Double = 0, emisie: Double = 1, luciu: V2 = .zero, lum: Double = 1, alfa: Double = 1, dy: Double = 0) {
-        let k = t.cadre[c], pg = t.pagini[k.pagina], co = cos(rot), si = sin(rot); var d = Desen(); d.mat = m; d.cadru = c; d.x = p.x; d.y = p.y + dy; d.sx = s; d.sy = s; d.rot = rot
+        let k = m == .sef ? sef!.cadre[c] : t.cadre[c], pw = m == .sef ? sef!.w : t.pagini[k.pagina].w, ph = m == .sef ? sef!.h : t.pagini[k.pagina].h, co = cos(rot), si = sin(rot); var d = Desen(); d.mat = m; d.cadru = c; d.x = p.x; d.y = p.y + dy; d.sx = s; d.sy = s; d.rot = rot
         d.p = F4(Float(co), Float(si), Float(albire), Float(emisie)); d.q = F4(Float(luciu.x), Float(luciu.y), Float(lum), Float(alfa))
         // locul luminii în coordonatele paginii, ca shaderul să nu aibă nevoie de poziția nodului
-        func loc(_ l: Lumina) -> (F4, F4) { let r = l.p - V2(p.x, p.y + dy), x = (r.x * co + r.y * si) / s, y = (-r.x * si + r.y * co) / s; return (F4(Float((k.x + k.ax + x * 2) / pg.w), Float(1 - (k.y + k.ay - y * 2) / pg.h), 16, Float(5 * s * s / (l.raza * l.raza))), F4(l.c.x, l.c.y, l.c.z, 0) * Float(l.i)) }
+        func loc(_ l: Lumina) -> (F4, F4) { let r = l.p - V2(p.x, p.y + dy), x = (r.x * co + r.y * si) / s, y = (-r.x * si + r.y * co) / s; return (F4(Float((k.x + k.ax + x * 2) / pw), Float(1 - (k.y + k.ay - y * 2) / ph), 16, Float(5 * s * s / (l.raza * l.raza))), F4(l.c.x, l.c.y, l.c.z, 0) * Float(l.i)) }
         let (a, b) = lumini.alege(p); if a >= 0 { (d.l1, d.c1) = loc(lumini.l[a]) }; if b >= 0, calitate < 4 { (d.l2, d.c2) = loc(lumini.l[b]) }
         desene.append(d)
     }
@@ -41,9 +41,7 @@ extension Regie {
 
         // ---- decor îndepărtat
         if calitate < 3, fel != .hangar {
-            let nr = l.runda == nil ? Double(l.nivel.nr) : 2, tz = l.runda == nil ? l.timp : l.timpRunda.truncatingRemainder(dividingBy: 95), ys = 330 - tz * 11 - (nr.truncatingRemainder(dividingBy: 2) == 0 ? 60 : 0), yt = 420 - tz * 15 + nr * 12, um = lum.x * 0.62
-            if ys > -90 { metal(.inamici, statie, V2(52 + nr * 6 + kx * 0.4, ys + ky * 0.4), rot: 0.42 - l.timp * 0.004, emisie: 0.9 * lum.x, lum: um) }
-            if yt > -40, yt < 300 { metal(.inamici, satelit, V2(150 - nr * 5 + kx * 0.4, yt + ky * 0.4), rot: -0.5 + l.timp * 0.02, emisie: 0.6, lum: um) }
+            decor(kx, ky)
         }
         for (p, k) in praf { pun(.lumina, prafC, p.x + kx * 0.7, p.y, 1, 0.55 + 0.7 * k, gri((0.10 + 0.20 * k) * lum.x)) }
         efecte(.jos, kx, ky, nx, ny)
@@ -142,22 +140,39 @@ extension Regie {
     /// Toate culorile, pe rând: coada „Prism”.
     static func spectru(_ t: Double) -> F4 { func k(_ o: Double) -> Float { Float(0.5 + 0.5 * cos((t + o) * 2 * .pi)) }; return F4(k(0), k(0.33), k(0.67), 1) }
 
+    /// Ce plutește între navă și planetă, după zonă; fiecare la viteza depărtării lui.
+    private func decor(_ kx: Double, _ ky: Double) {
+        let l = lupta, m = l.runda == nil ? (l.nivel.nr - 1) % 25 : 2, tz = l.runda == nil ? l.timp : l.timpRunda.truncatingRemainder(dividingBy: 95), um = lum.x * 0.62, c = ceas
+        func pe(_ k: Int, _ x: Double, _ y: Double, _ marja: Double, _ s: Double = 1, rot: Double, emisie: Double = 0.8, dep: Double = 0.4, _ u: Double = 1) { if y > -marja, y < 248 + marja { metal(.inamici, k, V2(x + kx * dep, y + ky * dep), s, rot: rot, emisie: emisie * lum.x, lum: um * u) } }
+        func x(_ q: Int, _ a: Double, _ b: Double) -> Double { a + Double((m * 37 + q * 53) % 101) / 101 * (b - a) }
+        switch numarZona {
+        case 0: pe(statie, x(0, 40, 160), 330 - tz * 11 - (m % 2 == 1 ? 60 : 0), 90, rot: 0.42 + Double(m % 5) * 0.5 - tz * 0.004, emisie: 0.9); pe(satelit, x(1, 40, 170), 420 - tz * 15, 40, rot: -0.5 + tz * 0.02, emisie: 0.6)
+        case 1: pe(luna, x(2, 120, 176), 214 - tz * 1.5, 60, 0.94, rot: 0.3 + Double(m), dep: 0.2, 1.5); pe(santier, x(0, 36, 150), 372 - tz * 11, 90, rot: 0.25 + Double(m % 4) * 0.4 + tz * 0.003, emisie: 1.1)
+        case 2: pe(epava, x(0, 40, 160), 300 - tz * 10, 60, rot: Double(m) + tz * 0.03, emisie: 0.8); pe(epava, x(3, 30, 176), 520 - tz * 14, 60, 0.75, rot: 2.4 + Double(m) - tz * 0.05); pe(satelit, x(1, 40, 170), 400 - tz * 12, 40, 0.8, rot: 0.9 - tz * 0.08, emisie: 0.4)
+        default: for i in 0..<7 { let v = 7.0 + Double(i) * 2.6, y = 300 - (tz * v + Double(i * 83 + m * 29)).truncatingRemainder(dividingBy: 370); pe(asteroid[(i + m) % 4], x(i, 8, 200), y, 34, 0.34 + 0.10 * Double(i), rot: Double(i * 2) + c * (0.05 + 0.03 * Double(i % 3)) * (i % 2 == 0 ? 1 : -1), dep: 0.2 + 0.08 * Double(i), 0.75 + 0.07 * Double(i)) }; pe(epava, x(3, 40, 160), 360 - tz * 13, 60, 0.9, rot: Double(m) * 1.7 - tz * 0.04)
+        }
+    }
+
     private func inamici(_ kx: Double, _ ky: Double) {
         let l = lupta; func poz(_ e: Inamic) -> V2 { let sare = abs(e.p.y - e.pp.y) > 30, a = sare ? 1 : alfa; return V2(px(mix(e.pp.x, e.p.x, a)) + kx, px(mix(e.pp.y, e.p.y, a)) + ky) }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
-            let p = poz(e), f = l.cat.inamici[e.tip].fel, r = chip[i].rot.x, si = sin(r), co = cos(r), sc = Ecran.scaraInamic, up = (f == "kamikaze" ? 13.0 : 9.0) * sc, far = (e.stare == .atac ? 2.2 : 1.0) * sc; let q = V2(p.x - si * up, p.y + co * up)
+            let p = poz(e), f = l.cat.inamici[e.tip].fel; if f == "mina" || f == "reparator" || e.stare == .dispare || e.stare == .apare { continue }; let r = chip[i].rot.x, si = sin(r), co = cos(r), sc = Ecran.scaraInamic, up = (f == "kamikaze" ? 13.0 : 9.0) * sc, far = (e.stare == .atac ? 2.2 : 1.0) * sc; let q = V2(p.x - si * up, p.y + co * up)
             pun(.lumina, dara, q.x - si * 5 * far, q.y + co * 5 * far, 0.42 * sc, 0.9 * far, rot: r, F4(1, 0.22, 0.42, 1) * Float(0.6 + 0.2 * sin(ceas * 14 + Double(i))))
         }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
-            let p = poz(e), d = l.cat.inamici[e.tip], c = chip[i], sir = d.id == "roi" ? roi : d.id == "tunar" ? tunar : d.id == "kamikaze" ? kami : scutier, m = sir.count - 1, k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(m)).rounded())
-            metal(.inamici, sir[k], p, Ecran.scaraInamic, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, luciu: V2((p.x - 104) * 0.0012, 0))
+            let p = poz(e), f = l.cat.inamici[e.tip].fel, c = chip[i], sir = cete[e.tip], n = sir.count; var k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(n - 1)).rounded()), s = Ecran.scaraInamic, em = 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, al = 1.0
+            if f == "mina" { k = Int(e.varsta * 14 + e.faza * 3) % n; let v = e.stare == .tinteste ? 34.0 : 7.0; em = sin(e.varsta * v) > 0.2 ? 1.7 : 0.35; if e.stare == .tinteste { s *= 1 + 0.22 * Curba.lin(e.t / 0.7) } }
+            if e.stare == .dispare || e.stare == .apare { let u = Curba.lin(e.t / 0.4), v = e.stare == .dispare ? 1 - u : u; al = v; em += 2 * (1 - v); s *= 0.45 + 0.55 * v; pun(.lumina, haloMic, p.x, p.y, 0.5 + 0.7 * (1 - v), F4(1, 0.35, 0.55, 1) * Float(0.9 * sin(u * .pi) + 0.15)); pun(.lumina, linie, p.x, p.y, 0.5 * v + 0.1, 1.5 * (1 - v) + 0.2, F4(1, 0.5, 0.7, 1) * Float(1 - v)) }
+            metal(.inamici, sir[k], p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al)
         }
+        for q in reparatii where q.2 < 0.5 { let d = q.1 - q.0, a = Curba.varf(q.2 / 0.5); pun(.lumina, linie, (q.0.x + q.1.x) / 2 + kx, (q.0.y + q.1.y) / 2 + ky, 0.5, d.length / 32, rot: atan2(-d.x, d.y), F4(1, 0.72, 0.86, 1) * Float(a)); pun(.lumina, haloMic, q.1.x + kx, q.1.y + ky, 0.9, F4(1, 0.7, 0.85, 1) * Float(a)) }
         // gerul lui Timp Rece se așază pe fiecare inamic
         if ger.x > 0.02 { for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 { let p = poz(e); pun(.lumina, haloMic, p.x, p.y, 0.92 + 0.06 * sin(ceas * 5 + Double(i)), F4(0.35, 0.75, 1, 1) * Float(0.62 * ger.x)) } }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
             let p = poz(e), c = chip[i], f = l.cat.inamici[e.tip].fel
             if e.scut > 0 { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float(0.55 + 0.45 * e.scut / e.scutMax)); desene.append(d) }
-            if e.stare == .tinteste, f != "kamikaze" { let u = Curba.lin(e.t / 0.65), g = V2(p.x, p.y - (f == "scut" ? 9 : 11) * Ecran.scaraInamic); pun(.lumina, glontH, g.x, g.y, 0.25 + 0.6 * u, gri(0.4 + 0.6 * u)); pun(.lumina, haloMic, g.x, g.y, 0.10 + 0.24 * u, gri(u)) }
+            if e.stare == .tinteste, f == "mina" { let u = e.t / 0.7; pun(.lumina, haloMic, p.x, p.y, 0.8 + 0.9 * u, F4(1, 0.25, 0.25, 1) * Float(0.35 + 0.65 * u)) }
+            else if e.stare == .tinteste, f != "kamikaze" { let u = Curba.lin(e.t / 0.65), g = V2(p.x, p.y - (f == "scut" ? 9 : 11) * Ecran.scaraInamic); pun(.lumina, glontH, g.x, g.y, 0.25 + 0.6 * u, gri(0.4 + 0.6 * u)); pun(.lumina, haloMic, g.x, g.y, 0.10 + 0.24 * u, gri(u)) }
             if f == "kamikaze", e.stare == .tinteste { let u = e.t / 0.7; pun(.lumina, linie, p.x, (p.y - 16) / 2, 0.30 + 0.35 * u, (p.y - 16) / 32, F4(1, 0.30, 0.22, 1) * Float((0.18 + 0.5 * Curba.lin(u)) * (u > 0.72 ? 0.75 + 0.25 * sin(e.t * 60) : 1))) }
             _ = c
         }
@@ -165,12 +180,14 @@ extension Regie {
 
     private func coloane(_ kx: Double, _ ky: Double) {
         for c in lupta.coloane where c.viu {
-            let u = c.t / c.anunt, sus = 152.0, bp = lupta.boss.map { $0.pozBrat(c.brat) + V2(0, -15) } ?? V2(c.x, 240)
+            let u = c.t / c.anunt, sus = 152.0, bp = c.brat >= 0 && lupta.boss != nil ? lupta.boss!.poz(c.brat) + V2(0, -15) : V2(c.x, 252)
             if u < 1 {
                 // anunț: nod de energie, legătura cu brațul și culoarul care se umple
                 let k = Curba.lin(u), d = V2(c.x, sus) - bp; pun(.lumina, linie, (bp.x + c.x) / 2 + kx, (bp.y + sus) / 2 + ky, 0.28, d.length / 32, rot: atan2(-d.x, d.y), F4(1, 0.35, 0.5, 1) * Float(0.5 * k))
                 for s in [-1.0, 1.0] { pun(.lumina, linie, c.x + s * c.latime / 2 * (1.5 - 0.5 * k) + kx, sus / 2, 0.22, sus / 32, F4(1, 0.30, 0.36, 1) * Float(0.25 + 0.45 * k)) }
                 pun(.lumina, linie, c.x + kx, sus / 2, 1.5 * k, sus / 32, F4(1, 0.16, 0.26, 1) * Float(0.30 * k)); pun(.lumina, halo, c.x + kx, sus + ky, 0.16 + 0.26 * k, F4(1, 0.35, 0.5, 1)); pun(.lumina, haloMic, c.x + kx, sus + ky, 0.2 + 0.35 * k, gri(k))
+                // raza care va mătura: săgeți de lumină arată încotro și până unde
+                if c.vx != 0 { for j in 1...5 { let q = (Double(j) / 5 - (1 - k) * 0.2) * c.vx * c.tine; pun(.lumina, haloMic, c.x + q + kx, 30, 0.42, F4(1, 0.3, 0.36, 1) * Float((0.2 + 0.6 * max(0, sin(ceas * 9 - Double(j) * 0.9))) * k)); pun(.lumina, haloMic, c.x + q + kx, 100, 0.34, F4(1, 0.3, 0.36, 1) * Float((0.15 + 0.4 * max(0, sin(ceas * 9 - Double(j) * 0.9))) * k)) } }
             } else {
                 let v = c.t - c.anunt, g = Curba.iesire(v / 0.07) * (1 - Curba.lin((v - c.tine) / 0.22)); guard g > 0.01 else { continue }
                 var d = Desen(); d.mat = .raza; d.x = c.x + kx; d.y = sus / 2 - 4; d.sx = 78; d.sy = -(sus + 8); d.p = F4(Float(g * 0.92), Float(ceas), Float(0.4 + 0.7 * g), 1); d.q = F4(1, 0.16, 0.30, 1); desene.append(d); pun(.lumina, halo, c.x + kx, sus + ky, 0.6 * g, F4(1, 0.4, 0.5, 1)); pun(.lumina, halo, c.x + kx, 4, 0.5 * g, F4(1, 0.35, 0.4, 1) * 0.6)
@@ -179,21 +196,28 @@ extension Regie {
     }
 
     private func sef(_ kx: Double, _ ky: Double) {
-        guard let b = lupta.boss, !(b.pas == .mort && moarteTic == 99) else { return }
-        let p = V2(px(mix(b.pp.x, b.p.x, alfa)) + kx, px(mix(b.pp.y, b.p.y, alfa)) + ky), trage = b.pas == .mort ? moartea / 1.04 : 0, vx = (b.p.x - b.pp.x) * 60, rot = clamp(-vx * 0.0022, -0.1, 0.1) + (b.pas == .mort ? 0.16 * Curba.intrare(trage) : 0)
-        let intra = b.pas == .intra ? Curba.lin((b.t - 0.7) / 0.7) : 1.0, furie = b.faza == 1 ? 0.35 : 0
-        for i in 0..<2 {
-            let q = V2((i == 0 ? -1 : 1) * Boss.brat.x, Boss.brat.y), r = V2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot)) + p
-            if b.brate[i] > 0 { let inc = lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } ? 0.9 : 0; metal(.inamici, brat[i], V2(r.x, r.y + 5), rot: rot, albire: 0.22 * Curba.stingere(b.bratLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: V2(p.x * 0.001 - 0.1, 0)); if inc > 0 { pun(.lumina, haloMic, r.x, r.y - 15, 0.8, Self.f4(Self.roz)) } }
-            else { metal(.inamici, ciot[i], V2(r.x, r.y + 9.4), rot: rot, emisie: 0.6 + 0.4 * sin(ceas * 11 + Double(i) * 2)) }
+        guard let b = lupta.boss, let pg = sef, !(b.pas == .mort && moarteTic == 99) else { return }; pregatesteSef(b, pg)
+        let p = V2(px(mix(b.pp.x, b.p.x, alfa)) + kx, px(mix(b.pp.y, b.p.y, alfa)) + ky), trage = b.pas == .mort ? moartea / 1.04 : 0, vx = (b.p.x - b.pp.x) * 60, rot = clamp(-vx * 0.0022, -0.1, 0.1) + (b.pas == .mort ? 0.16 * Curba.intrare(trage) : 0), co = cos(rot), si = sin(rot)
+        let intra = b.pas == .intra ? Curba.lin((b.t - 0.7) / 0.7) : 1.0, furie = Double(b.faza) * 0.35, foc = max(bossFoc.x, trage), luc = V2(p.x * 0.001 - 0.1, 0), dy = b.tip.dy ?? 0
+        pun(.lumina, halo, p.x, p.y, (0.72 + 0.35 * foc) * b.tip.raza / 30, F4(1, 0.16, 0.34, 1) * Float((0.34 + 0.5 * foc + furie * 0.4) * intra))
+        func loc(_ i: Int) -> V2 { let q = b.loc(i); return V2(q.x * co - q.y * si, q.x * si + q.y * co) + p }
+        // piesele din margine sunt ținute de corp printr-un fir de energie, ca să nu pară că plutesc când s-a rupt ce era între ele
+        for i in b.piese.indices where b.piese[i] > 0 && b.tip.piese[i].orbita == nil && abs(b.tip.piese[i].x) > 70 { let r = loc(i), d = r - p; pun(.lumina, linie, p.x + d.x * 0.62, p.y + d.y * 0.62, 0.34 + 0.05 * sin(ceas * 7), d.length * 0.62 / 32, rot: atan2(-d.x, d.y), F4(1, 0.35, 0.5, 1) * Float(0.55 * intra)) }
+        func piesa(_ i: Int) {
+            let q = b.tip.piese[i], r = loc(i), (c, x) = piese[i], orb = q.orbita != nil
+            if b.piese[i] > 0 { let inc = pregateste(b, i) ? 0.9 : 0; metal(.sef, c, V2(r.x, r.y + (q.dy ?? 0)), rot: orb && q.w == q.h ? ceas * 2.4 : rot, albire: 0.22 * Curba.stingere(b.pieseLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: luc, lum: b.inSpate(i) ? 0.55 : 1) }
+            else if let x { metal(.sef, x, V2(r.x, r.y + (q.dyRupt ?? 0)), rot: rot, emisie: 0.6 + 0.4 * sin(ceas * 11 + Double(i) * 2)) }
         }
-        let foc = max(bossFoc.x, trage), k = Int((clamp(foc, 0, 1) * Double(straja.count - 1)).rounded())
-        pun(.lumina, halo, p.x, p.y, 0.72 + 0.35 * foc, F4(1, 0.16, 0.34, 1) * Float((0.34 + 0.5 * foc + furie * 0.4) * intra))
-        metal(.inamici, straja[k], V2(p.x, p.y + 2), rot: rot, albire: 0.13 * Curba.stingere(b.lovit / 0.09) + 0.5 * Curba.intrare(trage), emisie: (0.85 + furie + 0.5 * foc + 0.08 * sin(ceas * 4)) * intra, luciu: V2(p.x * 0.001 - 0.1, 0))
+        for i in b.piese.indices where b.tip.piese[i].orbita == nil || b.inSpate(i) { piesa(i) }
+        metal(.sef, pg.corp[Int((clamp(foc, 0, 1) * Double(pg.corp.count - 1)).rounded())], V2(p.x, p.y + dy), rot: rot, albire: 0.13 * Curba.stingere(b.lovit / 0.09) + 0.5 * Curba.intrare(trage), emisie: (0.85 + furie + 0.5 * foc + 0.08 * sin(ceas * 4)) * intra, luciu: luc)
+        for i in b.piese.indices where b.tip.piese[i].orbita != nil && !b.inSpate(i) { piesa(i) }
+        for i in b.piese.indices where b.piese[i] > 0 && pregateste(b, i) { let r = loc(i); pun(.lumina, haloMic, r.x, r.y - 6, 0.8, Self.f4(Self.roz)) }
         if foc > 0.05 { pun(.lumina, haloMic, p.x, p.y + 1, 0.5 + 0.55 * foc, F4(1, 0.45, 0.5, 1) * Float(0.55 * foc)) }
-        // perdeaua: punctele se aprind unde vor cădea proiectilele; golul rămâne întunecat
-        if b.atac == "perdea", b.salva < 2 { let start = b.salva == 0 ? 0.0 : 1.35, u = (b.tAtac - start) / 0.9; if u > 0, u < 1, b.salva == 0 || b.tAtac > 1.35 { var x = 9.0; let gol = b.salva == 0 ? b.gol : clamp(b.gol + (b.gol > Ecran.w / 2 ? -1 : 1) * 58, 34, Ecran.w - 34); while x < Ecran.w { if abs(x - gol) > 27 { pun(.lumina, glontH, x + kx, 158 + sin(x * 0.05) * 5 + ky, 0.15 + 0.45 * Curba.lin(u), gri(0.35 + 0.6 * u)) }; x += 19 } } }
+        // locurile din care va porni focul se aprind din timp; golurile rămân întunecate
+        for q in b.semne { pun(.lumina, glontH, q.x + kx, q.y + ky, 0.15 + 0.45 * Curba.lin(b.semn), gri(0.35 + 0.6 * b.semn)) }
     }
+    /// Piesa care își anunță atacul se luminează.
+    private func pregateste(_ b: Boss, _ i: Int) -> Bool { lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } || (b.tip.piese[i].atac == b.atac && b.tAtac < 1.0 && b.atac != "lance") }
 
     private func hud() {
         let l = lupta, a = Curba.lin(sosire * 1.4 - 0.4) * (1 - Curba.lin(plecare / 0.4)); guard a > 0.01 else { return }

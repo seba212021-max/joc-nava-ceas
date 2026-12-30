@@ -16,11 +16,17 @@ public struct Simulare: Sendable {
     /// Cât lovește echipamentul față de nava de început.
     static func putere(_ s: TipNava, _ d: Int, _ a: Int, arma: Int, treaptaArma: Int, ultimata: Int) -> Double { s.damage * s.atac * Economie.efect(d, .damage) * Economie.efect(a, .atac) * (1 + 0.06 * Double(arma)) * (1 + 0.035 * Double(treaptaArma)) * (1 + 0.02 * Double(ultimata)) }
 
-    public static func ruleaza(_ stil: Stil, seed: UInt64 = 1, cat: Catalog = .comun) -> Raport {
+    /// Echipamentul cu care ajunge un jucător la fiecare nivel, de la 1 la `la`: ce și-a cumpărat până atunci din banii câștigați.
+    public static func echipamente(_ stil: Stil = .cumparaTot, seed: UInt64, la: Int, cat: Catalog = .comun) -> [Echipare] { var L: [Echipare] = []; _ = ruleaza(stil, seed: seed, cat: cat, la: la) { L.append($0) }; return L }
+    /// Puterea unui echipament față de nava de la început.
+    public static func putere(_ e: Echipare, _ c: Catalog = .comun) -> Double { putere(c.nava(e.nava), e.damage, e.atac, arma: c.arme.firstIndex { $0.id == e.arma } ?? 0, treaptaArma: e.armaTreapta, ultimata: 0) }
+    public static func ruleaza(_ stil: Stil, seed: UInt64 = 1, cat: Catalog = .comun, la: Int = 500, nou: ((Echipare) -> Void)? = nil) -> Raport {
         var z = Zar(seed), r = Raport(), bani = 0.0, nava = 0, arma = 0, ult = 0, tr = [Int](repeating: 0, count: 4), gr = [Int](repeating: 0, count: 4), ta = 0, tu = 0, n = 1, gol = 0, esecuri = 0; r.stil = stil
         let nave = cat.nave.filter { $0.nivel == nil }
         func acum() -> Double { putere(nave[nava], tr[0], tr[1], arma: arma, treaptaArma: ta, ultimata: ult) }
-        while n <= 500, r.incercari < 6000 {
+        let ultimate = cat.ultimate.filter { $0.nivel == nil && $0.trofeu == nil }; var spus = 0
+        while n <= la, r.incercari < 6000 {
+            if n > spus, let nou { spus = n; var e = Echipare(nava: nave[nava].id, arma: cat.arme[arma].id, ultimata: ultimate[ult].id); e.damage = tr[0]; e.atac = tr[1]; e.viata = tr[2]; e.magnet = tr[3]; e.armaTreapta = ta; nou(e) }
             // șansa: egală cu 86% când puterea este cât cere nivelul; bossul este mai greu
             let boss = (n - 1) % 5 == 4, k = log2(acum() / duritate(n)) * 2.4 + 1.95 - (boss ? 0.5 : 0) + Double(min(3, esecuri)) * 0.35 + Double(tr[2]) * 0.03, reusit = z.unit() < 1 / (1 + exp(-k)), rec = Economie.recompensa(nivel: n)
             r.incercari += 1; r.minute += boss ? 1.6 : 0.95; let plus = reusit ? rec * z.range(1.2, 1.6) : rec * z.range(0.25, 0.6); bani += plus; r.castigat += Int(plus)

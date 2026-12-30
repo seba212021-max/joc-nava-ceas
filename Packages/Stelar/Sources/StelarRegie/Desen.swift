@@ -5,9 +5,12 @@ public typealias F4 = SIMD4<Float>
 
 /// Cum se desenează un sprite. Ordinea din listă este ordinea de pe ecran.
 public enum Mat: UInt8, CaseIterable, Sendable {
-    case nava, inamici            // metal luminat (corp.fsh)
+    case nava, inamici, sef       // metal luminat (corp.fsh)
     case fx, lumina               // efecte: amestec normal și strat aditiv
     case inel, scut, raza, gaura  // forme calculate în shader
+    /// Se decupează dintr-o pagină (celelalte sunt calculate); `metal` = luminat.
+    public var dinPagina: Bool { rawValue < 5 }
+    public var metal: Bool { rawValue < 3 }
 }
 public struct Desen: Sendable {
     public var mat = Mat.fx, cadru = 0
@@ -19,6 +22,8 @@ public struct Desen: Sendable {
 /// Valorile fundalului, trimise o singură dată pe cadru.
 public struct Fundal: Sendable {
     public var vedere = F4(196, 78, 176, 0), nori = F4(0, 1, 0, 1), soare = F4(-0.5, 0.55, 0.67, 0), unda1 = F4(0, 0, 1, 0), unda2 = F4(0, 0, 1, 0), gaura = F4(0, 0, 1, 0)
+    /// Peisajul zonei: `aer` = culoarea atmosferei și lumina orașelor, `ton` = nuanța suprafeței și lumina cerului.
+    public var aer = F4(0.2, 0.5, 1, 1), ton = F4(1, 1, 1, 1)
     public var ambient = F4(0.52, 0.60, 0.74, 0.95), culoare = F4(0.85, 0.90, 1.0, 0)
     public init() {}
 }
@@ -51,6 +56,15 @@ public struct Tabel: Sendable {
     }
     public func unul(_ n: String) -> Int { guard let i = nume[n] else { fatalError("Lipsește cadrul \(n)") }; return i }
     public func sir(_ n: String) -> [Int] { var r: [Int] = []; while let i = nume["\(n).\(r.count)"] { r.append(i) }; precondition(!r.isEmpty && r.last! - r[0] == r.count - 1, "Cadrele \(n) lipsesc sau nu sunt la rând"); return r }
+}
+/// Pagina unei familii de boși (`sef_<familie>.json`). Se încarcă doar când urmează lupta cu ea; cadrele au numerotare proprie.
+public struct PaginaSef: Sendable {
+    public let nume: String, w, h: Double, cadre: [Tabel.Cadru], corp: [Int]; let locul: [String: Int]
+    private struct F: Decodable { let pagini: [P], cadre: [String: [Double]]; struct P: Decodable { let w, h: Double; init(from d: Decoder) throws { var u = try d.unkeyedContainer(); _ = try u.decode(String.self); w = try u.decode(Double.self); h = try u.decode(Double.self) } } }
+    public init(_ id: String, _ d: Data) throws {
+        let f = try JSONDecoder().decode(F.self, from: d), L = f.cadre.sorted { $0.key < $1.key }; var l: [String: Int] = [:]; nume = id; w = f.pagini[0].w; h = f.pagini[0].h
+        for (i, k) in L.enumerated() { l[k.key] = i }; cadre = L.map { Tabel.Cadru(pagina: 0, x: $0.value[1], y: $0.value[2], w: $0.value[3], h: $0.value[4], ax: $0.value[5], ay: $0.value[6]) }; corp = (0..<8).compactMap { l["corp.\($0)"] }; locul = l
+    }
 }
 /// Textul shaderelor, același pe ceas și în previzualizarea de pe Linux.
 public enum Shadere { public static func text(_ n: String) -> String { Bundle.module.url(forResource: n, withExtension: "fsh", subdirectory: "shadere").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" } }

@@ -52,10 +52,11 @@ public final class Regie {
     var sfarsitDe = 0.0, fumDe = 0.0, implozieLa = -9.0, implozieP = V2.zero, serieAr = Arc(hz: 7, z: 0.7), baniAr = Arc(0, hz: 6), baniPuls = 9.0, zar = Zar(99), tonMoneda = 0, monedaLa = 9.0
     var praf: [(V2, Double)] = []
     // cadre din atlas
-    let corp: [Int], ranit: [Int], tun: [[Int]], plus: [[Int]], drona: [Int], roi, tunar, kami, scutier, straja: [Int], brat: [Int], ciot: [Int], ciob, moneda, bonus: [Int], focA, focB, focMare, plasma: [Int], fum, gura, flacara: [Int]
+    let corp: [Int], ranit: [Int], tun: [[Int]], plus: [[Int]], drona: [Int], cete: [[Int]], roi, ciob, moneda, bonus: [Int], focA, focB, focMare, plasma: [Int], fum, gura, flacara: [Int]
     let halo, haloMic, scanteie, prafC, tir, glont, glontG, glontH, unda, undaMica, dara, linie, viata, viataGol, bara, baraPlin, ban, pauza, statie, satelit, platou, cX, cV: Int, cifre: [Int], alb: Int
     /// Lumina navei, reculul țevilor și treapta 0…4 a pieselor adăugate de îmbunătățiri.
     let culoare: SIMD3<Float>, recul: Double, treapta: Int
+    let luna, santier, epava: Int, asteroid: [Int]
     let aschie, racheta, bumerang, meteorC, holo: Int, plasmaG: [Int], gravit: [Int], fulger: [Int]
     /// Gerul lui Timp Rece, copia de lumină a Dublurii, umbrele ultimatelor.
     var ger = Arc(hz: 4), copie = Arc(hz: 6), copieP = 104.0, ploaie = 9.0
@@ -69,7 +70,7 @@ public final class Regie {
         self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; marimeDe = dinVitrina ? 1 : Ecran.scaraNava; if f == .demonstratie { sosire = 1 }; if f == .trofeu { lum = Arc(0.30, hz: 5) }; if f == .hangar { sosire = 1; lum = Arc(0.42, hz: 5) }
         viraje = t.viraje; trepte = t.trepte; let sp = l.cat.nava(l.echipare.nava); culoare = SIMD3(sp.culoare[0], sp.culoare[1], sp.culoare[2]); recul = sp.recul; treapta = l.echipare.treaptaNavei; let vp = l.cat.stil(l.echipare.vopsea, coada: false), im = vp.culoare.map { min(63, ($0 * 42).rounded()) }; vopsea = (Float(vp.fel), im[0] + 64 * im[1] + 4096 * im[2]); coada = l.echipare.coada == "originala" ? nil : l.cat.stil(l.echipare.coada, coada: true)
         let trofeu = t.nava.hasPrefix("trofeu"); var c: [Int] = [], rn: [Int] = [], g: [[Int]] = [[], []]; if trofeu { c = (0..<t.viraje).map { t.unul("corp_\($0)_0") } } else { for o in 0..<t.trepte { for b in 0..<t.viraje { c.append(t.unul("corp_\(b)_\(o)")); if o == 0 { rn.append(t.unul("ranit_\(b)_0")) }; g[0].append(t.unul("tunst_\(b)_\(o)")); g[1].append(t.unul("tundr_\(b)_\(o)")) } } }; corp = c; ranit = rn; tun = g; plus = (1...4).map { k in var r: [Int] = []; while let i = t.nume["plus_\(k)_\(r.count)"] { r.append(i) }; return r }; drona = t.sir("drona"); platou = t.unul("platou")
-        roi = t.sir("roi"); tunar = t.sir("tunar"); kami = t.sir("kamikaze"); scutier = t.sir("scutier"); straja = t.sir("straja"); brat = [t.unul("brat_st"), t.unul("brat_dr")]; ciot = [t.unul("ciot_st"), t.unul("ciot_dr")]
+        cete = l.cat.inamici.map { t.sir($0.id) }; roi = t.sir("roi"); luna = t.unul("luna"); santier = t.unul("santier"); epava = t.unul("epava"); asteroid = t.sir("asteroid")
         ciob = t.sir("ciob"); moneda = t.sir("moneda"); bonus = ["rapid", "dubla", "scut", "magnet"].map { t.unul("bonus_" + $0) }; focA = t.sir("foc_a"); focB = t.sir("foc_b"); focMare = t.sir("foc_mare"); plasma = t.sir("plasma"); gura = t.sir("gura"); fum = t.sir("fum"); flacara = t.sir(l.corp == .scanteia ? "flacara" : "flacara_n")
         halo = t.unul("halo"); haloMic = t.unul("halo_mic"); scanteie = t.unul("scanteie"); prafC = t.unul("praf"); tir = t.unul("tir"); glont = t.unul("glont"); glontG = t.unul("glont_greu"); glontH = t.unul("glont_halo"); unda = t.unul("unda"); undaMica = t.unul("unda_mica"); dara = t.unul("dara"); linie = t.unul("linie")
         viata = t.unul("viata"); viataGol = t.unul("viata_gol"); bara = t.unul("bara"); baraPlin = t.unul("bara_plin"); ban = t.unul("ban"); pauza = t.unul("pauza"); statie = t.unul("statie"); satelit = t.unul("satelit"); cX = t.unul("c_x"); cV = t.unul("c_v"); cifre = (0...9).map { t.unul("c\($0)") }; alb = t.unul("alb"); aschie = t.unul("aschie"); racheta = t.unul("racheta"); bumerang = t.unul("bumerang"); meteorC = t.unul("meteor"); holo = t.sir("holo")[Corp.allCases.firstIndex(of: l.corp)!]; plasmaG = t.sir("plasma_g"); gravit = t.sir("gravit"); fulger = t.sir("fulger")
@@ -80,6 +81,20 @@ public final class Regie {
 
     /// Au rămas mai puțin de 10% până la trofeu: muzica și lumina cresc.
     var aproape: Bool { tintaScor.map { lupta.masurat < $0.la && Double(lupta.masurat) >= Double($0.la) * 0.9 } ?? false }
+    /// Pagina bossului care urmează. Cadrele pieselor se caută o singură dată, la schimbarea bossului.
+    public var sef: PaginaSef? { didSet { sefPentru = "" } }
+    var sefPentru = "", piese: [(Int, Int?)] = []
+    private var cerutLa = -1, cerut: String?
+    /// Familia de boși de care are nevoie nivelul de acum.
+    public var sefCerut: String? { if cerutLa != lupta.nivel.nr { cerutLa = lupta.nivel.nr; cerut = lupta.nivel.boss.flatMap { b in lupta.cat.bosi.first { $0.id == b }?.familie } }; return cerut }
+    func pregatesteSef(_ b: Boss, _ s: PaginaSef) { guard sefPentru != b.tip.id else { return }; sefPentru = b.tip.id; piese = b.tip.piese.map { (s.locul[$0.cadru] ?? s.corp[0], s.locul[$0.cadru + "_x"]) } }
+    /// Legăturile reparatorilor, cât timp se văd.
+    var reparatii = ContiguousArray(repeating: (V2.zero, V2.zero, 9.0), count: 4)
+    /// Peisajul de acum, urmărit lin când Endless trece în altă zonă.
+    var zona: Zona? = nil
+    /// Zona: în Carieră la fiecare 25 de niveluri; în Endless trece pe rând prin cele deja deschise.
+    public var zonaFixa: Int?
+    var numarZona: Int { if let z = zonaFixa { return z }; if let r = lupta.runda { return (r.sector / 2) % max(1, min(4, (r.nivel - 1) / 25 + 1)) }; return min(3, max(0, lupta.nivel.nr - 1) % 100 / 25) }
     /// Nava a cărei imagine trebuie să fie încărcată.
     public var pagina: String { t.nava }
     // MARK: comenzi
@@ -174,6 +189,9 @@ public final class Regie {
             else { jos.v -= 60; lumineaza(0.25); suna("gaura", 1, .ultimata) }
         case .ultimataFinal: if lupta.fel == .nova || lupta.fel == .dublura || lupta.fel == .timp { suna("nova_stop", 0.7) }
         case .rachetaUlt, .meteor, .sters, .arde, .absorbit, .critic: evArma(e)
+        case .repara(let a, let b): var k = 0; for i in reparatii.indices where reparatii[i].2 > reparatii[k].2 { k = i }; reparatii[k] = (a, b, 0); pune(Efect(strat: .sus, cadru: undaMica, p: b, dur: 0.34, s0: 0.9, s1: 0.3, c: F4(1, 0.72, 0.86, 1))); suna("scut_gata", 0.28, ton: 5)
+        case .mina(let p): explozie(p, .zero, mare: false, 1.1); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.34, s0: 0.3, s1: 1.9, c: F4(1, 0.55, 0.45, 1))); undaFundal(p, 7); loveste(0, 1.4); suna("explozie_medie", 0.7, ton: 2)
+        case .salt(let p): pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 1.3, s1: 0.2, c: Self.f4(Self.roz))); suna("vartej", 0.3, ton: 7)
         case .valEndless: suna("val", 0.35); stiri.append(e)
         case .valCurat: suna("scut_gata", 0.4, ton: 4); stiri.append(e)
         case .alegere: suna("ult_gata", 0.7, .ultimata); lumineaza(0.25); stiri.append(e)
@@ -189,7 +207,7 @@ public final class Regie {
         case .bonus: pune(Efect(strat: .sus, cadru: undaMica, p: V2(0, 0), dur: 0.32, s0: 0.35, s1: 1.25, c: F4(0.7, 1, 0.85, 1), laTras: true)); aprinde(n, SIMD3(0.6, 1, 0.8), 45, 2, 0.35); suna("bonus", 0.8, .moneda)
         case .val: suna("val", 0.35)
         case .bossIntra: suna("boss_intra", 1, .boss)
-        case .bossPregateste(let a): suna(a == "lance" ? "boss_lance" : "boss_incarca", 0.6)
+        case .bossPregateste(let a): suna(["lance", "matura", "poarta", "fulgere"].contains(a) ? "boss_lance" : "boss_incarca", 0.6)
         case .bossRaza(let x): suna("boss_raza", 0.9, .boss); loveste(0, -1.4); aprinde(V2(x, 70), Self.roz, 60, 2.6, 0.5)
         case .bossFaza: if let b = lupta.boss { explozie(b.p + V2(-16, 8), .zero, mare: false); explozie(b.p + V2(18, -6), .zero, mare: false); pune(Efect(strat: .sus, cadru: unda, p: b.p, dur: 0.5, s0: 0.25, s1: 1.4, c: Self.f4(Self.roz))); undaFundal(b.p, 10); lumineaza(0.4); loveste(0, 3) }; suna("boss_faza", 1, .boss)
         case .piesaRupta(let p, _): explozie(p, V2(0, -10), mare: true); undaFundal(p, 9); loveste(p.x < 104 ? -2.4 : 2.4, 1.5); suna("explozie_mare", 0.85, .boss)
@@ -212,13 +230,13 @@ public final class Regie {
         if l.faza == .infrangere { sfarsitDe += d }; inelArata.step(l.faza == .lupta && !oprita ? 1 : 0, d); grosime.step(ult.pas == .descarca && l.ult.id == "nova" ? 1 : 0, d)
         cx.step(0, d); cy.step(0, d); flash = max(0, flash - d * 4.2); flashuri = max(0, flashuri - d * 2)
         if l.meteori.contains(where: { $0.viu }) { ploaie = 0 } else { ploaie += d }; ger.step(l.fel == .timp && ult.pas == .descarca && ult.t < Ult.timp.tine - 0.3 ? 1 : 0, d); copie.step(l.copieActiva ? 1 : 0, d); if l.copieActiva { copieP += (l.copieX - copieP) * min(1, d * (copie.x < 0.05 ? 99 : 16)) }
-        lum.step(ult.activa && ult.pas != .stinge && (l.fel.intuneca || ult.pas != .descarca) ? (l.fel == .nova ? 0.50 : 0.42) : fel == .trofeu ? 0.30 : fel == .hangar ? 0.42 : l.bossPrezent ? 0.80 : aproape ? 1.12 + 0.05 * sin(ceas * 5) : 1, d)
+        lum.step(ult.activa && ult.pas != .stinge && (l.fel.intuneca || ult.pas != .descarca) ? (l.fel == .nova ? 0.50 : 0.42) : fel == .trofeu ? 0.30 : fel == .hangar ? 0.42 : l.boss?.intuneric == true ? 0.46 : l.bossPrezent ? 0.80 : aproape ? 1.12 + 0.05 * sin(ceas * 5) : 1, d)
         gauraArata.step(ult.pas == .descarca && l.ult.id == "singularitate" && ult.t > 0.22 ? 1 : 0, d); undeT[0] += d; undeT[1] += d
         for i in fx.indices where fx[i].viu {
             fx[i].t += d; if fx[i].t >= fx[i].dur { fx[i].viu = false; continue }
             fx[i].v = fx[i].v * max(0, 1 - fx[i].frana * d); fx[i].p = fx[i].p + fx[i].v * d; fx[i].rot += fx[i].vr * d
         }
-        for i in arcuri.indices { arcuri[i].t += d }; raceala += ((l.laser.activ ? 1 : 0) - raceala) * min(1, d * 22)
+        for i in reparatii.indices { reparatii[i].2 += d }; for i in arcuri.indices { arcuri[i].t += d }; raceala += ((l.laser.activ ? 1 : 0) - raceala) * min(1, d * 22)
         for i in aprinse.indices where aprinse[i].viu { aprinse[i].t += d; if aprinse[i].t >= aprinse[i].dur { aprinse[i].viu = false } }
         for i in chip.indices {
             let e = l.inamici[i]; guard e.viu else { chip[i].varsta = -1; continue }
@@ -238,13 +256,14 @@ public final class Regie {
         let vrea = l.bossPrezent || aproape ? 1 : clamp(viu / 16 + (l.multiplicator - 1) * 0.18, 0, 1); intensitate += (vrea - intensitate) * min(1, d * 0.8)
         serieAr.step(l.multiplicator >= 1.3 ? 1 : 0, d); baniAr.step(Double(l.monede), d)
         for i in praf.indices { praf[i].0.y -= (150 + 240 * praf[i].1) * (l.faza == .victorie && plecare > 0 ? 1.8 : 1) * d; if praf[i].0.y < -30 { praf[i].0.y = 278; praf[i].0.x = zar.range(4, 204) } }
-        // fundalul evoluează: planeta se rotește, soarele coboară spre amurg până la sfârșitul nivelului
-        let p0 = clamp(l.timp / max(30, l.nivel.timp), 0, 1.15), e = l.runda, nr = e == nil ? Double(l.nivel.nr - 1) : 2, p = e == nil ? p0 : 0.5 - 0.5 * cos(l.timpRunda * 2 * .pi / 260), a = 2.15 + 0.55 * p + nr * 0.20
-        fundal.vedere = F4(Float(188 - 16 * p + nr * 3), Float(70 + 10 * p), 172, Float((l.timp * 0.0082 + nr * 0.23).truncatingRemainder(dividingBy: 1))); let z = 0.62 - 0.50 * p * 0.8, h = (1 - z * z).squareRoot()
-        fundal.soare = F4(Float(cos(a) * h), Float(sin(a) * h), Float(z), 0); fundal.nori = F4(Float((l.timp * 0.0106 + nr * 0.31).truncatingRemainder(dividingBy: 1)), Float(lum.x * 0.80 + flash * 0.7), Float(l.timp * 0.0016), 1)
+        // fundalul evoluează: planeta se rotește, soarele coboară până la sfârșitul nivelului; fiecare zonă are locul, lumina și aerul ei
+        let vrut = Zona.toate[numarZona]; if zona == nil { zona = vrut } else { zona!.spre(vrut, min(1, d * 0.7)) }; let zn = zona!
+        let p0 = clamp(l.timp / max(30, l.nivel.timp), 0, 1.15), e = l.runda, nr = e == nil ? Double((l.nivel.nr - 1) % 25) : 2, p = e == nil ? p0 : 0.5 - 0.5 * cos(l.timpRunda * 2 * .pi / 260), a = Double(zn.soare.x) + 0.55 * p + 0.7 * sin(nr * 0.29)
+        fundal.vedere = F4(zn.vedere.x + Float(12 * sin(nr * 0.5) - 16 * p), zn.vedere.y + Float(10 * p), zn.vedere.z, Float((l.timp * 0.0082 * Double(172 / zn.vedere.z) + nr * 0.23).truncatingRemainder(dividingBy: 1))); let z = Double(zn.soare.y) + Double(zn.soare.z - zn.soare.y) * p, h = max(0, 1 - z * z).squareRoot()
+        fundal.soare = F4(Float(cos(a) * h), Float(sin(a) * h), Float(z), 0); fundal.nori = F4(Float((l.timp * 0.0106 * Double(172 / zn.vedere.z) + nr * 0.31).truncatingRemainder(dividingBy: 1)), Float(lum.x * 0.80 + flash * 0.7) * zn.vedere.w, Float(l.timp * 0.0016), 1); fundal.aer = zn.aer; fundal.ton = zn.ton
         for (i, u) in [0, 1].enumerated() { let q = undeT[u] / 0.55, f = q < 1 ? F4(Float(undeP[u].x), Float(undeP[u].y), Float(8 + 150 * Curba.iesire(q)), Float(undeK[u] * Curba.stingere(q))) : F4(0, 0, 1, 0); if i == 0 { fundal.unda1 = f } else { fundal.unda2 = f } }
         let g = ult.tinta; fundal.gaura = calitate < 2 && gauraArata.x > 0.01 ? F4(Float(g.x), Float(g.y), 17, Float(gauraArata.x)) : F4(0, 0, 1, 0)
-        let am = Float(0.86 + 0.14 * lum.x) - Float(p) * 0.10; fundal.ambient = F4(0.50 * am, 0.60 * am, 0.76 * am, 1.0); fundal.culoare = F4(0.86, 0.88 - Float(p) * 0.08, 0.95 - Float(p) * 0.22, 0)
+        let am = Float(0.86 + 0.14 * lum.x) - Float(p) * 0.10; fundal.ambient = zn.ambient * am; fundal.ambient.w = 1; fundal.culoare = zn.culoare - F4(0, 0.08, 0.22, 0) * Float(p)
         if ger.x > 0.01 { let k = Float(ger.x); fundal.culoare += (F4(0.42, 0.80, 1.15, 0) - fundal.culoare) * (k * 0.7); fundal.ambient += (F4(0.42, 0.72, 1.0, 1) - fundal.ambient) * (k * 0.6) }
         if let v = dela {
             let k = Float(Curba.lin(sosire)); if k >= 1 { dela = nil; return }

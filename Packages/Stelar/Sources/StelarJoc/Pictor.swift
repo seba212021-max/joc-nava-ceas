@@ -10,11 +10,16 @@ import StelarRegie
     fileprivate final class Carena { let tabel: Tabel, cadre: [SKTexture], harta: SKTexture, marime: SIMD2<Float>; init(_ t: Tabel, _ c: [SKTexture], _ h: SKTexture, _ m: SIMD2<Float>) { tabel = t; cadre = c; harta = h; marime = m } }
     private var carene: [String: Carena] = [:], ordine: [String] = []
     fileprivate private(set) var activa: Carena
+    /// Pagina bossului: cel de acum și cel care urmează.
+    fileprivate final class Sef { let pagina: PaginaSef, cadre: [SKTexture], harta: SKTexture; init(_ p: PaginaSef, _ c: [SKTexture], _ h: SKTexture) { pagina = p; cadre = c; harta = h } }
+    private var sefi: [String: Sef] = [:], ordineSefi: [String] = []
+    fileprivate private(set) var sefActiv: Sef?
+    private let uHartaSef: SKUniform, uPaginaSef: SKUniform
     /// Tabelul cu nava de la pornire.
     public let tabel: Tabel
     fileprivate let cadre: [SKTexture], zgomot: SKTexture, planeta: SKTexture
     private let uHarta: SKUniform, uPagina: SKUniform
-    fileprivate let soare = Arta.u4("u_soare"), culoare = Arta.u4("u_culoare"), ambient = Arta.u4("u_ambient")
+    fileprivate let soare = Arta.u4("u_soare"), culoare = Arta.u4("u_culoare"), ambient = Arta.u4("u_ambient"), aer = Arta.u4("u_aer"), ton = Arta.u4("u_ton")
     fileprivate let vedere = Arta.u4("u_vedere"), nori = Arta.u4("u_nori"), unda1 = Arta.u4("u_unda1"), unda2 = Arta.u4("u_unda2"), gaura = Arta.u4("u_gaura")
     fileprivate let shadere: [Mat: SKShader], shFundal: SKShader
     private let toate: [SKTexture]
@@ -42,16 +47,16 @@ import StelarRegie
         func tex(_ n: String) -> SKTexture { t[n]! }
         cadre = i.tabel.cadre[..<i.tabel.comune].map { Self.taie($0, i.tabel, tex(i.tabel.pagini[$0.pagina].nume)) }
         let c = Self.carena(i.tabel, tex("nava"), tex("nava_h")); activa = c; carene[i.tabel.nava] = c; ordine = [i.tabel.nava]; uHarta = SKUniform(name: "u_harta", texture: c.harta); uPagina = SKUniform(name: "u_pagina", vectorFloat2: c.marime)
-        zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values); let hN = uHarta, pN = uPagina
+        uHartaSef = SKUniform(name: "u_harta", texture: tex("zgomot")); uPaginaSef = SKUniform(name: "u_pagina", vectorFloat2: SIMD2(1024, 512)); let hS = uHartaSef, pS = uPaginaSef; zgomot = tex("zgomot"); planeta = tex("planeta"); toate = Array(t.values); let hN = uHarta, pN = uPagina
         let pq = [SKAttribute(name: "a_p", type: .vectorFloat4), SKAttribute(name: "a_q", type: .vectorFloat4)], lum = ["a_l1", "a_c1", "a_l2", "a_c2"].map { SKAttribute(name: $0, type: .vectorFloat4) }
         let lumini = [soare, culoare, ambient]
         func corp(_ n: String) -> SKShader {
-            let p = i.tabel.pagini.first { $0.nume == n }!, proprii = n == "nava" ? [hN, pN] : [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))]
+            let p = i.tabel.pagini.first { $0.nume == (n == "sef" ? "nava" : n) }!, proprii = n == "nava" ? [hN, pN] : n == "sef" ? [hS, pS] : [SKUniform(name: "u_harta", texture: tex(n + "_h")), SKUniform(name: "u_pagina", vectorFloat2: SIMD2(Float(p.w / 2), Float(p.h / 2)))]
             let s = SKShader(source: Shadere.text("corp"), uniforms: proprii + [SKUniform(name: "u_mediu", texture: tex("mediu"))] + lumini); s.attributes = pq + lum; return s
         }
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
-        shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
-        shFundal = SKShader(source: Shadere.text("fundal"), uniforms: [SKUniform(name: "u_straturi", texture: tex("planeta_n")), SKUniform(name: "u_cer", texture: tex("cer")), SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura])
+        shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .sef: corp("sef"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
+        shFundal = SKShader(source: Shadere.text("fundal"), uniforms: [SKUniform(name: "u_straturi", texture: tex("planeta_n")), SKUniform(name: "u_cer", texture: tex("cer")), SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton])
     }
     private static func taie(_ k: Tabel.Cadru, _ t: Tabel, _ x: SKTexture) -> SKTexture { let p = t.pagini[k.pagina], y = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: x); y.filteringMode = .linear; return y }
     private static func carena(_ t: Tabel, _ x: SKTexture, _ h: SKTexture) -> Carena { let p = t.pagini.last!; return Carena(t, t.cadre[t.comune...].map { taie($0, t, x) }, h, SIMD2(Float(p.w / 2), Float(p.h / 2))) }
@@ -66,23 +71,34 @@ import StelarRegie
         await SKTexture.preload([x, h]); guard carene[id] == nil else { return }; carene[id] = Self.carena(i.tabel, x, h); ordine.append(id)
         while ordine.count > 3, let k = ordine.firstIndex(where: { carene[$0] !== activa && $0 != id && $0 != pastrata }) { carene[ordine.remove(at: k)] = nil }
     }
+    /// Citește pagina unei familii de boși în fundal, înainte să fie nevoie de ea.
+    public func incarcaSef(_ id: String) async throws {
+        if sefi[id] != nil { ordineSefi.removeAll { $0 == id }; ordineSefi.append(id); return }
+        let (p, c, m) = try await Task.detached(priority: .userInitiated) { () -> (PaginaSef, ImagineSef, ImagineSef) in (try PaginaSef(id, Data(contentsOf: Arta.url("sef_\(id)", "json"))), ImagineSef(img: try Arta.imagine("sef_\(id)")), ImagineSef(img: try Arta.imagine("sef_\(id)_h"))) }.value
+        let x = SKTexture(cgImage: c.img), h = SKTexture(cgImage: m.img); x.filteringMode = .linear; h.filteringMode = .linear; await SKTexture.preload([x, h]); guard sefi[id] == nil else { return }
+        sefi[id] = Sef(p, p.cadre.map { k in let y = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: x); y.filteringMode = .linear; return y }, h); ordineSefi.append(id)
+        while ordineSefi.count > 2, let k = ordineSefi.firstIndex(where: { sefi[$0] !== sefActiv && $0 != id }) { sefi[ordineSefi.remove(at: k)] = nil }
+    }
+    private struct ImagineSef: @unchecked Sendable { let img: CGImage }
+    public func sef(_ id: String) -> PaginaSef? { sefi[id]?.pagina }
+    fileprivate func activeazaSef(_ id: String) -> Bool { guard sefActiv?.pagina.nume != id, let s = sefi[id] else { return false }; sefActiv = s; uHartaSef.textureValue = s.harta; uPaginaSef.vectorFloat2Value = SIMD2(Float(s.pagina.w / 2), Float(s.pagina.h / 2)); return true }
     /// Nava desenată de acum: se schimbă doar imaginea din shader, nimic nu se compilează din nou.
     fileprivate func activeaza(_ id: String) -> Bool { guard activa.tabel.nava != id, let c = carene[id] else { return false }; activa = c; uHarta.textureValue = c.harta; uPagina.vectorFloat2Value = c.marime; return true }
     fileprivate func textura(_ k: Int) -> SKTexture { k < cadre.count ? cadre[k] : activa.cadre[k - cadre.count] }
     public func pregateste() async { await SKTexture.preload(toate) }
     fileprivate func pune(_ f: Fundal) {
         vedere.vectorFloat4Value = f.vedere; nori.vectorFloat4Value = f.nori; soare.vectorFloat4Value = f.soare; unda1.vectorFloat4Value = f.unda1; unda2.vectorFloat4Value = f.unda2; gaura.vectorFloat4Value = f.gaura
-        ambient.vectorFloat4Value = f.ambient; culoare.vectorFloat4Value = f.culoare
+        ambient.vectorFloat4Value = f.ambient; aer.vectorFloat4Value = f.aer; ton.vectorFloat4Value = f.ton; culoare.vectorFloat4Value = f.culoare
     }
 }
 
 /// Scena: pune pe ecran lista făcută de `Regie`, cu un număr fix de noduri. Nu hotărăște nimic.
 @MainActor public final class Pictor: SKScene {
     /// Câte noduri are fiecare material; mai mult decât cer cele mai grele lupte jucate de robot („stelar-tool noduri”).
-    static let marimi: [(Mat, Int)] = [(.nava, 8), (.inamici, 84), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
+    static let marimi: [(Mat, Int)] = [(.nava, 8), (.inamici, 84), (.sef, 12), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
     private final class Grup {
         var noduri: [SKSpriteNode] = [], cadru: [Int] = [], c: [F4] = [], a: [[F4]] = [], n = 0, vechi = 0; let metal, atribute: Bool
-        init(_ m: Mat) { metal = m == .nava || m == .inamici; atribute = m != .fx && m != .lumina }
+        init(_ m: Mat) { metal = m.metal; atribute = m.metal || !m.dinPagina }
     }
     private static let chei = ["a_p", "a_q", "a_l1", "a_c1", "a_l2", "a_c2"]
     private let arta: Arta, fundal: SKSpriteNode, voal = SKSpriteNode(color: .black, size: CGSize(width: Ecran.w, height: Ecran.h)); private var grupuri: [Grup] = [], cald = 5
@@ -98,9 +114,9 @@ import StelarRegie
         fundal.size = size; fundal.anchorPoint = .zero; fundal.shader = a.shFundal; fundal.blendMode = .replace; fundal.zPosition = -1; addChild(fundal)
         for (m, k) in Self.marimi {
             let g = Grup(m); for _ in 0..<k {
-                let n = SKSpriteNode(texture: m.rawValue < 4 ? nil : a.zgomot); n.shader = a.shadere[m]; n.blendMode = m == .lumina || m == .raza ? .add : .alpha; n.zPosition = -5; n.size = CGSize(width: 2, height: 2); n.position = CGPoint(x: 104, y: 124)
+                let n = SKSpriteNode(texture: m.dinPagina && m != .sef ? nil : a.zgomot); n.shader = a.shadere[m]; n.blendMode = m == .lumina || m == .raza ? .add : .alpha; n.zPosition = -5; n.size = CGSize(width: 2, height: 2); n.position = CGPoint(x: 104, y: 124)
                 if m == .fx || m == .lumina { n.colorBlendFactor = 1 }; if g.atribute { for k in g.metal ? Self.chei : Array(Self.chei.prefix(2)) { n.setValue(SKAttributeValue(vectorFloat4: .zero), forAttribute: k) } }
-                if m.rawValue < 4 { n.texture = a.textura(Self.prim(m, a.tabel)) }; addChild(n); g.noduri.append(n); g.cadru.append(-1); g.c.append(F4(-1, 0, 0, 0)); g.a.append([F4](repeating: .zero, count: 6))
+                if m.dinPagina, m != .sef { n.texture = a.textura(Self.prim(m, a.tabel)) }; addChild(n); g.noduri.append(n); g.cadru.append(-1); g.c.append(F4(-1, 0, 0, 0)); g.a.append([F4](repeating: .zero, count: 6))
             }; grupuri.append(g)
         }
         voal.anchorPoint = .zero; voal.zPosition = 900; voal.isHidden = true; addChild(voal); a.pune(Fundal())
@@ -113,7 +129,10 @@ import StelarRegie
     /// Pune pe ecran exact cadrul calculat de scenă, fără să o mai miște; pentru capturi.
     public func arata(_ r: Regie) { regie = nil; arta.pune(r.fundal); imbraca(r); deseneaza(r.desene) }
     /// Trece la imaginea navei din scenă, dacă este alta.
-    private func imbraca(_ r: Regie) { guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
+    private func imbraca(_ r: Regie) {
+        if let s = r.sef, arta.activeazaSef(s.nume) { let g = grupuri[Int(Mat.sef.rawValue)], x = arta.sefActiv!.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 } }
+        guard arta.activeaza(r.pagina) else { return }; let g = grupuri[0], x = arta.activa.cadre[0]; for i in g.noduri.indices { g.noduri[i].texture = x; g.cadru[i] = -1 }
+    }
     public var inTrecere: Bool { urmatoarea != nil }
 
     public override func update(_ t: TimeInterval) {
@@ -135,8 +154,9 @@ import StelarRegie
         for d in L {
             let m = Int(d.mat.rawValue), g = grupuri[m]; if m != vechi { z += 1; vechi = m }; guard g.n < g.noduri.count else { sarite += 1; continue }
             let i = g.n, n = g.noduri[i]; g.n += 1
-            if m < 4 {
-                let k = arta.activa.tabel.cadre[d.cadru]; if g.cadru[i] != d.cadru { g.cadru[i] = d.cadru; n.texture = arta.textura(d.cadru); n.anchorPoint = CGPoint(x: k.ax / k.w, y: 1 - k.ay / k.h) }
+            if d.mat.dinPagina {
+                let sef = d.mat == .sef; if sef, arta.sefActiv == nil { g.n -= 1; continue }
+                let k = sef ? arta.sefActiv!.pagina.cadre[d.cadru] : arta.activa.tabel.cadre[d.cadru]; if g.cadru[i] != d.cadru { g.cadru[i] = d.cadru; n.texture = sef ? arta.sefActiv!.cadre[d.cadru] : arta.textura(d.cadru); n.anchorPoint = CGPoint(x: k.ax / k.w, y: 1 - k.ay / k.h) }
                 n.size = CGSize(width: k.w / 2 * d.sx, height: k.h / 2 * d.sy)
             } else { n.size = CGSize(width: d.sx, height: abs(d.sy)); n.yScale = d.sy < 0 ? -1 : 1 }
             n.position = CGPoint(x: d.x, y: d.y); if n.zRotation != d.rot { n.zRotation = d.rot }; let zz = CGFloat(z); if n.zPosition != zz { n.zPosition = zz }
@@ -145,7 +165,7 @@ import StelarRegie
                 pune(0, d.p); pune(1, d.q); if g.metal { pune(2, d.l1); pune(3, d.c1); pune(4, d.l2); pune(5, d.c2) }
             } else if g.c[i] != d.c {
                 g.c[i] = d.c; let c = simd_clamp(d.c, .zero, .one)
-                if m == 3 { n.color = SKColor(red: CGFloat(c.x), green: CGFloat(c.y), blue: CGFloat(c.z), alpha: 1) }
+                if d.mat == .lumina { n.color = SKColor(red: CGFloat(c.x), green: CGFloat(c.y), blue: CGFloat(c.z), alpha: 1) }
                 else { let a = max(c.w, 0.001); n.color = SKColor(red: CGFloat(min(1, c.x / a)), green: CGFloat(min(1, c.y / a)), blue: CGFloat(min(1, c.z / a)), alpha: 1); n.alpha = CGFloat(c.w) }
             }
             if n.isHidden { n.isHidden = false }

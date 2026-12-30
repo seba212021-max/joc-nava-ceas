@@ -98,12 +98,12 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
         let n = min(j.ales + 1, j.niveluri), v = Catalog.comun.nivel(n), liber = j.progres.deschis(n)
         return ZStack {
             Umbra(sus: 0.6, jos: 0.75); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
-            Text("Blue Orbit").font(Stil.litera(10.5, .medium)).foregroundStyle(Stil.cian).position(x: 112, y: 48)
-            Path { p in p.move(to: loc(0)); for k in 1...40 { p.addLine(to: loc(Double(k) / 10)) } }.stroke(LinearGradient(colors: [Stil.cian.opacity(0.15), Stil.cian.opacity(0.7), Stil.cian.opacity(0.15)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.2)
-            ForEach(0..<j.niveluri, id: \.self) { i in let ales = i == j.ales, d = j.progres.deschis(i + 1), sef = Catalog.comun.nivel(i + 1).boss != nil
+            VStack(spacing: 1) { Text(Zone.nume(n)).font(Stil.litera(11.5, .bold)).foregroundStyle(Stil.cian); Text("\((n - 1) / 25 * 25 + 1)–\(min(j.niveluri, (n - 1) / 25 * 25 + 25))").font(.system(size: 9.5, weight: .medium)).monospacedDigit().foregroundStyle(Stil.stins) }.position(x: 112, y: 46)
+            Path { p in p.move(to: loc(-2.6)); for k in -25...26 { p.addLine(to: loc(Double(k) / 10)) } }.stroke(LinearGradient(colors: [Stil.cian.opacity(0.15), Stil.cian.opacity(0.7), Stil.cian.opacity(0.15)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.2)
+            ForEach(Array(max(0, j.ales - 3)...min(j.niveluri - 1, j.ales + 3)), id: \.self) { i in let ales = i == j.ales, d = j.progres.deschis(i + 1), sef = Catalog.comun.nivel(i + 1).boss != nil
                 Button { if ales, d { j.joaca(i + 1) } else { j.alege(i, din: j.niveluri) } } label: {
                     ZStack { Circle().fill(RadialGradient(colors: d ? [.white, (sef ? Stil.rosu : Stil.cian).opacity(0.9), Color(red: 0.03, green: 0.14, blue: 0.3)] : [Color(white: 0.3), Color(white: 0.12)], center: .init(x: 0.35, y: 0.3), startRadius: 0, endRadius: 15)); Circle().strokeBorder(.white.opacity(ales ? 0.95 : 0.3), lineWidth: ales ? 1.6 : 0.8); if d { Text("\(i + 1)").font(Stil.litera(11, .bold)).foregroundStyle(.white).shadow(color: .black, radius: 2) } else { Image(systemName: "lock.fill").font(.system(size: 9)).foregroundStyle(.white.opacity(0.6)) } }.frame(width: 24, height: 24).frame(width: 34, height: 44)
-                }.buttonStyle(Apasat()).scaleEffect(ales ? 1.25 : 0.95).shadow(color: ales && d ? (sef ? Stil.rosu : Stil.cian).opacity(0.9) : .clear, radius: 8).position(loc(Double(i))).accessibilityLabel("Level \(i + 1)")
+                }.buttonStyle(Apasat()).scaleEffect(ales ? 1.25 : 0.95).shadow(color: ales && d ? (sef ? Stil.rosu : Stil.cian).opacity(0.9) : .clear, radius: 8).position(loc(Double(i - j.ales))).opacity(abs(i - j.ales) > 2 ? 0 : 1).allowsHitTesting(abs(i - j.ales) <= 2).transition(.opacity).accessibilityLabel("Level \(i + 1)")
             }
             Button { j.joaca(n) } label: {
                 VStack(spacing: 3) { Text(v.nume).font(Stil.litera(13.5, .bold)).lineLimit(1).minimumScaleFactor(0.8); HStack(spacing: 8) { Stele(n: j.progres.stele(la: n), m: 12); if j.progres.scor(la: n) > 0 { Text("\(j.progres.scor(la: n))").font(Stil.litera(11, .medium)).monospacedDigit().foregroundStyle(Stil.stins) } }
@@ -111,7 +111,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
             }.buttonStyle(Apasat()).disabled(!liber).position(x: lat / 2, y: 200).id(n).transition(.opacity).accessibilityIdentifier("joaca")
         }.contentShape(Rectangle()).simultaneousGesture(gest(j.niveluri))
     }
-    private func loc(_ i: Double) -> CGPoint { let u = i / 4 - 0.5; return CGPoint(x: 104 + u * 158, y: 72 + u * u * 74) }
+    private func loc(_ i: Double) -> CGPoint { let u = i / 4; return CGPoint(x: 104 + u * 158, y: 72 + u * u * 74) }
 
     // MARK: Hangarul
     private func numeObiect(_ o: Obiect) -> (String, String) {

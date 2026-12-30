@@ -7,16 +7,18 @@ import StelarCore
 private let arta = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Resources/Arta")
 func paginaNavei(_ id: String) -> Data { try! Data(contentsOf: arta.appendingPathComponent("nava_\(id).json")) }
 let tabel = try! Tabel(try! Data(contentsOf: arta.appendingPathComponent("atlas.json")), nava: "scanteia", paginaNavei("scanteia"))
-private func ruleaza(_ s: String, _ n: Int, _ f: (Int, Regie) -> Void) { let q = Scenariu(s, tabel); for k in 0..<n { q.cadru(k); f(k, q.r) } }
+func paginaSefului(_ id: String) -> PaginaSef { try! PaginaSef(id, Data(contentsOf: arta.appendingPathComponent("sef_\(id).json"))) }
+private func ruleaza(_ s: String, _ n: Int, _ f: (Int, Regie) -> Void) { let q = Scenariu(s, tabel); for k in 0..<n { q.cadru(k); if let c = q.r.sefCerut, q.r.sef?.nume != c { q.r.sef = paginaSefului(c) }; f(k, q.r) } }
 private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ultimata_viraj:1:nova", "ultimata_viraj:1:singularitate", "lovitura", "distrugere"]
 
 @Suite struct AnimatieTests {
-    @Test(arguments: scene + ["joc:5:nova:mediu", "joc:3:singularitate:bun"]) func faraSalturiSiFaraValoriGresite(_ s: String) {
+    @Test(arguments: scene + ["joc:5:nova:mediu", "joc:3:singularitate:bun", "joc:24:nova:bun", "joc:44:puls:mediu", "joc:93:timp:bun", "sef:25:nova:bun", "sef:50:nova:bun", "sef:75:nova:bun", "sef:100:nova:bun"]) func faraSalturiSiFaraValoriGresite(_ s: String) {
         var xv: Double?, yv = 0.0, bv = 0, ov = 0, primul = true, maxim = 0
-        ruleaza(s, s.hasPrefix("joc") ? 3000 : 330) { k, r in
+        ruleaza(s, s.hasPrefix("joc") || s.hasPrefix("sef") ? 3000 : 330) { k, r in
             maxim = max(maxim, r.desene.count); for d in r.desene { let ok = d.x.isFinite && d.y.isFinite && d.sx.isFinite && d.sy.isFinite && d.rot.isFinite && d.c.w <= 4 && d.c.w >= 0 && abs(d.x) < 900 && abs(d.y) < 900; #expect(ok, "\(s) cadrul \(k): \(d)") ; if !ok { return } }
-            guard r.lupta.faza != .victorie, let n = r.desene.last(where: { $0.mat == .nava }) else { return }
-            let i = r.corp.firstIndex(of: n.cadru)!, b = i % r.viraje, o = i / r.viraje
+            guard r.lupta.faza != .victorie, r.lupta.faza != .infrangere, let n = r.desene.last(where: { $0.mat == .nava }) else { return }
+            guard let i = r.corp.firstIndex(of: n.cadru) else { #expect(r.lupta.nava.viata <= 1, "\(s) cadrul \(k): alt cadru decât nava"); primul = true; return }; let b = i % r.viraje, o = i / r.viraje
+            // (la ultima viață nava are cadrele ei, cu blindajul crăpat)
             // nava stă exact unde spune coroana (rotunjit la pixel), plus tremurul camerei
             #expect(abs(n.x - r.lupta.nava.x) < 5.5)
             if let x = xv, !primul { #expect(abs(n.x - x) < 14 && abs(n.y - yv) < 9, "\(s) cadrul \(k): salt \(n.x - x), \(n.y - yv)"); #expect(abs(b - bv) <= 4 && abs(o - ov) <= 2, "\(s) cadrul \(k): înclinare \(bv)→\(b), aripi \(ov)→\(o)") }
@@ -48,7 +50,7 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         var n = 0; for l in t.components(separatedBy: "suna(").dropFirst() { let a = l.prefix { $0 != "," }; for q in a.components(separatedBy: "\"").enumerated() where q.offset % 2 == 1 && q.element != "lance" { n += 1; #expect(FileManager.default.fileExists(atPath: d.appendingPathComponent("StelarJoc/Resources/Sunete/\(q.element).wav").path), "\(q.element)") } }; #expect(n > 25)
     }
     /// Mărimile grupurilor de noduri din Pictor.swift: dacă o luptă ar cere mai multe, ceva n-ar mai fi desenat.
-    @Test(arguments: 1...5) func nodurileAjung(_ n: Int) throws {
+    @Test(arguments: [1, 2, 3, 4, 5, 13, 19, 24, 40, 50, 69, 80, 95, 99, 100]) func nodurileAjung(_ n: Int) throws {
         let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
         for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
         for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }

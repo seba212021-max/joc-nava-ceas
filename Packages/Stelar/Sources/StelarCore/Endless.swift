@@ -56,22 +56,31 @@ public enum Endless {
     public static func plata(nivel n: Int, timp: Double) -> Double { let l = (n - 1) % 5 == 4 ? n - 1 : n; return Economie.recompensa(nivel: max(1, l)) * 0.17 * (timp <= 600 ? 1 : exp(-(timp - 600) / 240)) }
 
     /// Cinci valuri și un boss, mereu aceleași pentru aceeași sămânță și același sector. Greul vine din combinații, viața inamicilor crește puțin.
-    public static func sector(_ k: Int, samanta: UInt64, putere: Double) -> (Nivel, [Int]) {
+    /// Inamicii și boșii sunt cei pe care jucătorul i-a întâlnit deja în Carieră până la nivelul `nivel`.
+    public static func sector(_ k: Int, samanta: UInt64, putere: Double, nivel: Int = 1, cat: Catalog = .comun) -> (Nivel, [Int]) {
         var z = Zar(samanta &* 6364136223846793005 &+ UInt64(k) &* 1442695040888963407 &+ 17), V: [Val] = [], grup: [Int] = []; let g = Double(k)
-        let forme = ["arc", "v", "unda", "cerc", "doua", "linie"], intrari = ["sus", "stanga", "dreapta"], tipuri = k == 0 ? ["roi", "tunar"] : k == 1 ? ["roi", "tunar", "kamikaze"] : ["roi", "tunar", "kamikaze", "scutier"]
+        let forme = ["arc", "v", "unda", "cerc", "doua", "linie"], intrari = ["sus", "stanga", "dreapta"], noi = cat.inamici.filter { $0.dela > 4 && $0.dela <= nivel }.map(\.id), tipuri = k == 0 ? ["roi", "tunar"] : k == 1 ? ["roi", "tunar", "kamikaze"] : ["roi", "tunar", "kamikaze", "scutier"] + noi.prefix(k - 1)
         var ultima = ""
         for v in 0..<5 {
             // fiecare val: un corp principal de roi și una până la trei grupuri care îl completează
             let n = min(4, 1 + (k + v) / 2 + (z.unit() < 0.4 ? 1 : 0)); var tip = "roi"
             for q in 0..<n {
                 if q > 0 { repeat { tip = tipuri[z.below(tipuri.count)] } while tip == ultima && tipuri.count > 2 }; ultima = tip
-                let baza = tip == "roi" ? 10 + min(12, k * 2 + v) : tip == "tunar" ? 3 + min(4, (k + v) / 2) : tip == "kamikaze" ? 3 + min(6, (k + v) / 2) : 2 + min(4, k / 2), nr = max(2, baza + z.below(3) - 1)
+                let baza = tip == "roi" ? 10 + min(12, k * 2 + v) : tip == "tunar" ? 3 + min(4, (k + v) / 2) : tip == "kamikaze" ? 3 + min(6, (k + v) / 2) : 2 + min(tip == "reparator" ? 1 : 4, k / 2), nr = max(2, baza + z.below(3) - 1)
                 V.append(Val(tip: tip, nr: nr, forma: tip == "scutier" ? "linie" : forme[z.below(forme.count)], intrare: intrari[z.below(3)], dupa: 0, ritm: 0.09, y: [186.0, 190, 194, 202, 206][z.below(5)], plonjeu: max(0.9, 2.1 - 0.12 * g - 0.05 * Double(v)), pana: q == 0 ? min(10, k + v) : min(16, 7 + k))); grup.append(v)
             }
         }
         // o navă puternică întâlnește inamici ceva mai rezistenți, dar rămâne în avantaj
         let viata = (0.60 + 0.20 * g + 0.034 * g * g + 0.07 * pow(max(0, g - 4), 2)) * pow(max(1, putere), 0.90)
-        return (Nivel(nr: 1000 + k, nume: "Endless", valuri: V, boss: "straja", viata: viata, foc: 1.1, timp: 90), grup)
+        return (Nivel(nr: 1000 + k, nume: "Endless", valuri: V, boss: sef(k, samanta: samanta, nivel: nivel, cat: cat), viata: viata, foc: 1.1, timp: 90), grup)
+    }
+    /// Bossul sectorului: întâi forme simple, apoi evoluțiile lor; la fiecare al cincilea sector unul mare, dacă a fost întâlnit. Niciodată același de două ori la rând.
+    static func sef(_ k: Int, samanta: UInt64, nivel: Int, cat: Catalog) -> String {
+        let L = cat.niveluri.filter { $0.nr <= max(10, nivel) }.compactMap(\.boss).compactMap { id in cat.bosi.first { $0.id == id } }, mari = L.filter(\.major), mici = L.filter { !$0.major }
+        if k % 5 == 4, !mari.isEmpty { return mari[(k / 5 + Int(samanta % 97)) % mari.count].id }
+        // familiile vin pe rând, pornind dintr-un loc ales de sămânță; evoluția crește cu sectorul
+        let familii = mici.reduce(into: [String]()) { if !$0.contains($1.familie) { $0.append($1.familie) } }, f = familii[(k + Int(samanta % 89)) % familii.count], forme = mici.filter { $0.familie == f }
+        return forme[familii.count > 1 ? min(forme.count - 1, k / 2) : k % forme.count].id
     }
     /// Trei puteri diferite, dintre cele care mai pot fi alese; aceleași la reluarea rundei.
     public static func oferta(_ r: Runda) -> [Putere] {
@@ -97,7 +106,7 @@ extension Lupta {
     }
     private mutating func pregatesteRunda() { nava.scutReface = 0 }
     mutating func pornesteSector() {
-        guard let r = runda else { return }; let (n, g) = Endless.sector(r.sector, samanta: r.samanta, putere: putereInitiala); nivel = n; grupuri = g; valUrmator = 0; valDeAcum = 0; curat = true; boss = nil; nivelSchimbat()
+        guard let r = runda else { return }; let (n, g) = Endless.sector(r.sector, samanta: r.samanta, putere: putereInitiala, nivel: r.nivel, cat: cat); nivel = n; grupuri = g; valUrmator = 0; valDeAcum = 0; curat = true; boss = nil; nivelSchimbat()
     }
     /// Timpul întreg al rundei, cu tot cu sesiunile dinainte.
     public var timpRunda: Double { timpDinainte + timp }

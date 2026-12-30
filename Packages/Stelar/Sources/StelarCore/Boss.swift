@@ -1,104 +1,170 @@
 import Foundation
 
-/// Straja: un inel de pază cu două brațe-tun. Brațele se pot rupe; fiecare braț rupt scoate o rază din luptă.
+/// Un boss: un corp și piesele lui. O piesă ruptă nu mai trage, iar atacul ei dispare din luptă.
 public struct Boss: Sendable {
     public enum Pas: Sendable { case intra, lupta, mort }
     public let tip: TipBoss
     public var p = V2(Ecran.w / 2, 300), pp = V2(Ecran.w / 2, 300), pas = Pas.intra, t = 0.0, viata: Double, viataMax: Double, faza = 0
     public var arde = 0.0
-    public var brate = [0.0, 0.0], bratMax = 1.0, lovit = 99.0, bratLovit = [99.0, 99.0]
+    /// Viața pieselor, în ordinea din date; 0 = ruptă.
+    public var piese: [Double], pieseMax: [Double], lovit = 99.0, pieseLovit: [Double]
     public var atac = "", tAtac = 0.0, indice = 0, pauza = 1.2, gol = 104.0, salva = 0
     /// Deschiderea miezului, 0…1: crește când pregătește un atac.
     public var incarca = 0.0
-    public static let raza = 30.0, brat = V2(47, -8), razaBrat = 13.0
-    init(_ t: TipBoss, viata k: Double) { tip = t; viata = t.viata * k; viataMax = viata; bratMax = t.brat * k; brate = [bratMax, bratMax] }
-    public func pozBrat(_ i: Int) -> V2 { V2(p.x + (i == 0 ? -1 : 1) * Self.brat.x, p.y + Self.brat.y) }
-    func atins(_ q: V2) -> Bool {
-        guard pas == .lupta else { return false }
-        for i in 0..<2 where brate[i] > 0 { let b = pozBrat(i); if abs(q.x - b.x) < Self.razaBrat, abs(q.y - b.y) < 20 { return true } }
-        return (q - p).length < Self.raza
-    }
-    /// Unde taie bossul o rază verticală de la x, dacă îl atinge.
+    /// Locurile din care va porni focul și cât s-a încărcat anunțul, 0…1.
+    public var semne: [V2] = [], semn = 0.0
+    var amestec: [Int] = [], sens = 1.0
+    /// Cât din viață a pierdut de curând. O ultimată îl rănește serios, dar nu poate încheia singură lupta.
+    var soc = 0.0
+    init(_ t: TipBoss, viata k: Double) { tip = t; viata = t.viata * k; viataMax = viata; pieseMax = t.piese.map { $0.viata * k }; piese = pieseMax; pieseLovit = t.piese.map { _ in 99 } }
+    /// Ultima fază a unui boss major stinge lumina.
+    public var intuneric: Bool { pas == .lupta && tip.intuneric == true && faza == tip.faze.count - 1 }
+    /// Locul piesei față de corp; cele de pe orbită se rotesc.
+    public func loc(_ i: Int) -> V2 { let q = tip.piese[i]; guard let o = q.orbita else { return V2(q.x, q.y) }; let a = o[1] + o[2] * ceas; return V2(cos(a) * o[0], sin(a) * o[0] * 0.5 + q.y) }
+    /// Piesa este în spatele corpului.
+    public func inSpate(_ i: Int) -> Bool { tip.piese[i].orbita.map { sin($0[1] + $0[2] * ceas) > 0 } ?? false }
+    public func poz(_ i: Int) -> V2 { p + loc(i) }
+    public var ceas = 0.0
+    var intregi: Int { piese.reduce(0) { $0 + ($1 > 0 ? 1 : 0) } }
+    func piesa(_ q: V2, _ w: Double = 0) -> Int? { for i in piese.indices where piese[i] > 0 && !inSpate(i) { let b = poz(i), d = tip.piese[i]; if abs(q.x - b.x) < d.w + w, abs(q.y - b.y) < d.h { return i } }; return nil }
+    func atins(_ q: V2) -> Bool { pas == .lupta && (piesa(q) != nil || (q - p).length < tip.raza) }
+    /// Unde taie bossul o rază verticală de la x, dacă îl atinge: în cea mai de jos parte întâlnită.
     func raza(_ x: Double, _ w: Double) -> V2? {
-        guard pas == .lupta else { return nil }
-        for i in 0..<2 where brate[i] > 0 { let b = pozBrat(i); if abs(x - b.x) < Self.razaBrat + w * 0.6 { return V2(b.x, b.y - 12) } }
-        return abs(x - p.x) < Self.raza + w * 0.5 ? V2(clamp(x, p.x - 22, p.x + 22), p.y - 22) : nil
+        guard pas == .lupta else { return nil }; var r: V2?
+        for i in piese.indices where piese[i] > 0 && !inSpate(i) { let b = poz(i), d = tip.piese[i]; if abs(x - b.x) < d.w + w * 0.6 { let q = V2(b.x, b.y - d.h * 0.6); if r == nil || q.y < r!.y { r = q } } }
+        return r ?? (abs(x - p.x) < tip.raza + w * 0.5 ? V2(clamp(x, p.x - tip.raza * 0.73, p.x + tip.raza * 0.73), p.y - tip.raza * 0.73) : nil)
     }
+    var gura: V2 { V2(p.x, p.y - tip.raza * 0.8) }
 }
 
 extension Lupta {
     mutating func ranesteBoss(_ d: Double, _ at: V2) {
         guard boss != nil, boss!.pas == .lupta else { return }
-        for i in 0..<2 where boss!.brate[i] > 0 {
-            let b = boss!.pozBrat(i)
-            if abs(at.x - b.x) < Boss.razaBrat + 1 {
-                boss!.brate[i] -= d; boss!.bratLovit[i] = 0; evenimente.append(.lovit(at))
-                if boss!.brate[i] <= 0 { boss!.brate[i] = 0; inghet = max(inghet, 4); adaugaScor(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }
-                return
-            }
+        if let i = boss!.piesa(at, 1) {
+            let b = boss!.poz(i); boss!.piese[i] -= d; boss!.pieseLovit[i] = 0; evenimente.append(.lovit(at))
+            if boss!.piese[i] <= 0 { boss!.piese[i] = 0; inghet = max(inghet, 4); adaugaScor(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }
+            return
         }
-        boss!.viata -= d; boss!.lovit = 0; evenimente.append(.lovit(at))
+        let prag = runda == nil ? 0.15 : 0.4, parte = min(d / boss!.viataMax, runda == nil ? 0.25 : 1) / (1 + (boss!.soc / prag) * (boss!.soc / prag)); boss!.soc += parte
+        boss!.viata -= parte * boss!.viataMax; boss!.lovit = 0; evenimente.append(.lovit(at)); let n = boss!.tip.faze.count
         if boss!.viata <= 0 {
-            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); for i in coloane.indices { coloane[i].viu = false }
+            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; boss!.semne = []; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); for i in coloane.indices { coloane[i].viu = false }
+            for i in inamici.indices where inamici[i].viu { inamici[i].stare = .pleaca; inamici[i].t = 0; inamici[i].drum.0 = inamici[i].p }
             evenimente.append(.bossDistrus(boss!.p))
-        } else if boss!.faza == 0, boss!.viata < boss!.viataMax * 0.5 {
-            boss!.faza = 1; boss!.indice = 0; boss!.atac = ""; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); evenimente.append(.bossFaza(1))
+        } else if boss!.faza < n - 1, boss!.viata < boss!.viataMax * (1 - Double(boss!.faza + 1) / Double(n)) {
+            boss!.faza += 1; boss!.indice = 0; boss!.atac = ""; boss!.semne = []; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); for i in coloane.indices { coloane[i].viu = false }; evenimente.append(.bossFaza(boss!.faza))
         }
     }
+    /// Ajutoare chemate de boss: intră din părți și își găsesc un loc liber.
+    private mutating func cheama(_ tip: String, _ n: Int, _ de: V2) {
+        let t = cat.tip(tip), d = cat.inamici[t]; var k = 0, vii = 0; for e in inamici where e.viu { vii += 1 }; guard vii < 14 else { return }
+        for i in inamici.indices where !inamici[i].viu {
+            guard k < n else { break }; var e = Inamic(); let s = k % 2 == 0 ? 1.0 : -1.0; e.stare = .intra; e.tip = t; e.viata = d.viata * nivel.viata; e.viataMax = e.viata; e.scut = d.scut * nivel.viata; e.scutMax = e.scut; e.faza = Double(k) * 0.7; e.asteapta = Double(k) * 0.12; e.durata = 1.3; e.val = 90
+            e.loc = liber(V2(clamp(Ecran.w / 2 + s * (34 + Double(k / 2) * 22), 20, 188), 128)); e.drum = (de, V2(de.x + s * 60, de.y + 10), V2(e.loc.x + s * 14, e.loc.y + 34), e.loc); e.p = de; e.pp = de; e.foc = d.pauza * (0.5 + 0.7 * zar.unit()) / ritmFoc(); inamici[i] = e; k += 1
+        }
+    }
+    /// O coloană nouă; `brat` = piesa care o trimite, -1 = cade de sus.
+    private mutating func coloana(_ x: Double, brat: Int, latime: Double = 26, anunt: Double = 0.95, tine: Double = 0.55, vx: Double = 0) { for q in coloane.indices where !coloane[q].viu { coloane[q] = Coloana(viu: true, x: x, latime: latime, anunt: anunt, tine: tine, brat: brat, vx: vx); return } }
+
     mutating func pasBoss(_ dt: Double) {
-        guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.lovit += dt; b.bratLovit[0] += dt; b.bratLovit[1] += dt; defer { boss = b }
+        guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.ceas += dt; b.lovit += dt; b.soc *= exp(-dt / 2); for i in b.pieseLovit.indices { b.pieseLovit[i] += dt }; let sus = 174.0
         switch b.pas {
-        case .intra: b.p.y = mix(306, 174, Curba.iesire(b.t / 1.5)); if b.t > 1.6 { b.pas = .lupta; b.t = 0 }
+        case .intra:
+            let u = Curba.iesire(b.t / 1.5)
+            switch b.tip.intrare {
+            case "stanga": b.p = V2(mix(-90, Ecran.w / 2, u), mix(226, sus, Curba.lin(b.t / 1.5)))
+            case "dreapta": b.p = V2(mix(300, Ecran.w / 2, u), mix(214, sus, Curba.lin(b.t / 1.5)))
+            case "arc": let a = (1 - u) * 2.6; b.p = V2(Ecran.w / 2 + sin(a) * 120, sus + (1 - cos(a)) * 74)
+            default: b.p.y = mix(306, sus, u)
+            }
+            if b.t < 0.03 { b.pp = b.p }; if b.t > 1.6 { b.pas = .lupta; b.t = 0 }
         case .mort: b.p.y -= 5 * dt
         case .lupta:
-            let w = b.t * (b.faza == 0 ? 0.62 : 0.8); let want = V2(Ecran.w / 2 + sin(w) * 36 * min(1, b.t / 2), 174 + sin(w * 2) * 5)
+            let w = b.t * (0.62 + 0.16 * Double(b.faza)), want = V2(Ecran.w / 2 + sin(w) * b.tip.leagan * min(1, b.t / 2), sus + sin(w * 2) * 5)
             b.p = b.p + (want - b.p) * min(1, dt * 5)
-            guard faza == .lupta else { return }
-            if b.atac.isEmpty {
-                b.incarca = max(0, b.incarca - dt * 3); b.pauza -= dt
-                if b.pauza <= 0 {
-                    let l = b.tip.faze[b.faza]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0
-                    if b.atac == "lance", b.brate[0] <= 0, b.brate[1] <= 0 { b.atac = "evantai" }
-                    if b.atac == "perdea" { b.gol = clamp(nava.x + zar.range(-70, 70), 34, Ecran.w - 34) }
-                    evenimente.append(.bossPregateste(b.atac))
-                }
-                return
-            }
-            b.tAtac += dt; let t = b.tAtac; b.incarca = min(1, b.incarca + dt / 0.7); let gura = V2(b.p.x, b.p.y - 24)
-            func gata() { b.atac = ""; b.pauza = b.tip.pauze[b.faza] }
-            switch b.atac {
-            case "evantai":
-                let n = b.faza == 0 ? 3 : 4
-                if b.salva < n, t >= 0.75 + Double(b.salva) * 0.62 {
-                    let to = atan2(Ecran.navaY - gura.y, nava.x - gura.x), m = b.salva % 2 == 0 ? 5 : 4
-                    for i in 0..<m { let a = to + (Double(i) - Double(m - 1) / 2) * 0.29; trageInamic(gura, V2(cos(a), sin(a)) * 88) }
-                    b.salva += 1; evenimente.append(.focInamic(gura))
-                }
-                if t > 0.75 + Double(n) * 0.62 { gata() }
-            case "perdea":
-                // un rând de proiectile cu o poartă largă, arătată din timp
-                if b.salva < 2, t >= 0.9 + Double(b.salva) * 1.35 {
-                    if b.salva == 1 { b.gol = clamp(b.gol + (b.gol > Ecran.w / 2 ? -1 : 1) * 58, 34, Ecran.w - 34) }
-                    var x = 9.0; while x < Ecran.w { if abs(x - b.gol) > 27 { trageInamic(V2(x, 158 + sin(x * 0.05) * 5), V2(0, -72)) }; x += 19 }
-                    b.salva += 1; evenimente.append(.focInamic(gura))
-                }
-                if t > 2.9 { gata() }
-            case "lance":
-                let n = b.faza == 0 ? 2 : 3
-                if b.salva < n, t >= 0.25 + Double(b.salva) * 1.25 {
-                    let i = (b.salva + b.indice) % 2, k = b.brate[i] > 0 ? i : 1 - i
-                    if b.brate[k] > 0 { for q in coloane.indices where !coloane[q].viu { coloane[q] = Coloana(viu: true, x: clamp(nava.x, 24, Ecran.w - 24), brat: k); break } }
-                    b.salva += 1
-                }
-                if t > 0.4 + Double(n) * 1.25 + 0.7 { gata() }
-            default:
-                // spirală rară: două brațe care se rotesc încet
-                if t > 0.75, b.salva < 15, t >= 0.75 + Double(b.salva) * 0.2 {
-                    let a = -.pi / 2 + sin(Double(b.salva) * 0.42) * 1.05; trageInamic(gura, V2(cos(a), sin(a)) * 76); if b.salva % 3 == 0 { trageInamic(gura, V2(-cos(a), sin(a)) * 62, greu: true) }
-                    b.salva += 1; evenimente.append(.focInamic(gura))
-                }
-                if t > 4.1 { gata() }
-            }
+            if faza == .lupta { boss = b; ataca(dt); return }
         }
+        boss = b
+    }
+
+    /// Alege și duce la capăt atacurile. Fiecare anunță cel puțin 0,7 s și lasă un loc de scăpare mai lat decât nava.
+    private mutating func ataca(_ dt: Double) {
+        var b = boss!; defer { boss = b }; let fz = b.faza, iute = 1 / max(0.7, min(2.2, ritmFoc() / 1.1))
+        if b.atac.isEmpty {
+            b.incarca = max(0, b.incarca - dt * 3); b.pauza -= dt; guard b.pauza <= 0 else { return }
+            let l = b.tip.faze[fz]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0; b.semne = []; b.semn = 0; b.sens = nava.x > Ecran.w / 2 ? 1 : -1
+            // atacul unei piese rupte este înlocuit cu cel mai simplu
+            let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
+            if b.atac == "perdea" { b.gol = clamp(nava.x + zar.range(-70, 70), 34, Ecran.w - 34) }
+            if b.atac == "ploaie" { b.amestec = Array(0..<11); for i in stride(from: 10, to: 0, by: -1) { b.amestec.swapAt(i, zar.below(i + 1)) } }
+            evenimente.append(.bossPregateste(b.atac)); return
+        }
+        b.tAtac += dt; let t = b.tAtac; b.incarca = min(1, b.incarca + dt / 0.7); let gura = b.gura; var foc = false
+        func vie(_ de: Int) -> Int? { let v = b.tip.piese.indices.filter { b.piese[$0] > 0 && (b.tip.piese[$0].atac == b.atac) }; return v.isEmpty ? nil : v[de % v.count] }
+        func gata() { b.atac = ""; b.semne = []; b.pauza = b.tip.pauze[fz] * iute }
+        switch b.atac {
+        case "perdea":
+            // un rând de proiectile cu o poartă largă, arătată din timp
+            let start = b.salva == 0 ? 0.0 : 1.35, u = (t - start) / 0.9; b.semn = clamp(u, 0, 1)
+            if b.salva < 2, u > 0, b.semne.isEmpty { if b.salva == 1 { b.gol = clamp(b.gol + (b.gol > Ecran.w / 2 ? -1 : 1) * 58, 34, Ecran.w - 34) }; var x = 9.0; while x < Ecran.w { if abs(x - b.gol) > 27 { b.semne.append(V2(x, 158 + sin(x * 0.05) * 5)) }; x += 19 } }
+            if b.salva < 2, u >= 1 { for q in b.semne { trageInamic(q, V2(0, -72)) }; b.semne = []; b.salva += 1; foc = true }
+            if t > 2.9 { gata() }
+        case "lance":
+            let n = 2 + min(1, fz)
+            if b.salva < n, t >= 0.25 + Double(b.salva) * 1.25 { if let k = vie(b.salva + b.indice) { coloana(clamp(nava.x, 24, Ecran.w - 24), brat: k) }; b.salva += 1 }
+            if t > 0.4 + Double(n) * 1.25 + 0.7 { gata() }
+        case "spirala":
+            // spirală rară: două brațe care se rotesc încet
+            if t > 0.75, b.salva < 15, t >= 0.75 + Double(b.salva) * 0.2 {
+                let a = -.pi / 2 + sin(Double(b.salva) * 0.42) * 1.05; trageInamic(gura, V2(cos(a), sin(a)) * 76); if b.salva % 3 == 0 { trageInamic(gura, V2(-cos(a), sin(a)) * 62, greu: true) }
+                b.salva += 1; foc = true
+            }
+            if t > 4.1 { gata() }
+        case "inel":
+            // inele care se lărgesc; între două proiectile rămân 55 de puncte la nivelul navei
+            let n = 2 + min(1, fz); if b.salva < n, t >= 0.8 + Double(b.salva) * 1.05 { let o = Double(b.salva) * 0.24 + b.sens * 0.1; for k in 0..<13 { let a = o + Double(k) / 13 * 2 * .pi; if sin(a) < 0.15 { trageInamic(b.p + V2(cos(a), sin(a)) * (b.tip.raza * 0.7), V2(cos(a), sin(a)) * 62) } }; b.salva += 1; foc = true }
+            if t > 0.8 + Double(n) * 1.05 { gata() }
+        case "ploaie":
+            // picături grele, câte una, pe coloane arătate cu 0,7 s înainte
+            let n = min(11, 8 + fz * 2), pas = 0.27; b.semne.removeAll(keepingCapacity: true); for k in b.salva..<n where t >= Double(k) * pas { b.semne.append(V2(14 + Double(b.amestec[k]) * 18, 214)) }; b.semn = 0.75
+            if b.salva < n, t >= 0.75 + Double(b.salva) * pas { trageInamic(V2(14 + Double(b.amestec[b.salva]) * 18, 214), V2(0, -92), greu: true); b.salva += 1; foc = true }
+            if b.salva >= n, t > 0.9 + Double(n) * pas { gata() }
+        case "culoar":
+            // două șiruri care lasă între ele un drum șerpuit, lat de 60 de puncte
+            func mijloc(_ k: Int) -> Double { let s = b.gol + sin(Double(k) * 0.5) * 34 * b.sens; return clamp(s, 40, Ecran.w - 40) }
+            if b.salva == 0 { if b.semne.isEmpty { b.gol = clamp(nava.x, 62, Ecran.w - 62) }; let c = mijloc(0); b.semne = [V2(c - 30, 160), V2(c + 30, 160), V2(c - 52, 160), V2(c + 52, 160)]; b.semn = clamp(t / 0.85, 0, 1) }
+            if b.salva < 9, t >= 0.85 + Double(b.salva) * 0.34 { let c = mijloc(b.salva); for q in [-30.0, 30] { trageInamic(V2(c + q, 160), V2(0, -84)) }; if b.salva % 3 == 0 { for q in [-52.0, 52] where c + q > 6 && c + q < Ecran.w - 6 { trageInamic(V2(c + q, 160), V2(0, -84)) } }; b.salva += 1; b.semne = []; foc = true }
+            if t > 4.4 { gata() }
+        case "rachete":
+            // vin după navă o secundă și jumătate, apoi zboară drept
+            let n = 2 + min(2, fz); if b.salva < n, t >= 0.8 + Double(b.salva) * 0.55 { let o = vie(b.salva).map { b.poz($0) } ?? gura, s = b.salva % 2 == 0 ? 1.0 : -1.0; trageInamic(o, V2(s * 40, -56), greu: true, ghid: 1.5); b.salva += 1; foc = true }
+            if t > 0.9 + Double(n) * 0.55 + 0.9 { gata() }
+        case "matura":
+            // o rază care mătură ecranul dinspre partea navei și se oprește înainte de capăt
+            if b.salva == 0 { b.salva = 1; let s = b.sens; coloana(s > 0 ? 196 : 12, brat: vie(0) ?? -1, latime: 22, anunt: 1.15, tine: 2.1, vx: -s * 62) }
+            if t > 3.7 { gata() }
+        case "poarta":
+            // două raze de o parte și de alta, apoi una exact între ele
+            let x = b.gol; if b.salva == 0 { b.salva = 1; b.gol = clamp(nava.x, 58, Ecran.w - 58); for s in [-1.0, 1] { coloana(b.gol + s * 36, brat: vie(s < 0 ? 0 : 1) ?? -1, latime: 24, anunt: 0.95, tine: 0.6) } }
+            if b.salva == 1, t >= 1.35 { b.salva = 2; coloana(x, brat: vie(0) ?? -1, latime: 24, anunt: 0.95, tine: 0.5) }
+            if t > 3.1 { gata() }
+        case "fulgere":
+            // trei coloane, apoi celelalte două: treci dintr-un gol în altul
+            if b.salva == 0 { b.salva = 1; for x in [28.0, 104, 180] { coloana(x, brat: -1, latime: 24, anunt: 1.0, tine: 0.4) } }
+            if b.salva == 1, t >= 1.5 { b.salva = 2; for x in [66.0, 142] { coloana(x, brat: -1, latime: 28, anunt: 1.0, tine: 0.4) } }
+            if fz > 1, b.salva == 2, t >= 3.0 { b.salva = 3; for x in [28.0, 104, 180] { coloana(x, brat: -1, latime: 24, anunt: 1.0, tine: 0.4) } }
+            if t > (fz > 1 ? 4.7 : 3.2) { gata() }
+        case "roiuri": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("roi", 4 + fz * 2, b.p); evenimente.append(.focInamic(gura)) }; if t > 1.7 { gata() }
+        case "mine": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("mina", 3 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.6 { gata() }
+        default:
+            let n = 3 + min(1, fz)
+            if b.salva < n, t >= 0.75 + Double(b.salva) * 0.62 {
+                let to = atan2(Ecran.navaY - gura.y, nava.x - gura.x), m = b.salva % 2 == 0 ? 5 : 4
+                for i in 0..<m { let a = to + (Double(i) - Double(m - 1) / 2) * 0.29; trageInamic(gura, V2(cos(a), sin(a)) * 88) }
+                b.salva += 1; foc = true
+            }
+            if t > 0.75 + Double(n) * 0.62 { gata() }
+        }
+        if foc { evenimente.append(.focInamic(gura)) }
     }
 }

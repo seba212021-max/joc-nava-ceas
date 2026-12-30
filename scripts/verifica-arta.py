@@ -30,6 +30,18 @@ for t in json.load(open('Packages/Stelar/Sources/StelarCore/Resources/date/trofe
         f = A + f"Arta/nava_trofeu_{t['id']}.json"
         if not os.path.exists(f): rau.append(f"lipsește trofeul {t['id']}")
         else: tabel(json.load(open(f)), 'nava_trofeu_' + t['id'])
+D = 'Packages/Stelar/Sources/StelarCore/Resources/date/'; B = json.load(open(D + 'bosi.json'))
+for fam in sorted({b['familie'] for b in B}):
+    f = A + f'Arta/sef_{fam}.json'
+    if not os.path.exists(f): rau.append(f'lipsește pagina bossului {fam}'); continue
+    N = json.load(open(f)); tabel(N, 'sef_' + fam)
+    if sum(k.startswith('corp.') for k in N['cadre']) != 8: rau.append(f'{fam}: corpul nu are 8 cadre')
+    for b in B:
+        for p in b['piese'] if b['familie'] == fam else []:
+            if p['cadru'] not in N['cadre']: rau.append(f"{b['id']}: lipsește piesa {p['cadru']}")
+            if 'orbita' not in p and p['cadru'] + '_x' not in N['cadre']: rau.append(f"{b['id']}: lipsește piesa ruptă {p['cadru']}")
+for e in json.load(open(D + 'inamici.json')):
+    if e['id'] + '.0' not in J['cadre']: rau.append(f"lipsește inamicul {e['id']}")
 for a, b in S.items():
     if sorted(b) != list(range(len(b))): rau.append(f'secvența {a} are goluri')
 cod = ''.join(open(os.path.join(d, f)).read() for d, _, F in os.walk('Packages/Stelar/Sources') for f in F if f.endswith('.swift'))

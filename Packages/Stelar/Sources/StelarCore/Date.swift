@@ -4,11 +4,11 @@ public struct TipInamic: Codable, Sendable {
     public let id, nume: String, viata, raza, scor, greutate: Double
     /// Tiparul de foc: `nimic`, `tinta`, `trei`. `pauza` = secunde între salve, `viteza` = puncte pe secundă.
     public let foc: String, pauza, viteza: Double
-    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`.
+    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`, `mina`, `reparator`, `teleportat`, `divizor`. `dela` = nivelul de la care apare.
     public let fel: String
-    public let scut: Double
+    public let scut: Double, dela: Int
 }
-public struct Val: Codable, Sendable {
+public struct Val: Codable, Equatable, Sendable {
     public let tip: String, nr: Int, forma, intrare: String
     /// Secunde după valul dinainte (0 = când acela s-a terminat) și ritmul de intrare.
     public let dupa, ritm: Double
@@ -16,9 +16,16 @@ public struct Val: Codable, Sendable {
     public let plonjeu: Double
     /// Câți inamici mai pot fi pe ecran când pornește valul; fără valoare = niciunul.
     public let pana: Int?
+    public init(tip: String, nr: Int, forma: String, intrare: String, dupa: Double = 0, ritm: Double = 0.09, y: Double, plonjeu: Double, pana: Int?) { self.tip = tip; self.nr = nr; self.forma = forma; self.intrare = intrare; self.dupa = dupa; self.ritm = ritm; self.y = y; self.plonjeu = plonjeu; self.pana = pana }
 }
-public struct Nivel: Codable, Sendable { public let nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double }
-public struct TipBoss: Codable, Sendable { public let id, nume: String, viata, brat: Double, faze: [[String]], pauze: [Double] }
+/// `viata` și `foc` = de câte ori sunt mai rezistenți și mai iuți la tragere inamicii față de nivelul 1; `prada` = monede în plus (nivelul de respiro de după boss).
+public struct Nivel: Codable, Sendable { public let nr: Int, nume: String; public var valuri: [Val]; public let boss: String?; public var viata: Double, foc: Double, timp: Double, prada: Double?
+    public init(nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double, prada: Double? = nil) { self.nr = nr; self.nume = nume; self.valuri = valuri; self.boss = boss; self.viata = viata; self.foc = foc; self.timp = timp; self.prada = prada }
+}
+/// O piesă de boss: locul față de corp, jumătățile zonei de lovire, viața și atacul pe care îl duce. `orbita` = raza, unghiul de pornire, viteza.
+public struct TipPiesa: Codable, Sendable { public let cadru: String, x, y, w, h, viata: Double, atac: String?, orbita: [Double]?, dy, dyRupt: Double? }
+/// `familie` = pagina cu imagini, comună evoluțiilor; `faze` = atacurile fiecărei faze, `leagan` = cât se plimbă în lateral.
+public struct TipBoss: Codable, Sendable { public let id, nume, familie: String, major: Bool, viata, raza, leagan: Double, intrare: String, piese: [TipPiesa], faze: [[String]], pauze: [Double], intuneric: Bool?, dy: Double? }
 public struct TipNava: Codable, Sendable { public let id, nume, particularitate: String, damage, atac: Double, viata, pret: Int, nivel: Int?, gata: Bool
     /// Culoarea luminilor și cât se retrag țevile la o salvă.
     public let culoare: [Float], recul: Double
@@ -33,6 +40,9 @@ public struct Trofeu: Codable, Sendable { public let id, nume: String, timp, dis
 public struct Catalog: Sendable {
     public let inamici: [TipInamic], niveluri: [Nivel], bosi: [TipBoss], nave: [TipNava], arme: [TipArma], ultimate: [TipUltimata], trofee: [Trofeu], vopsele: [Stil], cozi: [Stil]
     public static let comun = Catalog()
+    /// Același catalog, cu alte niveluri; pentru calibrare.
+    public func cu(niveluri n: [Nivel]) -> Catalog { Catalog(self, n) }
+    private init(_ c: Catalog, _ n: [Nivel]) { inamici = c.inamici; niveluri = n; bosi = c.bosi; nave = c.nave; arme = c.arme; ultimate = c.ultimate; trofee = c.trofee; vopsele = c.vopsele; cozi = c.cozi }
     init() {
         func load<T: Decodable>(_ n: String) -> T {
             guard let u = Bundle.module.url(forResource: n, withExtension: "json", subdirectory: "date"), let d = try? Data(contentsOf: u) else { fatalError("Lipsește \(n).json") }

@@ -56,7 +56,7 @@ extension Lupta {
             var best = 1e9, k = -1
             for i in inamici.indices where inamici[i].expus && folosit & (1 << UInt64(i)) == 0 { let q = inamici[i].p - p; if pas == 0 ? (abs(q.x) < 34 + q.y * 0.12 && q.y > 0) : q.length < raza, q.length + abs(q.x) < best { best = q.length + abs(q.x); k = i } }
             if k < 0 {
-                if pas == 0, let b = boss, let at = b.raza(nava.x, 24) { evenimente.append(.arc(p, at)); ranesteBoss(d * 1.35, at) } else if pas == 0 { evenimente.append(.arc(p, V2(p.x, p.y + 46))) }
+                if pas == 0, let b = boss, let at = b.raza(nava.x, 24) { evenimente.append(.arc(p, at)); ranesteBoss(d * 1.7, at) } else if pas == 0 { evenimente.append(.arc(p, V2(p.x, p.y + 46))) }
                 return
             }
             folosit |= 1 << UInt64(k); let q = inamici[k].p; evenimente.append(.arc(p, q)); if pas == 0, fel == .ecou { tineMinte(Glont(viu: true, p: p0, v: (q - p0).unit * 430, fel: .impuls, dmg: forta * 1.6)) }; raneste(k, forta, q); if pas == 0 { dupaLovitura(Glont(p: q, fel: .arc, dmg: forta), k, q) }; p = q; forta *= 0.8; raza = 52
@@ -96,7 +96,7 @@ extension Lupta {
             g.p = g.p + g.v * dt; let p = g.p; trageri[i] = g
             if p.y > Ecran.h + 8 || p.y < -20 || p.x < -14 || p.x > Ecran.w + 14 { trageri[i].viu = false; continue }
             if g.lovite & (1 << 63) == 0, let b = boss, b.atins(p) {
-                if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.7, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 2.2 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }
+                if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.9, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 3.6 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }
                 dupaBoss(g, p); if !trece { continue }
             }
             for j in inamici.indices where inamici[j].expus && g.lovite & (1 << UInt64(j)) == 0 {

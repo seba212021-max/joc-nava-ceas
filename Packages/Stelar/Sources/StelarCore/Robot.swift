@@ -24,7 +24,9 @@ public struct Robot: Sendable {
             let t = (g.p.y - y) / -g.v.y; guard t > -0.12, t < orizont + 0.6 else { continue }
             let q = abs(g.p.x + g.v.x * t - loc(max(0, t))); if q < 12 { d += (q < 8 ? 60 : 9) / (0.35 + max(0, t)) }
         }
-        for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 8 { d += 150 } }
+        for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 8 { d += 150 }
+            // raza care se mișcă: tot drumul pe care îl mai are de făcut este periculos
+            if c.vx != 0 { let capat = c.x + c.vx * (c.anunt + c.tine - max(c.t, c.anunt)); if x > min(c.x, capat) - 24, x < max(c.x, capat) + 24 { d += 40 + abs(x - capat) * 0.4 } } }
         for e in l.inamici where e.viu {
             guard e.stare == .plonjeaza || e.stare == .atac || (e.stare == .tinteste && l.cat.inamici[e.tip].fel == "kamikaze" && e.t > Self.reactie) else { continue }
             if e.stare == .plonjeaza, e.t / e.durata > 0.6 { continue }
@@ -42,7 +44,7 @@ public struct Robot: Sendable {
             while x <= Ecran.w - Ecran.margine {
                 var c = pericol(l, x, x0) + abs(x - x0) * 0.012
                 var tinteste = 40.0; for e in l.inamici where e.expus && e.p.y > 80 { tinteste = min(tinteste, abs(e.p.x + (e.p.x - e.pp.x) * 18 - x) + (Ecran.h - e.p.y) * 0.03) }
-                if let b = l.boss, b.pas == .lupta { tinteste = min(tinteste, max(0, abs(b.p.x - x) - 20)); for i in 0..<2 where b.brate[i] > 0 { tinteste = min(tinteste, max(0, abs(b.pozBrat(i).x - x) - 8)) } }
+                if let b = l.boss, b.pas == .lupta { tinteste = min(tinteste, max(0, abs(b.p.x - x) - 20)); for i in b.piese.indices where b.piese[i] > 0 && !b.inSpate(i) { tinteste = min(tinteste, max(0, abs(b.poz(i).x - x) - 8)) } }
                 for q in l.prada where q.viu && q.p.y < 150 { tinteste = min(tinteste, abs(q.p.x - x) * 0.8 + (q.bonus == nil ? 4 : 0)) }
                 c += tinteste * 0.12; if c < best { best = c; bx = x }; x += 4
             }
@@ -63,8 +65,8 @@ public struct Robot: Sendable {
         var l = Lupta(runda: Runda(samanta: s, echipare: e, nivel: n)), r = Robot(f, seed: s), z = Zar(s &+ 9)
         while l.faza != .infrangere, l.timp < 1500 { let a = r.pas(l); l.muta(a.dx); if a.atinge { l.atinge() }; if l.faza == .alegere { l.alege(z.below(3)) }; l.pas(); l.evenimente.removeAll(keepingCapacity: true) }; return l
     }
-    public static func joaca(nivel: Int, _ f: Fel, seed: UInt64 = 1, echipare: Echipare = Echipare(), limita: Double = 200, fiecare: ((Lupta) -> Void)? = nil) -> Rezultat {
-        var l = Lupta(nivel: nivel, echipare: echipare, seed: seed &* 131 &+ UInt64(nivel)), r = Robot(f, seed: seed)
+    public static func joaca(nivel: Int, _ f: Fel, seed: UInt64 = 1, echipare: Echipare = Echipare(), limita: Double = 200, cat: Catalog = .comun, fiecare: ((Lupta) -> Void)? = nil) -> Rezultat {
+        var l = Lupta(nivel: nivel, echipare: echipare, cat: cat, seed: seed &* 131 &+ UInt64(nivel)), r = Robot(f, seed: seed)
         while l.timp < limita {
             let a = r.pas(l); l.muta(a.dx); if a.atinge { l.atinge() }; l.pas(); fiecare?(l); l.evenimente.removeAll(keepingCapacity: true)
             if l.faza == .victorie || l.faza == .infrangere { break }

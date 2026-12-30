@@ -72,6 +72,38 @@ def scutier(M, r):
         plate("br", [(s * .16, .22), (s * .58, .10), (s * .60, -.02), (s * .16, .04)], -.03, .06, M["otel"], r, bevel=.02); tube("mot", [(.36, .06), (.50, .075), (.54, .06), (.52, .02)], M["negru"], r, (s * .12, 0, .02), m=18)
 
 
+def mina(M, r, u=0):
+    """Mină: sferă blindată cu opt coarne și un brâu care clipește."""
+    ball("c", .34, (0, 0, 0), M["negru"], r); tube("br", [(-.06, .335), (-.05, .37), (.05, .37), (.06, .335)], M["carm"], r, axis="Z", m=40); ball("lum", .15, (0, 0, .27), M["roz2"], r, (1, 1, .6)); tube("in", [(.24, .23), (.30, .24), (.31, .19), (.26, .17)], M["otel"], r, axis="Z", m=36, cap=False)
+    for k in range(8):
+        g = empty("g", r); g.rotation_euler = (0, 0, math.radians(45 * k)); tube("cn", [(.30, .085), (.42, .07), (.44, .045), (.60, .012)], M["otel"] if k % 2 else M["carm"], g, axis="X", m=16)
+        if k % 2: ball("vf", .035, (.60, 0, 0), M["roz"], g)
+
+
+def reparator(M, r):
+    """Reparator: cadru deschis, cu patru brațe subțiri și un emițător în mijloc."""
+    for k in range(4):
+        g = empty("g", r); g.rotation_euler = (0, 0, math.radians(90 * k + 45)); plate("b", [(.16, -.06), (.50, -.045), (.62, .02), (.50, .06), (.16, .06)], -.05, .06, M["graf"], g, bevel=.02, top=.9); tube("m", [(-.07, .12), (.06, .14), (.10, .10), (.11, .03)], M["carm"], g, (.60, 0, 0), axis="Z", m=26); ball("l", .055, (.60, 0, .10), M["roz2"], g, (1, 1, .6))
+    tube("c", [(-.10, .22), (.06, .25), (.13, .20), (.15, .12)], M["negru"], r, axis="Z", m=36)
+    for a in (0, 90): g = empty("g", r); g.rotation_euler = (0, 0, math.radians(a)); plate("x", [(-.17, -.05), (.17, -.05), (.17, .05), (-.17, .05)], .14, .185, M["roz2"], g, bevel=.01)
+
+
+def teleportat(M, r):
+    """Teleportat: un ac de cristal prins între două semiluni desfăcute."""
+    plate("ac", [(0, .54), (.13, .12), (.09, -.10), (0, -.60), (-.09, -.10), (-.13, .12)], -.07, .13, M["roz"], r, bevel=.03, top=.7); plate("ac2", [(0, .30), (.05, .08), (0, -.30), (-.05, .08)], .12, .16, M["roz2"], r, bevel=.01)
+    for s in (-1, 1):
+        L = [math.radians(-62 + 124 * k / 10) for k in range(11)]; plate("sl", [(s * (.10 + .46 * math.cos(a)), .50 * math.sin(a)) for a in L] + [(s * (.13 + .27 * math.cos(a)), .44 * math.sin(a)) for a in reversed(L)], -.06, .08, M["negru"], r, bevel=.025, top=.93)
+        plate("sv", [(s * .30, .40), (s * .46, .66), (s * .42, .34)], -.03, .07, M["carm"], r, bevel=.015); plate("sj", [(s * .30, -.40), (s * .46, -.70), (s * .42, -.34)], -.03, .07, M["carm"], r, bevel=.015); plate("l", [(s * .44, .16), (s * .485, .10), (s * .485, -.10), (s * .44, -.16)], .075, .095, M["roz"], r, bevel=.004)
+
+
+def divizor(M, r):
+    """Divizor: două jumătăți blindate, ținute împreună de o cusătură aprinsă."""
+    for s in (-1, 1):
+        body("j", [(-.44, .06, .06, 0), (-.28, .20, .18, 0), (.08, .25, .22, 0), (.34, .16, .14, 0), (.44, .05, .05, 0)], M["graf"], r, n=22, m=30).location = (s * .27, 0, 0)
+        plate("p", [(s * .16, .26), (s * .42, .20), (s * .46, -.06), (s * .34, -.24), (s * .18, -.16)], .13, .24, M["carm"], r, bevel=.03, top=.85); plate("a", [(s * .46, .16), (s * .72, .34), (s * .66, .02), (s * .48, -.08)], -.04, .06, M["otel"], r, bevel=.02); ball("o", .06, (s * .27, -.26, .14), M["roz2"], r); tube("m", [(.36, .07), (.48, .09), (.52, .07), (.50, .02)], M["negru"], r, (s * .27, 0, 0), m=18)
+    for k in range(4): y = .24 - k * .17; plate("c", [(-.09, y + .035), (.09, y + .035), (.09, y - .035), (-.09, y - .035)], .04, .19, M["roz2"] if k % 2 else M["roz"], r, bevel=.01)
+
+
 def boss_corp(M, r, op):
     """Miezul Strajei: carcasă cu șase petale care descoperă un miez de plasmă."""
     tube("baza", [(-.16, .80), (-.10, .92), (.04, .94), (.12, .84), (.15, .66), (.10, .56)], M["graf"], r, axis="Z", m=72)
@@ -128,6 +160,48 @@ def statie(r):
     for k in range(6): plate("gx", [(-.22, -.55 - k * .3), (.22, -.55 - k * .3), (.22, -.62 - k * .3), (-.22, -.62 - k * .3)], -.04, .10, alb, r, bevel=.01)
 
 
+def piatra(nume, a, b, sc):
+    """Rocă: două tonuri, cratere și praf; relieful vine din aceeași hartă."""
+    n = N(nume); o = n("ShaderNodeTexCoord").outputs["Object"]; f = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 2.2 * sc, "Detail": 9.0, "Roughness": .62}).outputs[0]
+    v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 2.6 * sc}).outputs[0]; v2 = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 6.5 * sc}).outputs[0]
+    cr = n.math("ADD", n.ramp(v, [(.0, .0), (.22, .25), (.30, 1.0), (.42, .72)]), n.math("MULTIPLY", n.ramp(v2, [(.0, .0), (.24, .4), (.32, 1.0), (.44, .75)]), .45)); h = n.math("ADD", n.math("MULTIPLY", f, .8), n.math("MULTIPLY", cr, .5))
+    c = n.mix(n.ramp(f, [(.38, 0.0), (.62, 1.0)]), lin(a), lin(b)); c = n.mix(n.math("MULTIPLY", n.ramp(cr, [(.4, 1.0), (.95, 0.0)]), .45), c, (0.01, .01, .014, 1)); bp = n("ShaderNodeBump", {"Height": h, "Strength": .9, "Distance": .10}).outputs[0]
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .92, "Normal": bp}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .02}, aov_name="Metal"); return n.m
+
+
+def luna(r): ball("l", 1.72, (0, 0, 0), piatra("lu", "#8d929e", "#c9ccd2", .55), r, seg=96)
+
+
+def asteroid(r, k):
+    import random; from mathutils import noise; q = random.Random(20 + k); o = ball("a", .62, (0, 0, 0), piatra("as", ["#4d4650", "#5c5048", "#3f4552", "#574a56"][k % 4], ["#8a7f86", "#97836f", "#79808f", "#94808c"][k % 4], 1.3), r, seg=72); d = Vector((q.uniform(0, 9), q.uniform(0, 9), k * 3.1))
+    for v in o.data.vertices: u = v.co.normalized(); v.co = u * .62 * (1 + .55 * noise.noise(u * 1.3 + d) + .18 * noise.noise(u * 3.4 + d))
+    o.scale = (q.uniform(.9, 1.25), q.uniform(.7, 1.0), .85); o.rotation_euler = (0, 0, q.uniform(0, 3))
+
+
+def santier(r):
+    """Șantier orbital: o carenă pe jumătate construită, prinsă între două schele cu reflectoare."""
+    alb = hull("st", "#8f9aad", metal=.6, rough=.32, panel=.20, wear=.35); neg = hull("sn", "#232936", metal=.8, rough=.36, panel=.14, wear=.5); lum = glow("sl", "#ffd9a0", 2.4); alba = glow("sb", "#6fd8ff", 2.2)
+    body("nava", [(-1.9, .10, .08, 0), (-1.3, .42, .26, 0), (-.2, .56, .32, 0), (.7, .52, .30, 0)], alb, r, n=30, m=40, e=2.6)
+    for k in range(5): y = .85 + k * .26; tube("c", [(-.03, .46 - k * .05), (-.03, .50 - k * .05), (.03, .50 - k * .05), (.03, .46 - k * .05)], neg, r, (0, y, 0), m=36, cap=False)
+    for k in (-1, 0, 1): plate("lj", [(k * .34 - .03, .6), (k * .34 + .03, .6), (k * .22 + .03, 1.95), (k * .22 - .03, 1.95)], .0, .06, neg, r, bevel=.01)
+    for s in (-1, 1):
+        plate("sc", [(s * .86, -2.0), (s * 1.02, -2.0), (s * 1.02, 2.1), (s * .86, 2.1)], -.10, .12, neg, r, bevel=.02)
+        for k in range(7):
+            y = -1.7 + k * .6; plate("br", [(s * .50, y - .04), (s * .88, y - .06), (s * .88, y + .06), (s * .50, y + .04)], .02, .10, alb if k % 2 else neg, r, bevel=.01); plate("l", [(s * .90, y - .05), (s * .98, y - .05), (s * .98, y + .05), (s * .90, y + .05)], .12, .14, lum if k % 3 else alba, r, bevel=.003)
+        plate("mac", [(s * 1.02, .3), (s * 1.62, .22), (s * 1.62, .10), (s * 1.02, .06)], -.04, .06, alb, r, bevel=.015); plate("cab", [(s * 1.5, .30), (s * 1.74, .30), (s * 1.74, .0), (s * 1.5, .0)], -.08, .10, neg, r, bevel=.02)
+
+
+def epava(r):
+    """Bucată ruptă dintr-o stație: trei module de inel, grinzi îndoite și cabluri."""
+    alb = hull("st", "#7f8796", metal=.55, rough=.4, panel=.22, wear=.6); neg = hull("sn", "#1d212a", metal=.8, rough=.4, panel=.14, wear=.6); lum = glow("sl", "#ff9a4a", 1.6); R0 = 2.6
+    for k in range(-3, 3):
+        a = math.radians(9 * k + 2 * math.sin(k * 7)); g = empty("g", r, (0, -R0, 0)); g.rotation_euler = (0, 0, a); d = .05 * math.sin(k * 5)
+        plate("m", [(-.19, R0 - .30 + d), (.19, R0 - .30), (.20, R0 + .30 - d), (-.20, R0 + .26)] if k not in (-3, 2) else [(-.19, R0 - .30), (.10, R0 - .24), (.02, R0), (.16, R0 + .20), (-.20, R0 + .28)], -.17, .17, alb if k % 2 else neg, g, bevel=.035, top=.92)
+        if k in (-1, 1): plate("f", [(-.10, R0 + .06), (.10, R0 + .06), (.10, R0 + .11), (-.10, R0 + .11)], .165, .185, lum, g, bevel=.003)
+    for k, (x, y, a, l) in enumerate([(-.5, -.3, 1.2, .9), (.1, -.5, 1.9, 1.1), (.6, -.35, 1.6, .7), (1.05, .1, .3, .5), (-1.15, .15, 2.8, .6)]):
+        dx, dy = math.cos(a) * l * (1 if k > 2 else -1), math.sin(a) * l * (1 if k > 2 else -1); nx, ny = -dy / l * .035, dx / l * .035; plate("gr", [(x + nx, y + ny), (x + dx + nx, y + dy + ny), (x + dx - nx, y + dy - ny), (x - nx, y - ny)], -.05, .03, neg, r, bevel=.01)
+
+
 def ciob(M, r, k):
     import random; q = random.Random(k); n = q.randint(4, 6); P = [(math.cos(2 * math.pi * i / n) * q.uniform(.10, .26), math.sin(2 * math.pi * i / n) * q.uniform(.06, .22)) for i in range(n)]
     plate("c", P, -.03, .04, M[["graf", "carm", "graf", "otel"][k % 4]], r, bevel=.012, top=.9)
@@ -166,6 +240,13 @@ def job(name):
     if name == "tunar": banks("tunar", 60, 52, tunar, 7, 26)
     if name == "kamikaze": banks("kamikaze", 40, 60, kamikaze, 9, 60)
     if name == "scutier": banks("scutier", 64, 52, scutier, 7, 26)
+    if name == "reparator": banks("reparator", 60, 60, reparator, 7, 26)
+    if name == "teleportat": banks("teleportat", 48, 56, teleportat, 9, 60)
+    if name == "divizor": banks("divizor", 60, 48, divizor, 7, 30)
+    if name == "mina":
+        for k in range(6):
+            def go(k=k): r = empty("r"); q = empty("q", r); mina(mats(), q); r.rotation_euler = (math.radians(14), math.radians(10), 0); q.rotation_euler = (0, 0, math.radians(15 * k))
+            J.append((f"mina.{k}", 48, 48, go))
     if name == "boss":
         for k in range(8): J.append((f"straja.{k}", 92, 96, lambda k=k: boss_corp(mats(), empty("r"), k / 7)))
         for s, n in ((-1, "st"), (1, "dr")):
@@ -173,6 +254,9 @@ def job(name):
     if name == "decor":
         J.append(("satelit", 124, 60, lambda: satelit(empty("r")))); J.append(("statie", 224, 120, lambda: statie(empty("r"))))
         for k in range(8): J.append((f"ciob.{k}", 24, 24, lambda k=k: ciob(mats(), empty("r"), k)))
+    if name == "decor2":
+        J.append(("luna", 116, 116, lambda: luna(empty("r")))); J.append(("santier", 124, 140, lambda: santier(empty("r")))); J.append(("epava", 120, 72, lambda: epava(empty("r", None, (0, .1, 0)))))
+        for k in range(4): J.append((f"asteroid.{k}", 64, 60, lambda k=k: asteroid(empty("r"), k)))
     if name == "prada":
         for k in range(12):
             def go(k=k): r = empty("r"); q = empty("q", r); moneda(q); r.rotation_euler = (math.radians(12), 0, 0); q.rotation_euler = (0, math.radians(30 * k / 2), 0)
@@ -181,7 +265,7 @@ def job(name):
     return J
 
 
-SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35}
+SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for g in sys.argv[2].split(","):

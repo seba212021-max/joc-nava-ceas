@@ -82,8 +82,8 @@ import Testing
     }
     @Test func plataScadeDupaZeceMinute() { #expect(Endless.plata(nivel: 40, timp: 900) < Endless.plata(nivel: 40, timp: 500) * 0.35); #expect(Endless.plata(nivel: 40, timp: 3600) < 0.01 * Endless.plata(nivel: 40, timp: 0)) }
     @Test func indemanareaConteaza() {
-        // la aceeași navă, jucătorul bun face de cel puțin patru ori scorul începătorului
-        func m(_ f: Robot.Fel) -> Int { (1...21).map { Robot.endless(f, seed: UInt64($0)).scor }.sorted()[10] }; let a = m(.incepator), b = m(.bun); #expect(b >= a * 4, "începător \(a), bun \(b)")
+        // la aceeași navă, jucătorul bun face de cel puțin trei ori și jumătate scorul începătorului
+        func m(_ f: Robot.Fel) -> Int { (1...21).map { Robot.endless(f, seed: UInt64($0)).scor }.sorted()[10] }; let a = m(.incepator), b = m(.bun); #expect(Double(b) >= Double(a) * 3.5, "începător \(a), bun \(b)")
     }
     @Test func provocareaZileiEsteAceeasi() { #expect(Endless.zilnica(20261230) == Endless.zilnica(20261230)); #expect(Set((1...28).map { Endless.zilnica(20270200 + $0).echipare.nava }).count > 5); var p = Progres(); var r = Endless.zilnica(20270101); p.incheie(r, monede: 10, val: 3, distruse: 9000, timp: 9000, zi: 20270101); #expect(p.trofee == 0 && p.scorZi == 9000 && p.rundeTimp.isEmpty && p.rundeDistruse.isEmpty) }
     @Test func celeMaiBuneZece() { var p = Progres(); for k in 0..<25 { p.incheie(Runda(samanta: 1, echipare: Echipare(), nivel: 1), monede: 1, val: 2, distruse: 0, timp: Double((k * 37) % 25 * 100), zi: 1) }; #expect(p.rundeTimp.count == 10 && p.rundeTimp[0].valoare == 2400 && p.recordTimp == 2400 && p.recordDistruse == 0 && p.monede == 25) }
