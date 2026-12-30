@@ -33,7 +33,7 @@ public struct Inamic: Sendable {
     /// Vizibil pe ecran și deci atacabil.
     public var expus: Bool { viu && p.y < Ecran.h + 4 && p.y > -10 && asteapta <= 0 }
 }
-public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, razant = false, greu = false, ghid = 0.0
+public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, razant = false, greu = false, ghid = 0.0, reflectat = false
     /// Doar la proiectilele navei: forța, ținta rachetei, cine a fost deja lovit (bitul 63 = bossul), întoarcerea bumerangului.
     public var lovite: UInt64 = 0, fel = Arma.impuls, dmg = 1.0, tinta = -1, intors = false
     /// Ciob, proiectil de dronă sau reflectat: nu mai pornește alte efecte.
@@ -52,6 +52,8 @@ public enum Ev: Sendable, Equatable {
     case bossIntra, bossPregateste(String), bossRaza(Double), bossFaza(Int), piesaRupta(V2, Int), bossDistrus(V2)
     case repara(V2, V2), mina(V2), salt(V2)
     case arc(V2, V2), pocnet(V2), vartej(V2), rachetaUlt, meteor(V2), sters(V2), arde(V2), absorbit(V2)
+    /// Un proiectil s-a reflectat într-un cristal: locul și cristalul.
+    case reflexie(V2, Int)
     case implozie(V2), victorie, infrangere
     case valEndless(Int), valCurat, alegere, putere(Putere), critic(V2), trofeu(Int)
 }
@@ -97,6 +99,7 @@ public struct Lupta: Sendable {
     public var trageri = ContiguousArray(repeating: Glont(), count: maxTrageri)
     public var prada = ContiguousArray(repeating: Prada(), count: maxPrada)
     public var coloane = ContiguousArray(repeating: Coloana(), count: maxColoane)
+    public var cristale = ContiguousArray(repeating: Cristal(), count: maxCristale)
     public var laser = Laser(), vartejuri = [Vartej(), Vartej()], meteori = ContiguousArray(repeating: Meteor(), count: 6)
     public var boss: Boss?
     public var ultimata = UltimataActiva()
@@ -122,7 +125,7 @@ public struct Lupta: Sendable {
         nava.putereArma = e.putereArma(echipare.armaTreapta); nava.viataMax = s.viata + e.vieti(echipare.viata) + (echipare.ajutor ? 1 : 0); nava.viata = nava.viataMax
         recompensa = e.recompensa(nivel: n) * (reluat ? e.reluare : 1) * (nivel.prada ?? 1)
         greutateTotala = max(1, nivel.valuri.reduce(0) { $0 + Double($1.nr) * cat.inamici[cat.tip($1.tip)].greutate } + (nivel.boss != nil ? 14 : 0))
-        ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64)
+        ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64); punCristale()
     }
 
     func ritmFoc() -> Double { (runda == nil ? nivel.foc : 1.1 + 0.19 * greu) * (echipare.ajutor ? 0.72 : 1) }
@@ -168,7 +171,7 @@ public struct Lupta: Sendable {
         case .victorie: sfarsit += dt
         case .infrangere: sfarsit += dt
         }
-        pasUltimata(dt); let di = dt * ritmInamici; pasInamici(di); if boss != nil { pasBoss(di) }; pasTrageri(dt); pasGloante(di * ritmGloante); pasPrada(dt)
+        pasUltimata(dt); let di = dt * ritmInamici; pasInamici(di); if boss != nil { pasBoss(di) }; pasCristale(dt); pasTrageri(dt); pasGloante(di * ritmGloante); pasPrada(dt)
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
@@ -380,6 +383,7 @@ public struct Lupta: Sendable {
                 gloante[i].ghid -= dt; let v = gloante[i].v, to = c - gloante[i].p; if to.y < -40 { let a = atan2(v.y, v.x); var d = atan2(to.y, to.x) - a; d = atan2(sin(d), cos(d)); let n = a + clamp(d, -1.5 * dt, 1.5 * dt), l = min(86, v.length + 14 * dt); gloante[i].v = V2(cos(n), sin(n)) * l }
             }
             gloante[i].varsta += dt; gloante[i].p = gloante[i].p + gloante[i].v * dt; let p = gloante[i].p
+            if let v = reflexie(p, gloante[i].v, 2) { gloante[i].v = v; gloante[i].reflectat = true }
             if p.y < -10 || p.y > Ecran.h + 14 || p.x < -10 || p.x > Ecran.w + 10 { gloante[i].viu = false; continue }
             if raza, p.y > Ecran.navaY, abs(p.x - nava.x) < 21 { gloante[i].viu = false; continue }
             if ultimata.pas == .descarca, ult.id == "singularitate", ultimata.t > 0.25 {

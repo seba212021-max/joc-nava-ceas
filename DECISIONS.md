@@ -44,3 +44,9 @@
 
 ## Presupuneri de confirmat
 - 100 de unități pe rotație pentru coroană. Se măsoară în simulator (testul `testCoroana`); valoarea de pe ceas se confirmă acasă.
+
+## Lumea 2: cristalele
+
+- Un cristal este un romb înalt care plutește între navă și formații. Reflexia este cea reală, după normala feței: o salvă dreaptă pleacă la vreo 41° spre margine, iar gloanțele inamice sunt aruncate în lături. De aceea sub cristal e adăpost, dar tragi pieziș: o alegere, nu doar un obstacol.
+- Rachetele ocolesc cristalele; bumerangul și sfera gravitațională trec prin ele; raza laserului se îndoaie și lovește mai departe.
+- Cel mult 3 cristale odată, așezate din sămânța nivelului, cu coloane libere între ele. La boss pleacă.

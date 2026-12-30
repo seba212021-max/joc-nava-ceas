@@ -11,7 +11,10 @@ public enum Arma: String, CaseIterable, Sendable {
     var raza: Double { switch self { case .plasma: 7; case .bumerang: 8; case .gravitatie: 5; case .rachete: 2.5; default: 1.5 } }
 }
 /// Raza laserului: până unde ajunge și cât s-a încălzit pe aceeași țintă, 0…1.
-public struct Laser: Sendable { public var activ = false, y = Ecran.h, caldura = 0.0, tinta = -1, sclipire = 9.0 }
+public struct Laser: Sendable { public var activ = false, y = Ecran.h, caldura = 0.0, tinta = -1, sclipire = 9.0
+    /// Capătul razei și, dacă un cristal o îndoaie, locul cotului.
+    public var capat = V2.zero, cot: V2?
+}
 /// Vârtejul lăsat de tunul gravitațional: adună inamicii apropiați.
 public struct Vartej: Sendable { public var viu = false, p = V2.zero, t = 0.0; public static let durata = 0.85, raza = 46.0 }
 
@@ -68,13 +71,22 @@ extension Lupta {
         laser.activ = true; let dubla = bonusuri[Bonus.dubla.rawValue] > 0, lat = dubla ? 5.0 : 2.5; var y = Ecran.h + 6, k = -1
         for i in inamici.indices where inamici[i].expus { let r = cat.inamici[inamici[i].tip].raza + (inamici[i].scut > 0 ? 4 : 1); if abs(inamici[i].p.x - nava.x) < r + lat, inamici[i].p.y > Ecran.navaY + 14, inamici[i].p.y - r * 0.5 < y { y = inamici[i].p.y - r * 0.5; k = i } }
         if let b = boss, let at = b.raza(nava.x, 4), at.y < y { y = at.y; k = 100 }
+        laser.cot = nil; laser.capat = V2(nava.x, y); if let (c, yc) = cristalInRaza(nava.x, y) { k = indoaie(c, V2(nava.x, yc), lat); y = yc }
         // se încălzește cât lovește ceva; se răcește puțin când schimbă ținta
         if k >= 0 { if k != laser.tinta { laser.caldura *= 0.55 }; laser.caldura = min(1, laser.caldura + dt / 1.3) } else { laser.caldura = max(0, laser.caldura - dt / 0.6) }
         laser.tinta = k; laser.y = y; nava.racire -= dt; guard nava.racire <= 0 else { return }
         nava.racire += nava.pauzaFoc * 0.62 * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); if nava.racire < -0.05 { nava.racire = 0 }
         nava.recul = (min(nava.recul.0, 0.03), min(nava.recul.1, 0.03)); if tick % 10 < 5 { evenimente.append(.foc(tun: nava.tun)); nava.tun ^= 1 }
-        guard k >= 0 else { return }; let d = nava.damage * arma.dmg * nava.putereArma * fortaNavei * (dubla ? 1.7 : 1) * (1 + 1.6 * laser.caldura), at = V2(nava.x, y); laser.sclipire = 0; if fel == .ecou { tineMinte(Glont(viu: true, p: V2(nava.x, Ecran.navaY + 14), v: V2(0, 430), fel: .impuls, dmg: d)) }
+        guard k >= 0 else { return }; let d = nava.damage * arma.dmg * nava.putereArma * fortaNavei * (dubla ? 1.7 : 1) * (1 + 1.6 * laser.caldura), at = laser.capat; laser.sclipire = 0; if fel == .ecou { tineMinte(Glont(viu: true, p: V2(nava.x, Ecran.navaY + 14), v: V2(0, 430), fel: .impuls, dmg: d)) }
         let g = Glont(p: at, fel: .laser, dmg: d); if k == 100 { ranesteBoss(d, at); if tick % 3 == 0 { dupaBoss(g, at) } } else { raneste(k, d, at); if tick % 3 == 0 { dupaLovitura(g, k, at) } }
+    }
+
+    /// Raza îndoită de un cristal merge mai departe pe direcția feței, până la primul inamic. Întoarce ținta, -1 dacă nu e niciuna.
+    private mutating func indoaie(_ c: Int, _ p: V2, _ lat: Double) -> Int {
+        let u = cristale[c].reflecta(p, V2(0, 1)) ?? V2(0, 1); cristale[c].lovit = 0; cristale[c].parte = p.x < cristale[c].p.x ? -1 : 1
+        var s = 260.0, k = -1
+        for i in inamici.indices where inamici[i].expus { let q = inamici[i].p - p, d = q.x * u.x + q.y * u.y, r = cat.inamici[inamici[i].tip].raza + (inamici[i].scut > 0 ? 4 : 1); if d > 0, abs(q.x * u.y - q.y * u.x) < r + lat, d - r * 0.5 < s { s = d - r * 0.5; k = i } }
+        laser.cot = p; laser.capat = p + u * s; return k
     }
 
     /// Zborul și loviturile proiectilelor navei.
@@ -93,7 +105,10 @@ extension Lupta {
             case .gravitatie: if g.p.y > 192 { trageri[i].viu = false; vartej(g.p, g.dmg); continue }
             default: break
             }
-            g.p = g.p + g.v * dt; let p = g.p; trageri[i] = g
+            g.p = g.p + g.v * dt; let p = g.p
+            // rachetele ocolesc, bumerangul și sfera grea trec prin cristal; restul se reflectă
+            if arma != .rachete, arma != .bumerang, arma != .gravitatie, let v = reflexie(p, g.v, 1) { g.v = v; g.reflectat = true }
+            trageri[i] = g
             if p.y > Ecran.h + 8 || p.y < -20 || p.x < -14 || p.x > Ecran.w + 14 { trageri[i].viu = false; continue }
             if g.lovite & (1 << 63) == 0, let b = boss, b.atins(p) {
                 if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.9, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 3.6 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }

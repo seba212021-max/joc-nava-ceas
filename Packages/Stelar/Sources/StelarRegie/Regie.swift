@@ -163,6 +163,8 @@ public final class Regie {
         switch e {
         case .foc: let s = Self.sunetTir(lupta.arma); suna(s.0, s.1, ton: Float(zar.range(-0.6, 0.6))); if lupta.tick - vocea > 8 { vocea = lupta.tick; suna(Self.voci[lupta.corp]!, 0.30, ton: Float(zar.range(-0.5, 0.5))) }; jos.v -= lupta.arma == .laser ? 3 : lupta.arma == .plasma || lupta.arma == .gravitatie ? 42 : 16
         case .arc, .pocnet, .vartej: evArma(e)
+        case .reflexie(let p, _):   // lumina se rupe în culori: când rece, când caldă spre violet, niciodată culoarea pericolelor
+            let c = zar.unit() < 0.5 ? SIMD3<Float>(0.45, 0.95, 1) : SIMD3<Float>(0.72, 0.62, 1); scantei(p, 3, c, 120); aprinde(p, c, 34, 1.1, 0.16)
         case .focInamic(let p): pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("foc_inamic", 0.4, ton: Float(zar.range(-1, 1)))
         case .lovit(let p):
             pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.10, s0: 0.62, s1: 0.30, c: F4(0.65, 0.93, 1, 1))); if zar.below(2) == 0 { scantei(p, 1, SIMD3(0.7, 0.95, 1), 120, spre: V2(0, -50), 0.2, 0.7) }; suna("lovit", 0.22, ton: Float(zar.range(-2, 2)))
