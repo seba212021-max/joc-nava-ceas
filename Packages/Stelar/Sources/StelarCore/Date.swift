@@ -14,6 +14,8 @@ public struct Val: Codable, Sendable {
     public let dupa, ritm: Double
     public let y: Double
     public let plonjeu: Double
+    /// Câți inamici mai pot fi pe ecran când pornește valul; fără valoare = niciunul.
+    public let pana: Int?
 }
 public struct Nivel: Codable, Sendable { public let nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double }
 public struct TipBoss: Codable, Sendable { public let id, nume: String, viata, brat: Double, faze: [[String]], pauze: [Double] }

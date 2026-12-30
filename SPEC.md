@@ -384,3 +384,9 @@ Nu produce grafica în serie înainte de „da” la etapa 1. Până răspund, l
 1. Salvează `SPEC.md`, citește metoda din repo-urile existente și verifică uneltele din mediu.
 2. Scrie-mi în cel mult 10 rânduri planul și riscurile reale.
 3. Pornește direct etapa 0, apoi continuă cu felia de calitate, fără să aștepți confirmare între ele.
+
+## 17. Completare după etapa 1 (30 decembrie 2026)
+
+> Stilul este bun numai ca vreau sa specifica ca nava mea trebuie sa fie micuță cam in a 8 a parte din josul ceasului și sa fie asaltată progresiv de mulți inamici în partea de sus înțelegi? In rest tot e bine. Accept
+
+Are întâietate față de secțiunea 5 acolo unde se contrazic („cel mult 14 inamici mici”, „3–5 valuri”). Limita de 30 de proiectile, anunțul de 0,6 s și locul de scăpare rămân.

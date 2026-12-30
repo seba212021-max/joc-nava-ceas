@@ -50,7 +50,7 @@ jobs:
         with: { name: sim, path: sim.tgz, retention-days: 2 }
   capturi:
     needs: ceas
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
         if: always() && github.ref_type == 'branch'
   interfata:
     needs: ceas
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

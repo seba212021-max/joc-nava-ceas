@@ -17,7 +17,7 @@ public final class Scenariu {
             case "viraj": r.muta(t < 1.2 ? 0 : t < 1.55 ? 3.6 : t < 2.0 ? 0 : t < 2.3 ? -5.5 : 0)               // pornire, oprire, întoarcere bruscă
             case "ultimata": if k == 90 { r.atinge() }
             case "ultimata_viraj": if k == 90 { r.atinge() }; r.muta(t < 1.55 ? 0 : t < 1.8 ? 5.5 : t < 2.2 ? -5.5 : t < 2.9 ? 2.4 : 0)
-            case "lovitura": if k == 90 || k == 190 { r.proba { $0.probaLovitura(V2($0.nava.x - 9, 62)) } }; r.muta(t < 1.35 ? 0 : t < 1.7 ? 4.2 : t < 3.0 ? 0 : t < 3.3 ? -4.2 : 0)
+            case "lovitura": if k == 90 || k == 190 { r.proba { $0.probaLovitura(V2($0.nava.x - 6, Ecran.navaY + 7)) } }; r.muta(t < 1.35 ? 0 : t < 1.7 ? 4.2 : t < 3.0 ? 0 : t < 3.3 ? -4.2 : 0)
             case "distrugere": if k == 150 { r.proba { $0.probaDistruge(2) } }; if k == 200 { r.proba { $0.probaDistruge(4) } }
             case "ranita": if k >= 60 { r.proba { $0.nava.viata = 1; $0.nava.scut = false; $0.nava.scutReface = 0; $0.nava.invulnerabil = 1 } }; r.muta(t < 1.8 ? 0 : t < 2.1 ? 4 : t < 2.6 ? 0 : t < 2.9 ? -5 : 0)
             case "intrare": if k == 150 { let v = r; r = Regie(tabel, Lupta(nivel: 1), .lupta, dinVitrina: true); r.dela = v.fundal }    // din ecranul de pornire în luptă

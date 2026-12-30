@@ -20,6 +20,10 @@
 | Muzica: 4 straturi sincrone de 29 s, amestecate după intensitatea luptei; al patrulea intră la boss | Crește fără tăieturi |
 | Identificatori: `ro.coroanastelara.joc` și `ro.coroanastelara.joc.watchkitapp` | Definitivi. Schimbarea lor ar însemna alt joc, fără progres |
 | La implozie, inamicii prinși nu mai au explozie proprie | Focul portocaliu acoperea plasma și părea o piatră |
+| Stilul este acceptat (SPEC.md, secțiunea 17), cu nava mică jos și asalt de sus | Nava are 60% din mărimea randată: ~32 pt din 248, adică o optime; în ecranul de pornire rămâne mare și se micșorează când coboară în luptă |
+| Până la 36 de inamici deodată (văzuți la joc: 20–30), 5–8 valuri suprapuse, fiecare mai mare | „Asaltată progresiv de mulți inamici”; fiecare inamic primește un loc liber, deci nu se suprapun |
+| Viețile și monedele stau sus, sub pauză și sub ceas | Jos rămâne doar nava |
+| Singularitatea trage doar inamicii apropiați, nu tot ecranul | Altfel golea fiecare val dintr-o atingere |
 
 ## Presupuneri de confirmat
 - 100 de unități pe rotație pentru coroană. Se măsoară în simulator (testul `testCoroana`); valoarea de pe ceas se confirmă acasă.

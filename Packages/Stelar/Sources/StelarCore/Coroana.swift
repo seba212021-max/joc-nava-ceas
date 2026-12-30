@@ -8,7 +8,7 @@ public struct Comenzi: Codable, Equatable, Sendable {
     public var mainStanga = false
     public init() {}
     /// Câte puncte de ecran acoperă o rotație completă, la mișcare lentă.
-    public var punctePeTura: Double { [215, 272, 336, 420, 530][clamp(sensibilitate)] }
+    public var punctePeTura: Double { [0.64, 0.81, 1, 1.25, 1.58][clamp(sensibilitate)] * 2 * (Ecran.w - 2 * Ecran.margine) }
     /// Ceasul purtat cu coroana în stânga oglindește mișcarea degetului.
     public var semn: Double { inversat != mainStanga ? -1 : 1 }
     private func clamp(_ s: Int) -> Int { min(4, max(0, s - 1)) }

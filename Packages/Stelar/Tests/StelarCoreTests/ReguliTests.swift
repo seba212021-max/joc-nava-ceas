@@ -48,7 +48,7 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
         l.nava.invulnerabil = 0; l = gol(l); l.trageInamic(V2(l.nava.x, 90), V2(0, -80)); pana(&l, 0.8); #expect(l.nava.viata == 2)
     }
     @Test func treceaRazantDaPuncteFaraRana() {
-        var l = Lupta(nivel: 1); pana(&l, 1); l = gol(l); l.evenimente.removeAll(); let s = l.scor; l.trageInamic(V2(l.nava.x + 13, 90), V2(0, -90)); var n = 0; pana(&l, 0.8) { for case .razant in $0.evenimente { n += 1 }; $0.evenimente.removeAll() }; #expect(n == 1 && l.lovituri == 0 && l.scor > s)
+        var l = Lupta(nivel: 1); pana(&l, 1); l = gol(l); l.evenimente.removeAll(); let s = l.scor; l.trageInamic(V2(l.nava.x + 9.5, 90), V2(0, -90)); var n = 0; pana(&l, 0.8) { for case .razant in $0.evenimente { n += 1 }; $0.evenimente.removeAll() }; #expect(n == 1 && l.lovituri == 0 && l.scor > s)
     }
     @Test func hitboxulEsteMaiMicDecatNava() { #expect(Nava.raza * 2 < 40 * 0.35) }
     @Test func dupaLovituraEsteScurtInvulnerabila() { var l = Lupta(nivel: 1); pana(&l, 1); l.loveste(V2(100, 60)); let v = l.nava.viata; l.loveste(V2(100, 60)); #expect(l.nava.viata == v && l.lovituri == 1) }
@@ -124,6 +124,16 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
             if !liber { rau += 1 }
         }; #expect(rau == 0)
     }
+    /// Mulți inamici deodată, dar fiecare cu locul lui, sus; jos rămâne doar nava.
+    @Test(arguments: 1...5) func asaltulCresteFaraSuprapuneri(_ n: Int) {
+        var l = Lupta(nivel: n), rob = Robot(.mediu, seed: 5), maxim = 0, varf: [Int: Int] = [:]
+        while l.timp < 60, l.faza != .victorie, l.boss == nil {
+            l.nava.invulnerabil = 1; l.muta(rob.pas(l).dx); l.pas(); l.evenimente.removeAll(); let v = l.inamici.filter(\.viu); maxim = max(maxim, v.count); varf[l.valUrmator] = max(varf[l.valUrmator] ?? 0, v.count)
+            if l.tick % 30 == 0 { for (i, a) in v.enumerated() { #expect(a.loc.y >= 105 && a.loc.y <= 200); for b in v[(i + 1)...] where l.cat.inamici[a.tip].fel != "kamikaze" && l.cat.inamici[b.tip].fel != "kamikaze" { #expect(abs(a.loc.x - b.loc.x) >= 12 || abs(a.loc.y - b.loc.y) >= 10, "\(a.loc) \(b.loc)") } } }
+        }
+        #expect(maxim >= 20); #expect(varf[l.nivel.valuri.count]! > varf[1]!)
+    }
+    @Test func navaStaInUltimaOptime() { #expect(57.0 * Ecran.scaraNava / 2 + Ecran.navaY < Ecran.h / 8 * 1.4 && 104.0 / 2 * Ecran.scaraNava <= Ecran.h / 8 + 1) }
     @Test func pericoleleSuntAnuntate() { let c = Coloana(); #expect(c.anunt >= 0.6) }
     @Test func acelasiSeedAcelasiRezultat() { #expect(Robot.joaca(nivel: 4, .mediu, seed: 8) == Robot.joaca(nivel: 4, .mediu, seed: 8)) }
     @Test(arguments: 1...5) func niveluriJucabile(_ n: Int) {

@@ -2,80 +2,119 @@
  {
   "nr": 1,
   "nume": "Prima patrulă",
-  "viata": 1.15,
+  "viata": 0.5,
   "foc": 1.0,
-  "timp": 46,
+  "timp": 48,
   "boss": null,
   "valuri": [
    {
     "tip": "roi",
-    "nr": 5,
+    "nr": 8,
     "forma": "arc",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 192,
-    "plonjeu": 3.6
+    "ritm": 0.13,
+    "y": 186,
+    "plonjeu": 3.2,
+    "pana": 0
    },
    {
     "tip": "roi",
-    "nr": 7,
+    "nr": 12,
     "forma": "v",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 194,
-    "plonjeu": 2.6
+    "ritm": 0.09,
+    "y": 192,
+    "plonjeu": 2.4,
+    "pana": 3
    },
    {
     "tip": "roi",
-    "nr": 8,
+    "nr": 16,
     "forma": "unda",
     "intrare": "dreapta",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 198,
-    "plonjeu": 2.4
+    "ritm": 0.09,
+    "y": 196,
+    "plonjeu": 2.2,
+    "pana": 5
    },
    {
     "tip": "roi",
-    "nr": 9,
+    "nr": 18,
     "forma": "cerc",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 184,
-    "plonjeu": 2.0
+    "ritm": 0.09,
+    "y": 186,
+    "plonjeu": 2.0,
+    "pana": 6
    },
    {
     "tip": "roi",
-    "nr": 10,
+    "nr": 22,
     "forma": "doua",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 194,
-    "plonjeu": 1.8
+    "ritm": 0.09,
+    "y": 200,
+    "plonjeu": 1.8,
+    "pana": 8
+   },
+   {
+    "tip": "roi",
+    "nr": 24,
+    "forma": "arc",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 196,
+    "plonjeu": 1.6,
+    "pana": 10
+   },
+   {
+    "tip": "roi",
+    "nr": 26,
+    "forma": "unda",
+    "intrare": "sus",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 200,
+    "plonjeu": 1.5,
+    "pana": 10
+   },
+   {
+    "tip": "roi",
+    "nr": 28,
+    "forma": "doua",
+    "intrare": "stanga",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 204,
+    "plonjeu": 1.3,
+    "pana": 11
    }
   ]
  },
  {
   "nr": 2,
   "nume": "Tunarii",
-  "viata": 1.3,
-  "foc": 1.3,
-  "timp": 48,
+  "viata": 0.75,
+  "foc": 1.0,
+  "timp": 56,
   "boss": null,
   "valuri": [
    {
     "tip": "roi",
-    "nr": 7,
+    "nr": 14,
     "forma": "v",
     "intrare": "dreapta",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 196,
-    "plonjeu": 2.4
+    "ritm": 0.09,
+    "y": 188,
+    "plonjeu": 2.4,
+    "pana": 0
    },
    {
     "tip": "tunar",
@@ -83,189 +122,337 @@
     "forma": "linie",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 204,
-    "plonjeu": 0
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 2.2,
+    "pana": 5
    },
    {
     "tip": "roi",
-    "nr": 9,
+    "nr": 16,
     "forma": "arc",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 182,
-    "plonjeu": 2.0
+    "ritm": 0.09,
+    "y": 186,
+    "plonjeu": 2.0,
+    "pana": 5
    },
    {
     "tip": "tunar",
-    "nr": 3,
+    "nr": 4,
     "forma": "arc",
     "intrare": "dreapta",
     "dupa": 0,
-    "ritm": 0.17,
+    "ritm": 0.09,
     "y": 206,
-    "plonjeu": 0
+    "plonjeu": 1.9,
+    "pana": 7
    },
    {
     "tip": "roi",
-    "nr": 6,
+    "nr": 22,
     "forma": "unda",
     "intrare": "stanga",
-    "dupa": 1.6,
-    "ritm": 0.17,
-    "y": 176,
-    "plonjeu": 2.2
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 190,
+    "plonjeu": 1.8,
+    "pana": 7
+   },
+   {
+    "tip": "tunar",
+    "nr": 5,
+    "forma": "linie",
+    "intrare": "sus",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.7,
+    "pana": 9
+   },
+   {
+    "tip": "roi",
+    "nr": 20,
+    "forma": "cerc",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 186,
+    "plonjeu": 1.5,
+    "pana": 9
+   },
+   {
+    "tip": "roi",
+    "nr": 26,
+    "forma": "doua",
+    "intrare": "stanga",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 190,
+    "plonjeu": 1.4,
+    "pana": 10
    }
   ]
  },
  {
   "nr": 3,
   "nume": "Sulițele",
-  "viata": 1.4,
-  "foc": 1.45,
-  "timp": 52,
+  "viata": 0.8,
+  "foc": 1.05,
+  "timp": 60,
   "boss": null,
   "valuri": [
    {
     "tip": "roi",
-    "nr": 8,
+    "nr": 16,
     "forma": "doua",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 196,
-    "plonjeu": 2.0
+    "ritm": 0.09,
+    "y": 194,
+    "plonjeu": 2.0,
+    "pana": 0
    },
    {
     "tip": "kamikaze",
-    "nr": 4,
+    "nr": 6,
     "forma": "linie",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
+    "ritm": 0.09,
     "y": 206,
-    "plonjeu": 0
-   },
-   {
-    "tip": "tunar",
-    "nr": 3,
-    "forma": "arc",
-    "intrare": "stanga",
-    "dupa": 0,
-    "ritm": 0.17,
-    "y": 200,
-    "plonjeu": 0
-   },
-   {
-    "tip": "kamikaze",
-    "nr": 4,
-    "forma": "v",
-    "intrare": "dreapta",
-    "dupa": 2.5,
-    "ritm": 0.17,
-    "y": 212,
-    "plonjeu": 0
+    "plonjeu": 2.0,
+    "pana": 6
    },
    {
     "tip": "roi",
-    "nr": 10,
+    "nr": 20,
+    "forma": "arc",
+    "intrare": "stanga",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 186,
+    "plonjeu": 1.8,
+    "pana": 6
+   },
+   {
+    "tip": "tunar",
+    "nr": 4,
+    "forma": "arc",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.8,
+    "pana": 8
+   },
+   {
+    "tip": "kamikaze",
+    "nr": 8,
+    "forma": "v",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 196,
+    "plonjeu": 1.8,
+    "pana": 8
+   },
+   {
+    "tip": "roi",
+    "nr": 22,
     "forma": "cerc",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 182,
-    "plonjeu": 1.8
+    "ritm": 0.09,
+    "y": 186,
+    "plonjeu": 1.7,
+    "pana": 8
+   },
+   {
+    "tip": "kamikaze",
+    "nr": 7,
+    "forma": "unda",
+    "intrare": "stanga",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.6,
+    "pana": 9
+   },
+   {
+    "tip": "roi",
+    "nr": 24,
+    "forma": "unda",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 190,
+    "plonjeu": 1.5,
+    "pana": 9
    }
   ]
  },
  {
   "nr": 4,
   "nume": "Zidul de scuturi",
-  "viata": 1.5,
-  "foc": 1.6,
-  "timp": 58,
+  "viata": 0.85,
+  "foc": 1.05,
+  "timp": 66,
   "boss": null,
   "valuri": [
    {
     "tip": "scutier",
-    "nr": 3,
+    "nr": 4,
     "forma": "linie",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 192,
-    "plonjeu": 0
+    "ritm": 0.09,
+    "y": 180,
+    "plonjeu": 2,
+    "pana": 0
    },
    {
     "tip": "roi",
-    "nr": 9,
+    "nr": 18,
     "forma": "unda",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 200,
-    "plonjeu": 1.9
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.9,
+    "pana": 3
    },
    {
     "tip": "scutier",
-    "nr": 3,
+    "nr": 5,
     "forma": "arc",
     "intrare": "dreapta",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 184,
-    "plonjeu": 0
+    "ritm": 0.09,
+    "y": 170,
+    "plonjeu": 1.8,
+    "pana": 8
    },
    {
     "tip": "tunar",
-    "nr": 3,
+    "nr": 4,
     "forma": "linie",
     "intrare": "sus",
-    "dupa": 1.5,
-    "ritm": 0.17,
-    "y": 216,
-    "plonjeu": 0
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.8,
+    "pana": 8
+   },
+   {
+    "tip": "roi",
+    "nr": 22,
+    "forma": "v",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 194,
+    "plonjeu": 1.7,
+    "pana": 8
    },
    {
     "tip": "kamikaze",
-    "nr": 5,
+    "nr": 7,
     "forma": "v",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 204,
-    "plonjeu": 0
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.7,
+    "pana": 9
+   },
+   {
+    "tip": "scutier",
+    "nr": 5,
+    "forma": "linie",
+    "intrare": "sus",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 164,
+    "plonjeu": 1.6,
+    "pana": 9
+   },
+   {
+    "tip": "roi",
+    "nr": 24,
+    "forma": "doua",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 206,
+    "plonjeu": 1.5,
+    "pana": 9
    }
   ]
  },
  {
   "nr": 5,
   "nume": "Straja",
-  "viata": 1.15,
-  "foc": 1.15,
-  "timp": 100,
+  "viata": 1.0,
+  "foc": 1.05,
+  "timp": 110,
   "boss": "straja",
   "valuri": [
    {
     "tip": "roi",
-    "nr": 7,
+    "nr": 16,
     "forma": "v",
     "intrare": "sus",
     "dupa": 0,
-    "ritm": 0.17,
-    "y": 196,
-    "plonjeu": 2.2
+    "ritm": 0.09,
+    "y": 192,
+    "plonjeu": 2.0,
+    "pana": 0
    },
    {
     "tip": "tunar",
-    "nr": 3,
+    "nr": 4,
     "forma": "linie",
     "intrare": "stanga",
     "dupa": 0,
-    "ritm": 0.17,
+    "ritm": 0.09,
     "y": 206,
-    "plonjeu": 0
+    "plonjeu": 1.9,
+    "pana": 5
+   },
+   {
+    "tip": "roi",
+    "nr": 22,
+    "forma": "arc",
+    "intrare": "dreapta",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 188,
+    "plonjeu": 1.8,
+    "pana": 6
+   },
+   {
+    "tip": "kamikaze",
+    "nr": 6,
+    "forma": "v",
+    "intrare": "sus",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 204,
+    "plonjeu": 1.8,
+    "pana": 8
+   },
+   {
+    "tip": "roi",
+    "nr": 24,
+    "forma": "unda",
+    "intrare": "stanga",
+    "dupa": 0,
+    "ritm": 0.09,
+    "y": 192,
+    "plonjeu": 1.6,
+    "pana": 8
    }
   ]
  }

@@ -21,7 +21,9 @@ public final class Regie {
     public var dela: Fundal?
     /// Înălțimea la care stă nava în vitrină; în luptă intră de aici, fără tăietură.
     public static let sus = 122.0
-    let sosireDe: Double
+    let sosireDe: Double, marimeDe: Double
+    /// Nava este mare în vitrină și se micșorează cât coboară în luptă.
+    var marime: Double { vitrina ? 1 : mix(marimeDe, Ecran.scaraNava, Curba.lin(sosire)) }
     /// Cât de aprinsă este lupta, 0…1: după ea cresc straturile muzicii.
     public private(set) var intensitate = 0.0
     public private(set) var ceas = 0.0
@@ -45,7 +47,7 @@ public final class Regie {
     let halo, haloMic, scanteie, prafC, tir, glont, glontG, glontH, unda, undaMica, dara, linie, viata, viataGol, bara, baraPlin, ban, pauza, statie, satelit, cX, cV: Int, cifre: [Int], alb: Int
 
     public init(_ t: Tabel, _ l: Lupta, _ f: Fel = .lupta, dinVitrina: Bool = false) {
-        self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; if f == .demonstratie { sosire = 1 }
+        self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; marimeDe = dinVitrina ? 1 : Ecran.scaraNava; if f == .demonstratie { sosire = 1 }
         var c: [Int] = [], rn: [Int] = [], g: [[Int]] = [[], []]; for o in 0..<Self.trepte { for b in 0..<Self.viraje { c.append(t.unul("corp_\(b)_\(o)")); rn.append(t.unul("ranit_\(b)_\(o)")); g[0].append(t.unul("tunst_\(b)_\(o)")); g[1].append(t.unul("tundr_\(b)_\(o)")) } }; corp = c; ranit = rn; tun = g
         roi = t.sir("roi"); tunar = t.sir("tunar"); kami = t.sir("kamikaze"); scutier = t.sir("scutier"); straja = t.sir("straja"); brat = [t.unul("brat_st"), t.unul("brat_dr")]; ciot = [t.unul("ciot_st"), t.unul("ciot_dr")]
         ciob = t.sir("ciob"); moneda = t.sir("moneda"); bonus = ["rapid", "dubla", "scut", "magnet"].map { t.unul("bonus_" + $0) }; focA = t.sir("foc_a"); focB = t.sir("foc_b"); focMare = t.sir("foc_mare"); plasma = t.sir("plasma"); gura = t.sir("gura"); fum = t.sir("fum"); flacara = t.sir("flacara")
@@ -98,15 +100,15 @@ public final class Regie {
         let n = calitate > 0 ? (n + 1) / 2 : n
         for _ in 0..<n { let a = zar.range(0, 2 * .pi), q = v * zar.range(0.45, 1.1), d = V2(cos(a), sin(a)) * q + spre; pune(Efect(strat: .sus, cadru: scanteie, p: p, v: d, frana: 4.2, rot: atan2(-d.x, d.y), dur: dur * zar.range(0.7, 1.15), s0: 0.85 * s, s1: 0.25 * s, c: Self.f4(c))) }
     }
-    func explozie(_ p: V2, _ v: V2, mare: Bool) {
+    func explozie(_ p: V2, _ v: V2, mare: Bool, _ s: Double = 1) {
         let r = zar.range(0, 2 * .pi)
         if mare {
             pune(Efect(strat: .mijloc, mat: .fx, cadru: focMare[0], cate: focMare.count, p: p, v: v * 0.15, rot: r, dur: 0.72, s0: 1, s1: 1.12)); pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.42, s0: 1.35, s1: 1.7, c: Self.f4(Self.foc), alfa: 0.95)); pune(Efect(strat: .sus, cadru: unda, p: p, dur: 0.46, s0: 0.12, s1: 1.05, c: F4(1, 0.86, 0.7, 1), alfa: 0.75))
             scantei(p, 12, SIMD3(1, 0.8, 0.5), 230, spre: v * 0.2, 0.5); aprinde(p, Self.foc, 85, 3.2, 0.5); resturi(p, v, 6)
         } else {
             let a = zar.below(2) == 0 ? focA : focB
-            pune(Efect(strat: .mijloc, mat: .fx, cadru: a[0], cate: a.count, p: p, v: v * 0.2, rot: r, dur: 0.46, s0: 0.9, s1: 1.04)); pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.26, s0: 0.75, s1: 0.95, c: Self.f4(Self.foc), alfa: 0.9)); scantei(p, 6, SIMD3(1, 0.8, 0.5), 170, spre: v * 0.25, 0.36)
-            aprinde(p, Self.foc, 55, 2.3, 0.34); resturi(p, v, 3)
+            pune(Efect(strat: .mijloc, mat: .fx, cadru: a[0], cate: a.count, p: p, v: v * 0.2, rot: r, dur: 0.46 * (0.4 + 0.6 * s), s0: 0.9 * s, s1: 1.04 * s)); pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.26, s0: 0.75 * s, s1: 0.95 * s, c: Self.f4(Self.foc), alfa: 0.9)); scantei(p, s < 1 ? 4 : 6, SIMD3(1, 0.8, 0.5), 170 * s, spre: v * 0.25, 0.36, s)
+            aprinde(p, Self.foc, 55, 2.3, 0.34); resturi(p, v, s < 1 ? 2 : 3)
         }
     }
     func resturi(_ p: V2, _ v: V2, _ n: Int) {
@@ -125,10 +127,10 @@ public final class Regie {
             pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.7, s1: 0.4, c: Self.f4(Self.roz))); suna("scut_inamic", 0.35, ton: Float(zar.range(-1, 1)))
             if lupta.inamici[i].scut <= 0 { scantei(p, 8, SIMD3(1, 0.5, 0.65), 150); pune(Efect(strat: .sus, cadru: undaMica, p: lupta.inamici[i].p, dur: 0.24, s0: 0.5, s1: 1.15, c: Self.f4(Self.roz))) }
         case .distrus(let tip, let p, let v):
-            let greu = lupta.cat.inamici[tip].greutate > 2; if ceas - implozieLa < 0.15, (p - implozieP).length < 60 { resturi(p, (p - implozieP) * 3, 4); scantei(p, 4, SIMD3(0.7, 0.75, 1), 190) } else { explozie(p, v, mare: false) }; if greu { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 0.3, s1: 1.4, c: F4(1, 0.8, 0.6, 1), alfa: 0.8)); undaFundal(p, 5); loveste(0, 1.0) }
+            let greu = lupta.cat.inamici[tip].greutate > 2; if ceas - implozieLa < 0.15, (p - implozieP).length < 60 { resturi(p, (p - implozieP) * 3, 4); scantei(p, 4, SIMD3(0.7, 0.75, 1), 190) } else { explozie(p, v, mare: false, greu ? 0.88 : 0.72) }; if greu { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 0.3, s1: 1.4, c: F4(1, 0.8, 0.6, 1), alfa: 0.8)); undaFundal(p, 5); loveste(0, 1.0) }
             suna(greu ? "explozie_medie" : "explozie_mica", greu ? 0.8 : 0.6, ton: Float(zar.range(-1.5, 1.5)), greu ? .lovit : nil); serieAr.v += 5
         case .razant(let p):
-            let s = p.x < n.x ? -1.0 : 1.0; pune(Efect(strat: .sus, cadru: haloMic, p: V2(n.x + s * 23, n.y - 10), dur: 0.16, s0: 0.75, s1: 0.3, c: F4(0.8, 1, 1, 1))); scantei(V2(n.x + s * 23, n.y - 10), 4, SIMD3(0.75, 1, 1), 110, spre: V2(s * 50, -70), 0.3); razantLa = 0; inelClipa = 0; suna("razant", 0.55, ton: Float(zar.range(-0.5, 0.5)), .razant)
+            let s = p.x < n.x ? -1.0 : 1.0; pune(Efect(strat: .sus, cadru: haloMic, p: V2(n.x + s * 14, n.y - 6), dur: 0.16, s0: 0.75, s1: 0.3, c: F4(0.8, 1, 1, 1))); scantei(V2(n.x + s * 14, n.y - 6), 4, SIMD3(0.75, 1, 1), 110, spre: V2(s * 50, -70), 0.3); razantLa = 0; inelClipa = 0; suna("razant", 0.55, ton: Float(zar.range(-0.5, 0.5)), .razant)
         case .navaLovita(let p, let scut):
             let d = (p - n).unit; scutDir = V2(clamp(d.x, -0.8, 0.8), clamp(d.y, -0.8, 0.8)); scutLovit = 0; loveste(-d.x * 3.2, -d.y * 3.2)
             if scut { scantei(p, 8, SIMD3(0.5, 0.85, 1), 160); aprinde(p, Self.albastru, 45, 2.8, 0.35); suna("scut", 0.9, .lovitura) }
@@ -138,9 +140,9 @@ public final class Regie {
         case .ultimata:
             // răspunsul la atingere: energia se adună în chiar cadrul acesta
             inelClipa = 0; pune(Efect(strat: .sus, cadru: haloMic, p: V2(0, -6), dur: 0.24, s0: 0.5, s1: 1.7, c: F4(0.7, 0.95, 1, 1), varf: 0.8, laTras: true)); aprinde(n + V2(0, 6), Self.albastru, 40, 2.6, 0.3); suna("ult_aduna", 0.9, .ultimata)
-            for k in 0..<(calitate > 0 ? 6 : 10) { let a = Double(k) / 10 * 2 * .pi + 0.3; let q = V2(cos(a), sin(a)) * 46; pune(Efect(strat: .sus, cadru: scanteie, p: q, rot: atan2(q.x, -q.y), dur: 0.19, s0: 1.15, s1: 0.5, c: F4(0.6, 0.92, 1, 1), varf: 0.35, tras: V2(0, -6), laTras: true)) }
+            for k in 0..<(calitate > 0 ? 6 : 10) { let a = Double(k) / 10 * 2 * .pi + 0.3; let q = V2(cos(a), sin(a)) * 50; pune(Efect(strat: .sus, cadru: scanteie, p: q, rot: atan2(q.x, -q.y), dur: 0.19, s0: 1.15, s1: 0.5, c: F4(0.6, 0.92, 1, 1), varf: 0.35, tras: V2(0, -6), laTras: true)) }
         case .ultimataDescarcare:
-            if lupta.ult.id == "nova" { lumineaza(0.55); jos.v -= 95; loveste(0, -3); undaFundal(n + V2(0, 28), 9); pune(Efect(strat: .sus, cadru: unda, p: n + V2(0, 26), dur: 0.36, s0: 0.12, s1: 0.8, c: Self.f4(Self.albastru))); suna("nova", 1, .ultimata) }
+            if lupta.ult.id == "nova" { lumineaza(0.55); jos.v -= 95; loveste(0, -3); undaFundal(n + V2(0, 18), 9); pune(Efect(strat: .sus, cadru: unda, p: n + V2(0, 17), dur: 0.36, s0: 0.10, s1: 0.6, c: Self.f4(Self.albastru))); suna("nova", 1, .ultimata) }
             else { jos.v -= 60; lumineaza(0.25); suna("gaura", 1, .ultimata) }
         case .ultimataFinal: if lupta.ult.id == "nova" { suna("nova_stop", 0.7) }
         case .implozie(let p):
@@ -195,7 +197,7 @@ public final class Regie {
             if k >= 8, moarteTic < 99 { moarteTic = 99; explozie(b.p, .zero, mare: true); explozie(b.p + V2(10, -8), .zero, mare: true); pune(Efect(strat: .jos, cadru: halo, p: b.p, dur: 0.7, s0: 2.6, s1: 3.2, c: Self.f4(Self.foc))); aprinde(b.p, Self.foc, 150, 4.5, 0.8); undaFundal(b.p, 18); lumineaza(0.9); loveste(0, 6); suna("explozie_boss", 1, .boss) }
         }
         // la ultima viață iese fum din carenă; subțire, ca să nu acopere nimic
-        if l.nava.viata <= 1, l.faza == .lupta, vazuta > 0, calitate < 2 { fumDe -= d; if fumDe <= 0 { fumDe = 0.05; let q = zar.unit(); pune(Efect(strat: .sus, mat: .fx, cadru: fum[zar.below(fum.count)], p: V2(x + 10 + zar.range(-1.5, 1.5), Ecran.navaY - 9), v: V2(zar.range(-2, 8), -88 - 20 * q), rot: zar.range(0, 6), vr: zar.range(-2, 2), dur: 0.44, s0: 0.22, s1: 0.78, c: F4(0.62, 0.64, 0.68, 1), alfa: 0.6, stins: true)) } }
+        if l.nava.viata <= 1, l.faza == .lupta, vazuta > 0, calitate < 2 { fumDe -= d; if fumDe <= 0 { fumDe = 0.05; let q = zar.unit(); pune(Efect(strat: .sus, mat: .fx, cadru: fum[zar.below(fum.count)], p: V2(x + 6 + zar.range(-1, 1), Ecran.navaY - 5), v: V2(zar.range(-2, 6), -62 - 14 * q), rot: zar.range(0, 6), vr: zar.range(-2, 2), dur: 0.44, s0: 0.14, s1: 0.5, c: F4(0.62, 0.64, 0.68, 1), alfa: 0.6, stins: true)) } }
         var viu = 0.0; for e in l.inamici where e.viu { viu += 1 }; for g in l.gloante where g.viu { viu += 0.6 }
         let vrea = l.bossPrezent ? 1 : clamp(viu / 16 + (l.multiplicator - 1) * 0.18, 0, 1); intensitate += (vrea - intensitate) * min(1, d * 0.8)
         serieAr.step(l.multiplicator >= 1.3 ? 1 : 0, d); baniAr.step(Double(l.monede), d)

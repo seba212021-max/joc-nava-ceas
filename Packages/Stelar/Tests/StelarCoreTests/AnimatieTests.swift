@@ -34,7 +34,7 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         let v = Scenariu("viraj", tabel); for k in 0..<73 { v.cadru(k) }; let x = v.r.lupta.nava.x; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(v.r.desene.last { $0.mat == .nava }!.x > x + 4); let b = { v.r.corp.firstIndex(of: v.r.desene.last { $0.mat == .nava }!.cadru)! % Regie.viraje }; v.r.muta(6); v.r.cadru(1 / 60.0); #expect(b() > 10)
     }
     @Test func sunetulSiVibratiaVinInCadrulImpactului() {
-        let q = Scenariu("lovitura", tabel); for k in 0..<90 { q.cadru(k) }; q.r.semnale.removeAll(); q.r.proba { $0.probaLovitura(V2($0.nava.x - 9, 62)) }; #expect(q.r.semnale.contains { $0.sunet == "scut" && $0.vibratie == .lovitura })
+        let q = Scenariu("lovitura", tabel); for k in 0..<90 { q.cadru(k) }; q.r.semnale.removeAll(); q.r.proba { $0.probaLovitura(V2($0.nava.x - 6, Ecran.navaY + 7)) }; #expect(q.r.semnale.contains { $0.sunet == "scut" && $0.vibratie == .lovitura })
     }
     @Test func cadreDubleLaMiscareContinua() {
         // ceasul ecranului tremură puțin; poziția proiectilelor avansează totuși la fiecare cadru

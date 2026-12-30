@@ -22,14 +22,14 @@ public struct Robot: Sendable {
         for (k, g) in l.gloante.enumerated() where g.viu && g.varsta > Self.reactie && g.v.y < 0 {
             if Double((k &* 37 &+ l.tick / 40 &* 11) % 100) / 100 > atentie { continue }
             let t = (g.p.y - y) / -g.v.y; guard t > -0.12, t < orizont + 0.6 else { continue }
-            let q = abs(g.p.x + g.v.x * t - loc(max(0, t))); if q < 15 { d += (q < 10 ? 60 : 9) / (0.35 + max(0, t)) }
+            let q = abs(g.p.x + g.v.x * t - loc(max(0, t))); if q < 12 { d += (q < 8 ? 60 : 9) / (0.35 + max(0, t)) }
         }
-        for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 10 { d += 150 } }
+        for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 8 { d += 150 } }
         for e in l.inamici where e.viu {
             guard e.stare == .plonjeaza || e.stare == .atac || (e.stare == .tinteste && l.cat.inamici[e.tip].fel == "kamikaze" && e.t > Self.reactie) else { continue }
             if e.stare == .plonjeaza, e.t / e.durata > 0.6 { continue }
-            let vx = (e.p.x - e.pp.x) * 60, vy = min(-30, (e.p.y - e.pp.y) * 60), t = clamp((e.p.y - y) / -vy, 0, 1.2); guard e.p.y > 34 else { continue }
-            let q = abs(e.p.x + vx * t * 0.7 - loc(t)); if q < 25 { d += (q < 19 ? 70 : 12) / (0.4 + t) }
+            let vx = (e.p.x - e.pp.x) * 60, vy = min(-30, (e.p.y - e.pp.y) * 60), t = clamp((e.p.y - y) / -vy, 0, 1.2); guard e.p.y > 10 else { continue }
+            let q = abs(e.p.x + vx * t * 0.7 - loc(t)); if q < 19 { d += (q < 13 ? 70 : 12) / (0.4 + t) }
         }
         return d
     }
