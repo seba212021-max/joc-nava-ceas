@@ -64,7 +64,7 @@ extension Lupta {
         }
     }
     /// O coloană nouă; `brat` = piesa care o trimite, -1 = cade de sus.
-    private mutating func coloana(_ x: Double, brat: Int, latime: Double = 26, anunt: Double = 0.95, tine: Double = 0.55, vx: Double = 0) { for q in coloane.indices where !coloane[q].viu { coloane[q] = Coloana(viu: true, x: x, latime: latime, anunt: anunt, tine: tine, brat: brat, vx: vx); return } }
+    private mutating func coloana(_ x: Double, brat: Int, latime: Double = 26, anunt: Double = 0.95, tine: Double = 0.55, vx: Double = 0, jos: Bool = false) { for q in coloane.indices where !coloane[q].viu { coloane[q] = Coloana(viu: true, x: x, latime: latime, anunt: anunt, tine: tine, brat: brat, vx: vx, jos: jos); return } }
 
     mutating func pasBoss(_ dt: Double) {
         guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.ceas += dt; b.lovit += dt; b.soc *= exp(-dt / 2); for i in b.pieseLovit.indices { b.pieseLovit[i] += dt }; let sus = 174.0
@@ -185,6 +185,33 @@ extension Lupta {
             // două raze vin din margini și se opresc de o parte și de alta a unui loc arătat din timp
             if b.salva == 0 { b.salva = 1; b.gol = clamp(nava.x + zar.range(-50, 50), 58, Ecran.w - 58); let tine = 1.7; for s in [-1.0, 1] { let x0 = s < 0 ? 10.0 : Ecran.w - 10, x1 = b.gol + s * 40; coloana(x0, brat: vie(s < 0 ? 0 : 1) ?? -1, latime: 24, anunt: 1.1, tine: tine, vx: (x1 - x0) / tine) } }
             if t > 3.3 { gata() }
+        case "eruptie":
+            // stâlpi de lavă țâșnesc de jos, unul după altul; două locuri alăturate rămân reci
+            let n = 1 + min(1, fz), pas = Ecran.w / 7
+            if b.salva < n, t >= 0.2 + Double(b.salva) * 2.5 {
+                let gol = min(4, max(1, Int(((nava.x - pas) / pas + (zar.unit() < 0.5 ? -1.2 : 1.2)).rounded()))); var k = 0
+                for c in 0..<7 { let q = b.sens > 0 ? c : 6 - c; if q == gol || q == gol + 1 { continue }; coloana(pas * (Double(q) + 0.5), brat: -1, latime: 25, anunt: 1.05 + Double(k) * 0.16, tine: 0.5, jos: true); k += 1 }; b.salva += 1; b.sens *= -1
+            }
+            if t > 0.4 + Double(n) * 2.5 { gata() }
+        case "flux":
+            // bossul cheamă un val de căldură; după prima fază, încă unul cu zona mutată
+            let n = 1 + min(1, fz); if b.salva < n, t >= 0.5 + Double(b.salva) * 3.6, !caldura.viu { b.salva += 1; boss = b; pornesteCaldura(fz == 0 ? 2 : 1) }
+            if t > 0.5 + Double(n) * 3.6 { gata() }
+        case "bombe":
+            // jari aruncați în arc, câte doi: unul spre navă, celălalt în oglindă
+            let n = 5 + min(1, fz) * 2
+            if b.salva < n, t >= 0.8 + Double(b.salva) * 0.44 {
+                let o = vie(b.salva).map { b.poz($0) } ?? gura, x = clamp(nava.x + [0.0, -36, 36, -18, 18, 0, 40][b.salva % 7], 14, Ecran.w - 14); arunca(o, la: x, dupa: 2.0); if abs(Ecran.w - 2 * x) > 44 { arunca(o, la: Ecran.w - x, dupa: 2.15) }; b.salva += 1; foc = true
+            }
+            if t > 1.0 + Double(n) * 0.44 { gata() }
+        case "sateliti":
+            // scântei agățate într-un arc deasupra; luminează, apoi pornesc pe rând într-un evantai rar
+            let n = 1 + min(1, fz)
+            if b.salva < n, t >= 0.7 + Double(b.salva) * 2.3 {
+                for k in 0..<9 { let u = Double(k) - 4, q = V2(Ecran.w / 2 + u * 22, 142 + u * u * 1.3), to = (V2(nava.x + u * 34, Ecran.navaY) - q).unit; trageInamic(gura, (q - gura) * 1.78, sta: 1.15 + 0.13 * Double(b.sens > 0 ? k : 8 - k), apoi: to * 98) }; b.salva += 1; b.sens *= -1; foc = true
+            }
+            if t > 0.9 + Double(n) * 2.3 { gata() }
+        case "jeraci": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("jaratic", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "cristale": if b.salva == 0, t > 0.8 { b.salva = 1; boss = b; cresteCristale() }; if t > 2.0 { gata() }
         case "pui": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("geoda", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "roiuri": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("roi", 4 + fz * 2, b.p); evenimente.append(.focInamic(gura)) }; if t > 1.7 { gata() }

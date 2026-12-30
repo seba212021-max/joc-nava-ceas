@@ -166,5 +166,61 @@
   "fel": "legat",
   "scut": 0,
   "dela": 116
+ },
+ {
+  "id": "cenusa",
+  "nume": "Cinder",
+  "viata": 6,
+  "raza": 8.2,
+  "scor": 210,
+  "greutate": 2.5,
+  "foc": "arunca",
+  "pauza": 5.6,
+  "viteza": 80,
+  "fel": "cenusa",
+  "scut": 0,
+  "dela": 201
+ },
+ {
+  "id": "jaratic",
+  "nume": "Emberling",
+  "viata": 4,
+  "raza": 7.4,
+  "scor": 190,
+  "greutate": 2.2,
+  "foc": "tinta",
+  "pauza": 6.4,
+  "viteza": 80,
+  "fel": "jaratic",
+  "scut": 0,
+  "dela": 206
+ },
+ {
+  "id": "cazan",
+  "nume": "Boiler",
+  "viata": 8,
+  "raza": 9.0,
+  "scor": 240,
+  "greutate": 3.0,
+  "foc": "tinta",
+  "pauza": 5.4,
+  "viteza": 78,
+  "fel": "cazan",
+  "scut": 0,
+  "dela": 211
+ },
+ {
+  "id": "cuptor",
+  "nume": "Kiln",
+  "viata": 7,
+  "raza": 9.2,
+  "scor": 250,
+  "greutate": 3.0,
+  "foc": "tinta",
+  "pauza": 3.8,
+  "viteza": 62,
+  "fel": "cuptor",
+  "scut": 0,
+  "dela": 216
  }
 ]

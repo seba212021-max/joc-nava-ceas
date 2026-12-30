@@ -72,11 +72,11 @@ public enum Endless {
         }
         // o navă puternică întâlnește inamici ceva mai rezistenți, dar rămâne în avantaj
         let viata = (0.60 + 0.20 * g + 0.034 * g * g + 0.07 * pow(max(0, g - 4), 2)) * pow(max(1, putere), 0.90)
-        return (Nivel(nr: 1000 + k, nume: "Endless", valuri: V, boss: sef(k, samanta: samanta, nivel: nivel, cat: cat), viata: viata, foc: 1.1, timp: 90, cristale: zona(k, nivel: nivel) / 4 == 1 ? 1 + (k + Int(samanta % 7)) % 3 : nil), grup)
+        return (Nivel(nr: 1000 + k, nume: "Endless", valuri: V, boss: sef(k, samanta: samanta, nivel: nivel, cat: cat), viata: viata, foc: 1.1, timp: 90, cristale: zona(k, nivel: nivel) / 4 == 1 ? 1 + (k + Int(samanta % 7)) % 3 : nil, caldura: zona(k, nivel: nivel) / 4 == 2 ? 17 - min(6, 0.6 * g) : nil), grup)
     }
     /// Bossul sectorului: întâi forme simple, apoi evoluțiile lor; la fiecare al cincilea sector unul mare, dacă a fost întâlnit. Niciodată același de două ori la rând.
     /// Zona prin care trece sectorul: două sectoare în fiecare dintre cele deschise în Carieră.
-    public static func zona(_ k: Int, nivel: Int, din toate: Int = 8) -> Int { (k / 2) % max(1, min(toate, (nivel - 1) / 25 + 1)) }
+    public static func zona(_ k: Int, nivel: Int, din toate: Int = 12) -> Int { (k / 2) % max(1, min(toate, (nivel - 1) / 25 + 1)) }
     static func sef(_ k: Int, samanta: UInt64, nivel: Int, cat: Catalog) -> String {
         let L = cat.niveluri.filter { $0.nr <= max(10, nivel) }.compactMap(\.boss).compactMap { id in cat.bosi.first { $0.id == id } }, mari = L.filter(\.major), mici = L.filter { !$0.major }
         if k % 5 == 4, !mari.isEmpty { return mari[(k / 5 + Int(samanta % 97)) % mari.count].id }

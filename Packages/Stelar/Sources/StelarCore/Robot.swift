@@ -19,14 +19,16 @@ public struct Robot: Sendable {
     private func pericol(_ l: Lupta, _ x: Double, _ x0: Double) -> Double {
         var d = 0.0; let y = Ecran.navaY
         func loc(_ t: Double) -> Double { let m = vitezaMax * t * 0.85; return abs(x - x0) <= m ? x : x0 + (x > x0 ? m : -m) }
-        for (k, g) in l.gloante.enumerated() where g.viu && g.varsta > Self.reactie && g.v.y < 0 {
+        for (k, g) in l.gloante.enumerated() where g.viu && g.varsta > Self.reactie && (g.v.y < 0 && g.sta <= 0 || g.cade > 0) {
             if Double((k &* 37 &+ l.tick / 40 &* 11) % 100) / 100 > atentie { continue }
-            let t = (g.p.y - y) / -g.v.y; guard t > -0.12, t < orizont + 0.6 else { continue }
+            let t = g.cade > 0 ? (g.v.y + (g.v.y * g.v.y + 2 * g.cade * max(0, g.p.y - y)).squareRoot()) / g.cade : (g.p.y - y) / -g.v.y; guard t > -0.12, t < orizont + 0.6 else { continue }
             let q = abs(g.p.x + g.v.x * t - loc(max(0, t))); if q < 12 { d += (q < 8 ? 60 : 9) / (0.35 + max(0, t)) }
         }
         for c in l.coloane where c.viu && c.t > Self.reactie && c.t < c.anunt + c.tine { let q = abs(c.x - loc(max(0, c.anunt - c.t))); if q < c.latime / 2 + 8 { d += 150 }
             // raza care se mișcă: tot drumul pe care îl mai are de făcut este periculos
             if c.vx != 0 { let capat = c.x + c.vx * (c.anunt + c.tine - max(c.t, c.anunt)); if x > min(c.x, capat) - 24, x < max(c.x, capat) + 24 { d += 40 + abs(x - capat) * 0.4 } } }
+        // valul de căldură: doar coloanele răcoroase sunt bune, cea mai apropiată întâi
+        if l.caldura.viu, l.caldura.t > Self.reactie + (1 - atentie) * 1.2, l.caldura.t < Caldura.anunt + Caldura.arde { let q = l.caldura.loc.map { abs($0 - x) }.min()!; if q > 17 { d += 130 + q } }
         for e in l.inamici where e.viu {
             guard e.stare == .plonjeaza || e.stare == .atac || (e.stare == .tinteste && l.cat.inamici[e.tip].fel == "kamikaze" && e.t > Self.reactie) else { continue }
             if e.stare == .plonjeaza, e.t / e.durata > 0.6 { continue }

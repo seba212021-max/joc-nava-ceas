@@ -9,6 +9,7 @@ def mats():
     M["graf"] = hull("graf", "#4a5160", metal=0.75, rough=0.30, panel=0.16, wear=0.55, line=0.55)
     M["carm"] = hull("carm", "#b3182f", metal=0.4, rough=0.24, panel=0.18, wear=0.28, line=0.5, seed=0.05)
     M["negru"] = hull("negru", "#15181f", metal=0.7, rough=0.36, panel=0.12, wear=0.5, line=0.5, seed=0.11)
+    M["fier"] = hull("fier", "#98a2b8", metal=0.62, rough=0.30, panel=0.16, wear=0.45, line=0.55, seed=0.21)
     M["otel"] = plain("otel2", "#8f97a8", 1.0, 0.28)
     M["aur"] = plain("aur2", "#c98a35", 1.0, 0.25)
     M["roz"] = glow("roz", "#ff2f6e", 2.3); M["roz2"] = glow("roz2", "#ff9dbb", 3.0)
@@ -288,6 +289,59 @@ def capsula(r, fel):
         plate("s", A, .08, .12, g, r, bevel=.004)
 
 
+# ---------- lumea 3: Forja Solară ----------
+def carbune(jar=1.0):
+    """Cărbune: negru, cu crăpături roz-albe, ca să nu se piardă în decorul portocaliu."""
+    n = N("cb"); o = n("ShaderNodeTexCoord").outputs["Object"]; a = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.6, "Detail": 8.0, "Roughness": .62}).outputs[0]; v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 3.0}, feature="DISTANCE_TO_EDGE").outputs[0]
+    g = n.math("MULTIPLY", n.ramp(v, [(0, 1.0), (.07, 0.0)]), jar); c = n.ramp(a, [(.3, lin("#2c2a35")), (.55, lin("#6b6472")), (.8, lin("#a89fa8"))]); b = n("ShaderNodeBump", {"Height": n.math("SUBTRACT", a, g), "Strength": .9, "Distance": .12}).outputs[0]
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .7, "Metallic": .15, "Normal": b, "Emission Color": n.mix(g, lin("#ff1f5a"), lin("#ffc2cc")), "Emission Strength": n.math("MULTIPLY", g, 3.2)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
+
+
+def cenusa(M, r):
+    """Cinder: mortier zburător, cu două guri late îndreptate în sus și un coș de jar."""
+    body("b", [(-.40, .06, .06, 0), (-.26, .17, .15, .01), (.04, .23, .20, .02), (.30, .17, .15, .01), (.42, .06, .06, 0)], M["fier"], r, n=24, m=32, e=2.6)
+    plate("bot", [(0, -.52), (.13, -.34), (.15, -.12), (0, -.04), (-.15, -.12), (-.13, -.34)], .10, .22, M["carm"], r, bevel=.03, top=.86); ball("o", .062, (0, -.30, .22), M["roz2"], r, (1, 1, .6)); tube("jar", [(-.10, .13), (.02, .15), (.08, .12), (.05, .09)], M["negru"], r, (0, .16, .14), axis="Z", m=32); ball("jb", .10, (0, .16, .19), M["plasma"], r, (1, 1, .55))
+    for s in (-1, 1):
+        plate("umar", [(s * .16, .20), (s * .36, .22), (s * .40, -.06), (s * .18, -.10)], -.06, .10, M["otel"], r, bevel=.025)
+        tube("tun", [(-.26, .10), (-.24, .16), (.14, .19), (.20, .215), (.30, .215), (.32, .19), (.32, .14), (.16, .12)], M["fier"], r, (s * .47, .06, .04), m=30); tube("in", [(.00, .194), (.015, .21), (.07, .21), (.085, .197)], M["carm"], r, (s * .47, .06, .04), m=30); tube("g", [(.27, .138), (.25, .01)], M["roz2"], r, (s * .47, .06, .04), m=24)
+        plate("ar", [(s * .56, -.10), (s * .72, .02), (s * .70, -.34), (s * .58, -.24)], -.02, .07, M["carm"], r, bevel=.02, top=.93); plate("l", [(s * .44, -.08), (s * .50, -.08), (s * .50, .10), (s * .44, .10)], .215, .235, M["roz"], r, bevel=.004)
+
+
+def jaratic(M, r, stins=False):
+    """Emberling: miez de jar în gheare negre. Stins, rămâne doar cărbunele, care se aprinde încet la loc."""
+    import random; z = random.Random(8); m = carbune(.55 if stins else 1.0)
+    if stins:
+        for k in range(7): a = k * .9; q = .20 if k else 0; o = ball("c", z.uniform(.17, .25) if k else .30, (q * math.cos(a) * 1.25, q * math.sin(a) * 1.25, z.uniform(-.04, .05)), m, r, (1, z.uniform(.8, 1), .85), 10); o.rotation_euler = (0, 0, z.uniform(0, 3))
+        return
+    ball("m", .25, (0, -.02, .02), M["plasma"], r); 
+    for k in range(5): a = math.radians(-90 + 72 * k + 36); o = ball("c", .165, (.25 * math.cos(a), -.02 + .25 * math.sin(a), .05), m, r, (1, .8, .9), 12); o.rotation_euler = (0, 0, a)
+    for s in (-1, 1):
+        plate("gh", [(s * .20, .12), (s * .40, .28), (s * .58, .16), (s * .60, -.14), (s * .42, -.50), (s * .46, -.14), (s * .38, .04), (s * .24, .00)], -.04, .07, M["fier"], r, bevel=.025, top=.93); plate("l", [(s * .48, .10), (s * .545, .04), (s * .53, -.16), (s * .50, -.14)], .065, .085, M["roz"], r, bevel=.004)
+        plate("fl", [(s * .06, .24), (s * .20, .22), (s * .26, .50), (s * .15, .40), (s * .09, .62)], -.02, .06, M["roz"], r, bevel=.02, top=.8)
+    plate("fl", [(-.07, .26), (.07, .26), (0, .72)], 0, .08, M["roz2"], r, bevel=.02, top=.75)
+
+
+def cazan(M, r):
+    """Boiler: sferă nituită, cu manometru și supape; presiunea se vede prin gratii."""
+    ball("c", .38, (0, 0, 0), M["fier"], r, (1, 1, .9)); tube("br", [(-.05, .378), (-.04, .42), (.04, .42), (.05, .378)], M["otel"], r, (0, 0, .03), axis="Z", m=48); ball("foc", .235, (0, -.02, .18), M["plasma"], r, (1, 1, .75)); tube("ra", [(-.06, .23), (-.02, .275), (.06, .27), (.09, .235)], M["carm"], r, (0, -.02, .28), axis="Z", m=40, cap=False)
+    for x in (-.11, 0, .11): plate("gr", [(x - .018, -.24), (x + .018, -.24), (x + .018, .20), (x - .018, .20)], .34, .385, M["negru"], r, bevel=.008)
+    for k in range(12): a = k * math.pi / 6; ball("n", .026, (.40 * math.cos(a), .40 * math.sin(a), .075), M["aur"], r)
+    for s in (-1, 1):
+        tube("cos", [(.0, .085), (.22, .085), (.25, .11), (.33, .11), (.34, .07)], M["negru"], r, (s * .27, .24, .02), m=22); tube("g", [(.325, .07), (.31, .01)], M["roz"], r, (s * .27, .24, .02), m=20); plate("ar", [(s * .38, .16), (s * .66, .26), (s * .72, .02), (s * .60, -.24), (s * .40, -.10)], -.05, .07, M["carm"], r, bevel=.03, top=.9); plate("l", [(s * .52, .14), (s * .58, .15), (s * .60, -.08), (s * .55, -.10)], .065, .085, M["roz"], r, bevel=.004)
+    tube("tun", [(.0, .09), (-.16, .08), (-.18, .10), (-.24, .10), (-.25, .06)], M["negru"], r, (0, -.32, .02), m=22)
+
+
+def cuptor(M, r, sus=False):
+    """Kiln: cuptor blindat. Cu ușile închise lovitura abia îl zgârie; deschise, i se vede miezul."""
+    plate("c", [(-.32, .44), (.32, .44), (.50, .22), (.50, -.20), (.32, -.42), (-.32, -.42), (-.50, -.20), (-.50, .22)], -.16, .12, M["otel"], r, bevel=.05, top=.93); ball("foc", .30, (0, -.04, .06), M["plasma"], r, (1, 1, .42))
+    plate("rs", [(-.36, .30), (.36, .30), (.30, .42), (-.30, .42)], .10, .22, M["otel"], r, bevel=.03, top=.94); plate("rj", [(-.30, -.40), (.30, -.40), (.34, -.31), (-.34, -.31)], .10, .20, M["otel"], r, bevel=.025)
+    for s in (-1, 1):
+        d = .27 if sus else 0
+        plate("us", [(s * (.012 + d), .29), (s * (.34 + d * .72), .29), (s * (.43 + d * .62), .12), (s * (.43 + d * .62), -.14), (s * (.34 + d * .72), -.30), (s * (.012 + d), -.30)], .10, .27, M["fier"], r, bevel=.035, top=.95); plate("pl", [(s * (.07 + d), .21), (s * (.28 + d * .72), .21), (s * (.34 + d * .62), .07), (s * (.34 + d * .62), -.09), (s * (.28 + d * .72), -.22), (s * (.07 + d), -.22)], .26, .33, M["carm"], r, bevel=.03, top=.90)
+        for y in (-.13, 0, .13): plate("fi", [(s * (.11 + d), y + .022), (s * (.27 + d * .75), y + .022), (s * (.27 + d * .75), y - .022), (s * (.11 + d), y - .022)], .32, .345, M["roz"], r, bevel=.005)
+        tube("cos", [(.0, .08), (.20, .08), (.23, .105), (.30, .105), (.31, .06)], M["fier"], r, (s * .30, .34, -.02), m=22); tube("g", [(.30, .06), (.285, .01)], M["roz2"], r, (s * .30, .34, -.02), m=20); plate("ax", [(s * .48, .10), (s * .64, .05), (s * .64, -.12), (s * .48, -.16)], -.08, .06, M["otel"], r, bevel=.025)
+
+
 def job(name):
     """Întoarce (nume cadru, l, h, funcție care pregătește scena)."""
     J = []
@@ -305,6 +359,8 @@ def job(name):
     if name == "divizor": banks("divizor", 60, 48, divizor, 7, 30)
     if name == "centura":
         banks("oglinda", 64, 56, oglinda, 7, 26); banks("oglinda_o", 64, 56, lambda M, r: oglinda(M, r, True), 7, 26); banks("geoda", 56, 64, geoda, 7, 34); banks("geoda_p", 64, 60, lambda M, r: geoda(M, r, True), 7, 34); banks("prisma", 56, 56, prisma, 7, 26); banks("legat", 60, 56, legat, 7, 30)
+    if name == "forja":
+        banks("cenusa", 60, 52, cenusa, 7, 26); banks("jaratic", 52, 56, jaratic, 7, 34); J.append(("jaratic_j.0", 44, 44, lambda: jaratic(mats(), empty("r"), True))); banks("cazan", 60, 56, cazan, 7, 28); banks("cuptor", 60, 56, cuptor, 7, 26); banks("cuptor_o", 60, 56, lambda M, r: cuptor(M, r, True), 7, 26)
     if name == "mina":
         for k in range(6):
             def go(k=k): r = empty("r"); q = empty("q", r); mina(mats(), q); r.rotation_euler = (math.radians(14), math.radians(10), 0); q.rotation_euler = (0, 0, math.radians(15 * k))
@@ -327,7 +383,7 @@ def job(name):
     return J
 
 
-SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "oglinda": 1.2, "geoda": 1.2, "prisma": 1.15, "legat": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
+SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "oglinda": 1.2, "geoda": 1.2, "prisma": 1.15, "legat": 1.15, "cenusa": 1.15, "jaratic": 1.15, "cazan": 1.12, "cuptor": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for g in sys.argv[2].split(","):

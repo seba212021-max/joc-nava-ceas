@@ -22,7 +22,9 @@ public struct Val: Codable, Equatable, Sendable {
 public struct Nivel: Codable, Sendable { public let nr: Int, nume: String; public var valuri: [Val]; public let boss: String?; public var viata: Double, foc: Double, timp: Double, prada: Double?
     /// Lumea 2: câte cristale plutesc în luptă, cel mult 3.
     public var cristale: Int?
-    public init(nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double, prada: Double? = nil, cristale: Int? = nil) { self.cristale = cristale; self.nr = nr; self.nume = nume; self.valuri = valuri; self.boss = boss; self.viata = viata; self.foc = foc; self.timp = timp; self.prada = prada }
+    /// Lumea 3: la câte secunde vine un val de căldură.
+    public var caldura: Double?
+    public init(nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double, prada: Double? = nil, cristale: Int? = nil, caldura: Double? = nil) { self.cristale = cristale; self.caldura = caldura; self.nr = nr; self.nume = nume; self.valuri = valuri; self.boss = boss; self.viata = viata; self.foc = foc; self.timp = timp; self.prada = prada }
 }
 /// O piesă de boss: locul față de corp, jumătățile zonei de lovire, viața și atacul pe care îl duce. `orbita` = raza, unghiul de pornire, viteza.
 public struct TipPiesa: Codable, Sendable { public let cadru: String, x, y, w, h, viata: Double, atac: String?, orbita: [Double]?, dy, dyRupt: Double? }
