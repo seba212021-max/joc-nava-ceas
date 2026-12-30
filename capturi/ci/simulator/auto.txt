@@ -1,2 +1,2 @@
-21 s  34 MB  60 FPS  nivel 1  desene 74  grupuri 14  sărite 0
-43 s  35 MB  58 FPS  nivel 7  desene 90  grupuri 13  sărite 0
+21 s  34 MB  60 FPS  nivel 1  desene 92  grupuri 15  sărite 0
+41 s  35 MB  60 FPS  nivel 7  desene 76  grupuri 18  sărite 0
