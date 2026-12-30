@@ -100,7 +100,7 @@ public final class Regie {
     var numarZona: Int { let z = zonaCeruta; return lumiAduse?.contains(Zona.toate[z].lume) ?? true ? z : z % 4 }
     /// Secunde de când s-a schimbat lumea: noul peisaj se luminează din întuneric.
     var lumeDe = 9.0
-    private var zonaCeruta: Int { if let z = zonaFixa { return z }; if let r = lupta.runda { return (r.sector / 2) % max(1, min(4, (r.nivel - 1) / 25 + 1)) }; return min(Zona.toate.count - 1, max(0, lupta.nivel.nr - 1) / 25) }
+    private var zonaCeruta: Int { if let z = zonaFixa { return z }; if let r = lupta.runda { return Endless.zona(r.sector, nivel: r.nivel, din: Zona.toate.count) }; return min(Zona.toate.count - 1, max(0, lupta.nivel.nr - 1) / 25) }
     /// Nava a cărei imagine trebuie să fie încărcată.
     public var pagina: String { t.nava }
     // MARK: comenzi
@@ -172,6 +172,8 @@ public final class Regie {
         case .reflexie(let p, _):   // lumina se rupe în culori: când rece, când caldă spre violet, niciodată culoarea pericolelor
             let c = zar.unit() < 0.5 ? SIMD3<Float>(0.45, 0.95, 1) : SIMD3<Float>(0.72, 0.62, 1); scantei(p, 3, c, 120); aprinde(p, c, 34, 1.1, 0.16)
         case .oglinda(let p, _): scantei(p, 2, SIMD3(0.9, 0.95, 1), 130); aprinde(p, SIMD3(0.8, 0.9, 1), 26, 0.9, 0.12); suna("scut_inamic", 0.3, ton: Float(zar.range(5, 7)))
+        case .perete(let p): pune(Efect(strat: .jos, cadru: haloMic, p: V2(p.x < 104 ? 2 : 206, p.y), dur: 0.26, s0: 1.3, s1: 0.5, c: F4(1, 0.55, 0.6, 1))); scantei(p, 2, SIMD3(1, 0.7, 0.75), 90); suna("lovit", 0.2, ton: Float(zar.range(6, 9)))
+        case .cristalNou(let p): pune(Efect(strat: .sus, cadru: unda, p: p, dur: 0.5, s0: 0.15, s1: 0.9, c: F4(0.6, 0.85, 1, 1))); scantei(p, 9, SIMD3(0.6, 0.9, 1), 160); lumineaza(0.2); suna("scut_gata", 0.7, ton: -5, .boss)
         case .piatra(let p): resturi(p, V2(0, 10), 5); scantei(p, 7, SIMD3(1, 0.5, 0.6), 150); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.28, s0: 0.4, s1: 1.3, c: Self.f4(Self.roz))); undaFundal(p, 4); suna("pocnet", 0.7, ton: -3)
         case .prisma(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.2, s0: 1.1, s1: 0.4, c: F4(1, 0.7, 0.5, 1))); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.24, s0: 0.2, s1: 0.8, c: F4(1, 0.6, 0.4, 1))); suna("foc_inamic", 0.45, ton: 5)
         case .legatura(let p): scantei(p, 2, SIMD3(1, 0.6, 0.75), 120); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.8, s1: 0.4, c: Self.f4(Self.roz))); suna("arc", 0.22, ton: Float(zar.range(2, 5)))
@@ -219,7 +221,7 @@ public final class Regie {
         case .bonus: pune(Efect(strat: .sus, cadru: undaMica, p: V2(0, 0), dur: 0.32, s0: 0.35, s1: 1.25, c: F4(0.7, 1, 0.85, 1), laTras: true)); aprinde(n, SIMD3(0.6, 1, 0.8), 45, 2, 0.35); suna("bonus", 0.8, .moneda)
         case .val: suna("val", 0.35)
         case .bossIntra: suna("boss_intra", 1, .boss)
-        case .bossPregateste(let a): suna(["lance", "matura", "poarta", "fulgere"].contains(a) ? "boss_lance" : "boss_incarca", 0.6)
+        case .bossPregateste(let a): suna(["lance", "matura", "poarta", "fulgere", "cleste"].contains(a) ? "boss_lance" : "boss_incarca", 0.6)
         case .bossRaza(let x): suna("boss_raza", 0.9, .boss); loveste(0, -1.4); aprinde(V2(x, 70), Self.roz, 60, 2.6, 0.5)
         case .bossFaza: if let b = lupta.boss { explozie(b.p + V2(-16, 8), .zero, mare: false); explozie(b.p + V2(18, -6), .zero, mare: false); pune(Efect(strat: .sus, cadru: unda, p: b.p, dur: 0.5, s0: 0.25, s1: 1.4, c: Self.f4(Self.roz))); undaFundal(b.p, 10); lumineaza(0.4); loveste(0, 3) }; suna("boss_faza", 1, .boss)
         case .piesaRupta(let p, _): explozie(p, V2(0, -10), mare: true); undaFundal(p, 9); loveste(p.x < 104 ? -2.4 : 2.4, 1.5); suna("explozie_mare", 0.85, .boss)

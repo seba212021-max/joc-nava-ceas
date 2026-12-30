@@ -1522,5 +1522,1484 @@
    0.85
   ],
   "intuneric": true
+ },
+ {
+  "id": "fateta",
+  "nume": "Facet",
+  "familie": "fateta",
+  "major": false,
+  "viata": 310,
+  "raza": 30,
+  "leagan": 42,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "prisma_st",
+    "x": -49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "prisma_dr",
+    "x": 49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   }
+  ],
+  "faze": [
+   [
+    "cioburi",
+    "evantai",
+    "perdea"
+   ],
+   [
+    "evantai",
+    "cioburi",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "fateta2",
+  "nume": "Gilded Facet",
+  "familie": "fateta",
+  "major": false,
+  "viata": 335,
+  "raza": 30,
+  "leagan": 40,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "prisma_st",
+    "x": -49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "prisma_dr",
+    "x": 49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "lentila",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "rachete"
+   }
+  ],
+  "faze": [
+   [
+    "rachete",
+    "cioburi",
+    "evantai"
+   ],
+   [
+    "cioburi",
+    "rachete",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "fateta3",
+  "nume": "Barbed Facet",
+  "familie": "fateta",
+  "major": false,
+  "viata": 360,
+  "raza": 30,
+  "leagan": 34,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "prisma_st",
+    "x": -49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "prisma_dr",
+    "x": 49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "lentila",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "rachete"
+   },
+   {
+    "cadru": "ciob",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 15,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     66,
+     0,
+     1.15
+    ]
+   },
+   {
+    "cadru": "ciob",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 15,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     66,
+     3.1416,
+     1.15
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "inel",
+    "cioburi",
+    "rachete"
+   ],
+   [
+    "cioburi",
+    "inel",
+    "spirala",
+    "rachete"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "fateta4",
+  "nume": "Perfect Facet",
+  "familie": "fateta",
+  "major": false,
+  "viata": 385,
+  "raza": 30,
+  "leagan": 26,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "prisma_st",
+    "x": -49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "prisma_dr",
+    "x": 49,
+    "y": -6,
+    "w": 10,
+    "h": 22,
+    "viata": 62,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "lentila",
+    "x": 0,
+    "y": -39,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "rachete"
+   },
+   {
+    "cadru": "ciob",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 15,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     66,
+     0,
+     1.15
+    ]
+   },
+   {
+    "cadru": "ciob",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 15,
+    "viata": 42,
+    "atac": "inel",
+    "orbita": [
+     66,
+     3.1416,
+     1.15
+    ]
+   },
+   {
+    "cadru": "foarfeca_st",
+    "x": -74,
+    "y": 2,
+    "w": 11,
+    "h": 17,
+    "viata": 60,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "foarfeca_dr",
+    "x": 74,
+    "y": 2,
+    "w": 11,
+    "h": 17,
+    "viata": 60,
+    "atac": "cleste"
+   }
+  ],
+  "faze": [
+   [
+    "cleste",
+    "inel",
+    "cioburi"
+   ],
+   [
+    "cioburi",
+    "cleste",
+    "rachete",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "carabus",
+  "nume": "Burrower",
+  "familie": "carabus",
+  "major": false,
+  "viata": 310,
+  "raza": 28,
+  "leagan": 40,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "cleste_st",
+    "x": -48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cleste_dr",
+    "x": 48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   }
+  ],
+  "faze": [
+   [
+    "zigzag",
+    "evantai",
+    "inel"
+   ],
+   [
+    "evantai",
+    "zigzag",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "carabus2",
+  "nume": "Horned Burrower",
+  "familie": "carabus",
+  "major": false,
+  "viata": 335,
+  "raza": 28,
+  "leagan": 38,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "cleste_st",
+    "x": -48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cleste_dr",
+    "x": 48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "corn",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 17,
+    "viata": 55,
+    "atac": "culoar"
+   }
+  ],
+  "faze": [
+   [
+    "culoar",
+    "zigzag",
+    "evantai"
+   ],
+   [
+    "zigzag",
+    "culoar",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "carabus3",
+  "nume": "Brood Burrower",
+  "familie": "carabus",
+  "major": false,
+  "viata": 360,
+  "raza": 28,
+  "leagan": 28,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "cleste_st",
+    "x": -48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cleste_dr",
+    "x": 48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "corn",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 17,
+    "viata": 55,
+    "atac": "culoar"
+   },
+   {
+    "cadru": "ou_st",
+    "x": -74,
+    "y": 5,
+    "w": 12,
+    "h": 13,
+    "viata": 48,
+    "atac": "pui"
+   },
+   {
+    "cadru": "ou_dr",
+    "x": 74,
+    "y": 5,
+    "w": 12,
+    "h": 13,
+    "viata": 48,
+    "atac": "pui"
+   }
+  ],
+  "faze": [
+   [
+    "pui",
+    "culoar",
+    "zigzag"
+   ],
+   [
+    "zigzag",
+    "pui",
+    "evantai",
+    "culoar"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "carabus4",
+  "nume": "Elder Burrower",
+  "familie": "carabus",
+  "major": false,
+  "viata": 385,
+  "raza": 28,
+  "leagan": 26,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "cleste_st",
+    "x": -48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cleste_dr",
+    "x": 48,
+    "y": -8,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "corn",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 17,
+    "viata": 55,
+    "atac": "culoar"
+   },
+   {
+    "cadru": "ou_st",
+    "x": -74,
+    "y": 5,
+    "w": 12,
+    "h": 13,
+    "viata": 48,
+    "atac": "pui"
+   },
+   {
+    "cadru": "ou_dr",
+    "x": 74,
+    "y": 5,
+    "w": 12,
+    "h": 13,
+    "viata": 48,
+    "atac": "pui"
+   },
+   {
+    "cadru": "tep_st",
+    "x": -24,
+    "y": -36,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "tep_dr",
+    "x": 24,
+    "y": -36,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "ploaie"
+   }
+  ],
+  "faze": [
+   [
+    "ploaie",
+    "pui",
+    "zigzag"
+   ],
+   [
+    "culoar",
+    "ploaie",
+    "pui",
+    "zigzag"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "tesatoare",
+  "nume": "Weaver",
+  "familie": "tesatoare",
+  "major": false,
+  "viata": 310,
+  "raza": 29,
+  "leagan": 38,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "ac_st",
+    "x": -50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "ac_dr",
+    "x": 50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   }
+  ],
+  "faze": [
+   [
+    "fulgere",
+    "evantai",
+    "culoar"
+   ],
+   [
+    "evantai",
+    "fulgere",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "tesatoare2",
+  "nume": "Spindle Weaver",
+  "familie": "tesatoare",
+  "major": false,
+  "viata": 335,
+  "raza": 29,
+  "leagan": 38,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "ac_st",
+    "x": -50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "ac_dr",
+    "x": 50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "fus",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 15,
+    "viata": 55,
+    "atac": "spirala"
+   }
+  ],
+  "faze": [
+   [
+    "spirala",
+    "fulgere",
+    "evantai"
+   ],
+   [
+    "fulgere",
+    "spirala",
+    "culoar"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "tesatoare3",
+  "nume": "Moon Weaver",
+  "familie": "tesatoare",
+  "major": false,
+  "viata": 360,
+  "raza": 29,
+  "leagan": 32,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "ac_st",
+    "x": -50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "ac_dr",
+    "x": 50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "fus",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 15,
+    "viata": 55,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "mosor",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "caleidoscop",
+    "orbita": [
+     69,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "mosor",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "caleidoscop",
+    "orbita": [
+     69,
+     3.1416,
+     1.1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "caleidoscop",
+    "fulgere",
+    "spirala"
+   ],
+   [
+    "spirala",
+    "caleidoscop",
+    "fulgere",
+    "evantai"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "tesatoare4",
+  "nume": "Grand Weaver",
+  "familie": "tesatoare",
+  "major": false,
+  "viata": 385,
+  "raza": 29,
+  "leagan": 26,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "ac_st",
+    "x": -50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "ac_dr",
+    "x": 50,
+    "y": -8,
+    "w": 8,
+    "h": 22,
+    "viata": 60,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "fus",
+    "x": 0,
+    "y": -38,
+    "w": 8,
+    "h": 15,
+    "viata": 55,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "mosor",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "caleidoscop",
+    "orbita": [
+     69,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "mosor",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "caleidoscop",
+    "orbita": [
+     69,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "brat_st",
+    "x": -75,
+    "y": 1,
+    "w": 12,
+    "h": 18,
+    "viata": 60,
+    "atac": "matura"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 75,
+    "y": 1,
+    "w": 12,
+    "h": 18,
+    "viata": 60,
+    "atac": "matura"
+   }
+  ],
+  "faze": [
+   [
+    "matura",
+    "caleidoscop",
+    "fulgere"
+   ],
+   [
+    "caleidoscop",
+    "matura",
+    "spirala",
+    "fulgere"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "manta",
+  "nume": "Mirror Ray",
+  "familie": "manta",
+  "major": false,
+  "viata": 310,
+  "raza": 25,
+  "leagan": 36,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   }
+  ],
+  "faze": [
+   [
+    "poarta",
+    "evantai",
+    "ploaie"
+   ],
+   [
+    "evantai",
+    "poarta",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "manta2",
+  "nume": "Staring Ray",
+  "familie": "manta",
+  "major": false,
+  "viata": 335,
+  "raza": 25,
+  "leagan": 36,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "ochi",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 10,
+    "viata": 55,
+    "atac": "caleidoscop"
+   }
+  ],
+  "faze": [
+   [
+    "caleidoscop",
+    "poarta",
+    "evantai"
+   ],
+   [
+    "poarta",
+    "caleidoscop",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "manta3",
+  "nume": "Finned Ray",
+  "familie": "manta",
+  "major": false,
+  "viata": 360,
+  "raza": 25,
+  "leagan": 32,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "ochi",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 10,
+    "viata": 55,
+    "atac": "caleidoscop"
+   },
+   {
+    "cadru": "inot_st",
+    "x": -25,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "inot_dr",
+    "x": 25,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "zigzag"
+   }
+  ],
+  "faze": [
+   [
+    "zigzag",
+    "caleidoscop",
+    "poarta"
+   ],
+   [
+    "caleidoscop",
+    "zigzag",
+    "evantai",
+    "poarta"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "manta4",
+  "nume": "Sovereign Ray",
+  "familie": "manta",
+  "major": false,
+  "viata": 385,
+  "raza": 25,
+  "leagan": 26,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 14,
+    "h": 20,
+    "viata": 64,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "ochi",
+    "x": 0,
+    "y": -42,
+    "w": 9,
+    "h": 10,
+    "viata": 55,
+    "atac": "caleidoscop"
+   },
+   {
+    "cadru": "inot_st",
+    "x": -25,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "inot_dr",
+    "x": 25,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "disc",
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "cioburi",
+    "orbita": [
+     76,
+     0,
+     1.25
+    ]
+   },
+   {
+    "cadru": "disc",
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "cioburi",
+    "orbita": [
+     76,
+     3.1416,
+     1.25
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "cioburi",
+    "zigzag",
+    "poarta"
+   ],
+   [
+    "caleidoscop",
+    "cioburi",
+    "poarta",
+    "zigzag"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "spargator",
+  "nume": "Icebreaker",
+  "familie": "spargator",
+  "major": true,
+  "viata": 440,
+  "raza": 32,
+  "leagan": 22,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "burghiu",
+    "x": 0,
+    "y": -34,
+    "w": 11,
+    "h": 20,
+    "viata": 90,
+    "atac": "perdea"
+   },
+   {
+    "cadru": "turn_st",
+    "x": -30,
+    "y": -28,
+    "w": 9,
+    "h": 17,
+    "viata": 70,
+    "atac": "lance"
+   },
+   {
+    "cadru": "turn_dr",
+    "x": 30,
+    "y": -28,
+    "w": 9,
+    "h": 17,
+    "viata": 70,
+    "atac": "lance"
+   },
+   {
+    "cadru": "rezervor_st",
+    "x": -67,
+    "y": 1,
+    "w": 13,
+    "h": 15,
+    "viata": 80,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "rezervor_dr",
+    "x": 67,
+    "y": 1,
+    "w": 13,
+    "h": 15,
+    "viata": 80,
+    "atac": "cioburi"
+   }
+  ],
+  "faze": [
+   [
+    "perdea",
+    "lance",
+    "evantai"
+   ],
+   [
+    "cioburi",
+    "lance",
+    "zigzag"
+   ],
+   [
+    "cleste",
+    "perdea",
+    "cioburi",
+    "lance"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "candelabru",
+  "nume": "Chandelier",
+  "familie": "candelabru",
+  "major": true,
+  "viata": 470,
+  "raza": 31,
+  "leagan": 22,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -54,
+    "y": -6,
+    "w": 11,
+    "h": 20,
+    "viata": 75,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 54,
+    "y": -6,
+    "w": 11,
+    "h": 20,
+    "viata": 75,
+    "atac": "ploaie"
+   },
+   {
+    "cadru": "pandantiv",
+    "x": 0,
+    "y": -38,
+    "w": 10,
+    "h": 19,
+    "viata": 85,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "lumina",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 60,
+    "atac": "caleidoscop",
+    "orbita": [
+     80,
+     0,
+     0.9
+    ]
+   },
+   {
+    "cadru": "lumina",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 60,
+    "atac": "caleidoscop",
+    "orbita": [
+     80,
+     3.1416,
+     0.9
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "ploaie",
+    "evantai",
+    "cioburi"
+   ],
+   [
+    "caleidoscop",
+    "ploaie",
+    "spirala"
+   ],
+   [
+    "cleste",
+    "caleidoscop",
+    "cioburi",
+    "ploaie",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "idol",
+  "nume": "Stone Idol",
+  "familie": "idol",
+  "major": true,
+  "viata": 490,
+  "raza": 32,
+  "leagan": 18,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "mana_st",
+    "x": -68,
+    "y": -2,
+    "w": 16,
+    "h": 16,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "mana_dr",
+    "x": 68,
+    "y": -2,
+    "w": 16,
+    "h": 16,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "falca",
+    "x": 0,
+    "y": -38,
+    "w": 16,
+    "h": 10,
+    "viata": 85,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cercel_st",
+    "x": -29,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 60,
+    "atac": "inel"
+   },
+   {
+    "cadru": "cercel_dr",
+    "x": 29,
+    "y": -34,
+    "w": 7,
+    "h": 14,
+    "viata": 60,
+    "atac": "inel"
+   }
+  ],
+  "faze": [
+   [
+    "cleste",
+    "evantai",
+    "zigzag"
+   ],
+   [
+    "pui",
+    "inel",
+    "cleste"
+   ],
+   [
+    "ploaie",
+    "zigzag",
+    "cleste",
+    "inel",
+    "caleidoscop"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "inima",
+  "nume": "Heart of the Belt",
+  "familie": "inima",
+  "major": true,
+  "viata": 540,
+  "raza": 30,
+  "leagan": 18,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "artera_st",
+    "x": -68,
+    "y": 0,
+    "w": 15,
+    "h": 18,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "artera_dr",
+    "x": 68,
+    "y": 0,
+    "w": 15,
+    "h": 18,
+    "viata": 85,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "valva_st",
+    "x": -27,
+    "y": -33,
+    "w": 9,
+    "h": 14,
+    "viata": 70,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "valva_dr",
+    "x": 27,
+    "y": -33,
+    "w": 9,
+    "h": 14,
+    "viata": 70,
+    "atac": "cioburi"
+   },
+   {
+    "cadru": "varf",
+    "x": 0,
+    "y": -42,
+    "w": 10,
+    "h": 18,
+    "viata": 90,
+    "atac": "lance"
+   },
+   {
+    "cadru": "aschie",
+    "x": 0,
+    "y": 8,
+    "w": 7,
+    "h": 14,
+    "viata": 50,
+    "atac": "caleidoscop",
+    "orbita": [
+     86,
+     0,
+     1
+    ]
+   },
+   {
+    "cadru": "aschie",
+    "x": 0,
+    "y": 8,
+    "w": 7,
+    "h": 14,
+    "viata": 50,
+    "atac": "caleidoscop",
+    "orbita": [
+     86,
+     3.1416,
+     1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "cioburi",
+    "evantai"
+   ],
+   [
+    "cleste",
+    "caleidoscop",
+    "cioburi"
+   ],
+   [
+    "cristale",
+    "zigzag",
+    "caleidoscop",
+    "cioburi",
+    "cleste"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
  }
 ]

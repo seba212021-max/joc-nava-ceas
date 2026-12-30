@@ -95,6 +95,7 @@ extension Lupta {
             let l = b.tip.faze[fz]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0; b.semne = []; b.semn = 0; b.sens = nava.x > Ecran.w / 2 ? 1 : -1
             // atacul unei piese rupte este înlocuit cu cel mai simplu
             let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
+            if b.atac == "cristale", cristale.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }
             if b.atac == "perdea" { b.gol = clamp(nava.x + zar.range(-70, 70), 34, Ecran.w - 34) }
             if b.atac == "ploaie" { b.amestec = Array(0..<11); for i in stride(from: 10, to: 0, by: -1) { b.amestec.swapAt(i, zar.below(i + 1)) } }
             evenimente.append(.bossPregateste(b.atac)); return
@@ -154,6 +155,38 @@ extension Lupta {
             if b.salva == 1, t >= 1.5 { b.salva = 2; for x in [66.0, 142] { coloana(x, brat: -1, latime: 28, anunt: 1.0, tine: 0.4) } }
             if fz > 1, b.salva == 2, t >= 3.0 { b.salva = 3; for x in [28.0, 104, 180] { coloana(x, brat: -1, latime: 24, anunt: 1.0, tine: 0.4) } }
             if t > (fz > 1 ? 4.7 : 3.2) { gata() }
+        case "cioburi":
+            // cristale grele care se desfac fiecare în trei, mereu la aceeași înălțime
+            let n = 3 + min(1, fz)
+            if b.salva < n, t >= 0.8 + Double(b.salva) * 0.72 {
+                let o = vie(b.salva).map { b.poz($0) } ?? gura, q = V2(o.x, max(o.y - 10, Lupta.rupere + 14)), to = (V2(clamp(nava.x + (b.salva % 2 == 0 ? 0 : b.sens * -44), 30, Ecran.w - 30), Ecran.navaY) - q).unit
+                trageInamic(q, to * 74, greu: true, rupe: Lupta.rupere); b.salva += 1; foc = true
+            }
+            if t > 1.0 + Double(n) * 0.72 { gata() }
+        case "zigzag":
+            // două șiruri în oglindă care sar din marginile ecranului; locul în care ajung jos se plimbă încet
+            let n = 11 + min(1, fz) * 3
+            if b.salva < n, t >= 0.8 + Double(b.salva) * 0.24 {
+                let u = Double(b.salva) / Double(n - 1), vx = b.sens > 0 ? mix(58, 104, u) : mix(104, 58, u)
+                // a patra pereche lipsește: prin locul ei treci dintr-o parte în alta
+                if b.salva % 4 != 3 { for s in [-1.0, 1] { let o = vie(s < 0 ? 0 : 1).map { b.poz($0) } ?? gura; trageInamic(V2(b.p.x + s * max(12, abs(o.x - b.p.x)), min(o.y - 8, 160)), V2(s * vx, -64), sare: 1) } }
+                b.salva += 1; foc = true
+            }
+            if t > 1.0 + Double(n) * 0.24 { gata() }
+        case "caleidoscop":
+            // salve simetrice care se închid spre mijloc și se deschid la loc
+            let n = 11 + min(1, fz) * 2
+            if b.salva < n, t >= 0.8 + Double(b.salva) * 0.32 {
+                let a = 0.62 * cos(Double(b.salva) * 0.52); for q in [a, a + 0.62] { for s in [-1.0, 1] { let u = -.pi / 2 + s * q; trageInamic(gura, V2(cos(u), sin(u)) * 70) } }
+                b.salva += 1; foc = true
+            }
+            if t > 1.0 + Double(n) * 0.32 { gata() }
+        case "cleste":
+            // două raze vin din margini și se opresc de o parte și de alta a unui loc arătat din timp
+            if b.salva == 0 { b.salva = 1; b.gol = clamp(nava.x + zar.range(-50, 50), 58, Ecran.w - 58); let tine = 1.7; for s in [-1.0, 1] { let x0 = s < 0 ? 10.0 : Ecran.w - 10, x1 = b.gol + s * 40; coloana(x0, brat: vie(s < 0 ? 0 : 1) ?? -1, latime: 24, anunt: 1.1, tine: tine, vx: (x1 - x0) / tine) } }
+            if t > 3.3 { gata() }
+        case "cristale": if b.salva == 0, t > 0.8 { b.salva = 1; boss = b; cresteCristale() }; if t > 2.0 { gata() }
+        case "pui": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("geoda", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "roiuri": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("roi", 4 + fz * 2, b.p); evenimente.append(.focInamic(gura)) }; if t > 1.7 { gata() }
         case "mine": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("mina", 3 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.6 { gata() }
         default:

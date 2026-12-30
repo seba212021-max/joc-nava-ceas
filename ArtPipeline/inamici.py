@@ -110,10 +110,10 @@ def cristalin(nume="cr2", adanc="#6d0c34", mijloc="#ff3f7d", varf="#ffe3ea"):
     n = N(nume); o = n("ShaderNodeTexCoord").outputs["Object"]; f = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 4.5, "Detail": 4.0, "Distortion": 1.3}).outputs[0]; fa = n("ShaderNodeLayerWeight", {0: .4}).outputs["Facing"]
     c = n.ramp(n.math("ADD", n.math("MULTIPLY", f, .9), n.math("MULTIPLY", fa, .35)), [(.25, lin(adanc)), (.58, lin(mijloc)), (.95, lin(varf))])
     p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .12, "Metallic": .25, "Coat Weight": .8, "Coat Roughness": .08, "Emission Color": c, "Emission Strength": .55}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .75}, aov_name="Metal"); return n.m
-def piatra2():
+def piatra2(jar="#ff3b6a"):
     n = N("st2"); o = n("ShaderNodeTexCoord").outputs["Object"]; a = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.2, "Detail": 8.0, "Roughness": .62}).outputs[0]; v = n("ShaderNodeTexVoronoi", {"Vector": o, "Scale": 2.6}, feature="DISTANCE_TO_EDGE").outputs[0]
     c = n.ramp(a, [(.3, lin("#2f2c33")), (.55, lin("#6e6770")), (.8, lin("#a79d9d"))]); g = n.ramp(v, [(0, 1.0), (.045, 0.0)]); b = n("ShaderNodeBump", {"Height": a, "Strength": .8, "Distance": .12}).outputs[0]
-    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .78, "Metallic": .1, "Normal": b, "Emission Color": lin("#ff3b6a"), "Emission Strength": n.math("MULTIPLY", g, 2.2)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": .78, "Metallic": .1, "Normal": b, "Emission Color": lin(jar), "Emission Strength": n.math("MULTIPLY", g, 2.2)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .15}, aov_name="Metal"); return n.m
 def spin2(nume, a, b, w, m, r, z=.02):
     """Prismă ascuțită, de la baza `a` la vârful `b`."""
     dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; V = []

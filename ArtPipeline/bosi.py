@@ -245,10 +245,12 @@ F = {
     "gemenii": ((gemenii, 2.5, 2.5, (0, 0)), {"soare": (soare, 2.1, 2.1, (0, 0)), "pilon_st": (lambda M, r, x: pilon(M, r, -1, x), .7, 1.4, (0, -.1)), "pilon_dr": (lambda M, r, x: pilon(M, r, 1, x), .7, 1.4, (0, -.1))}),
     "neagra": ((neagra, 4.1, 3.1, (0, .72)), {"gem": (nestemata, .9, 1.2, (0, -.15)), "gem_mare": (lambda M, r, x: nestemata(M, r, x, 1.35), 1.2, 1.6, (0, -.2)), "aripa_st": (lambda M, r, x: neagra_aripa(M, r, -1, x), 1.7, 1.8, (.1, -.1)), "aripa_dr": (lambda M, r, x: neagra_aripa(M, r, 1, x), 1.7, 1.8, (0, -.1)), "spin": (spin, .8, 1.3, (0, 0))}),
 }
-if __name__ == "__main__":
+INTREGI = ("disc", "glob", "soare", "spin", "lama", "ciob", "mosor", "lumina", "aschie")   # piesele de pe orbită dispar cu totul când se rup
+def randeaza(F, materiale):
     out, fam = sys.argv[1:3]; os.makedirs(out, exist_ok=True); C, P = F[fam]; L = [(f"corp.{k}", (lambda M, r, k=k: C[0](M, r, k / 7)), *C[1:]) for k in range(8)] if C else []
-    for n, (f, w, h, look) in P.items(): L += [(n, (lambda M, r, f=f: f(M, r, False)), w, h, look)] + ([(n + "_x", (lambda M, r, f=f: f(M, r, True)), w, h, look)] if n not in ("disc", "glob", "soare", "spin", "lama") else [])
+    for n, (f, w, h, look) in P.items(): L += [(n, (lambda M, r, f=f: f(M, r, False)), w, h, look)] + ([(n + "_x", (lambda M, r, f=f: f(M, r, True)), w, h, look)] if n not in INTREGI else [])
     for n, f, w, h, look in L:
         if len(sys.argv) > 3 and n not in sys.argv[3].split(","): continue
-        reset(); studio(.95); f(palet(*PAL[fam]) if fam in PAL else mats(), empty("r")); w, h = (int(math.ceil(q * PX * K / 2) * 2) for q in (w, h)); camera(w, h, look); bpy.context.scene.camera.data.ortho_scale = max(w, h) / (PX * K)
+        reset(); studio(.95); f(materiale(fam), empty("r")); w, h = (int(math.ceil(q * PX * K / 2) * 2) for q in (w, h)); camera(w, h, look); bpy.context.scene.camera.data.ortho_scale = max(w, h) / (PX * K)
         c0, m = bake(shot()); np.savez_compressed(f"{out}/{n}.npz", c=c0, m=m, o=np.array([look[0] * PX * K, look[1] * PX * K])); print("gata", fam, n, flush=True)
+if __name__ == "__main__": randeaza(F, lambda f: palet(*PAL[f]) if f in PAL else mats())

@@ -2,27 +2,28 @@ import Foundation
 import Testing
 @testable import StelarCore
 
-/// Lumea 1: datele sunt întregi, nivelurile pot fi terminate, iar fiecare tipar de foc lasă un drum pentru navă.
+/// Lumile gata: datele sunt întregi, nivelurile pot fi terminate, iar fiecare tipar de foc lasă un drum pentru navă.
 @Suite struct LumeaTests {
     static let c = Catalog.comun, sefi = c.niveluri.filter { $0.boss != nil }.map(\.nr)
 
-    @Test func osutaDeNiveluriIntregi() {
-        let L = Self.c.niveluri; #expect(L.map(\.nr) == Array(1...100)); #expect(Set(L.map(\.nume)).count == 100)
+    @Test func nivelurileSuntIntregi() {
+        let L = Self.c.niveluri; #expect(L.map(\.nr) == Array(1...200)); #expect(Set(L.map(\.nume)).count == 200)
         for n in L {
             #expect((n.boss != nil) == (n.nr % 5 == 0)); #expect(n.boss != nil ? n.valuri.count >= 3 : n.valuri.count >= 5, "nivelul \(n.nr)"); #expect(n.viata > 0 && n.foc >= 0.7 && n.foc <= 2.3 && n.timp > 20)
             for v in n.valuri { let t = Self.c.inamici.first { $0.id == v.tip }; #expect(t != nil && t!.dela <= n.nr, "\(v.tip) apare prea devreme, la nivelul \(n.nr)"); #expect(["arc", "v", "unda", "cerc", "doua", "linie"].contains(v.forma) && ["sus", "stanga", "dreapta"].contains(v.intrare) && v.nr >= 2 && v.nr <= 28) }
         }
     }
     @Test func douazeciDeBosiDiferiti() {
-        let id = Self.c.niveluri.compactMap(\.boss), B = Self.c.bosi; #expect(id.count == 20 && Set(id) == Set(B.map(\.id)))
-        #expect([25, 50, 75, 100].allSatisfy { n in B.first { $0.id == Self.c.nivel(n).boss }!.major }); #expect(Set(B.map(\.familie)).count == 8)
+        // câte 20 pe lume, niciunul de două ori
+        let id = Self.c.niveluri.compactMap(\.boss), B = Self.c.bosi; #expect(id.count == 40 && Set(id) == Set(B.map(\.id)) && Set(B.map(\.nume)).count == 40)
+        #expect((1...8).allSatisfy { n in B.first { $0.id == Self.c.nivel(n * 25).boss }!.major }); #expect(Set(B.map(\.familie)).count == 16)
         for b in B {
             #expect(b.faze.count == (b.major ? 3 : 2) && b.pauze.count == b.faze.count && !b.piese.isEmpty, "\(b.id)")
             // orice piesă are un atac folosit în luptă: ruperea ei se simte
             for p in b.piese { if let a = p.atac { #expect(b.faze.contains { $0.contains(a) }, "\(b.id): \(p.cadru) nu face nimic") } }
         }
         // fiecare evoluție aduce o piesă nouă și un atac nou, nu doar viață
-        for f in ["straja", "matca", "secera", "furtuna"] { let L = B.filter { $0.familie == f }; #expect(L.count == 4); for (a, b) in zip(L, L.dropFirst()) { #expect(b.piese.count > a.piese.count && !Set(b.faze.joined()).subtracting(a.faze.joined()).isEmpty, "\(b.id)") } }
+        for f in ["straja", "matca", "secera", "furtuna", "fateta", "carabus", "tesatoare", "manta"] { let L = B.filter { $0.familie == f }; #expect(L.count == 4); for (a, b) in zip(L, L.dropFirst()) { #expect(b.piese.count > a.piese.count && !Set(b.faze.joined()).subtracting(a.faze.joined()).isEmpty, "\(b.id)") } }
     }
     @Test func cevaNouLaCelMultCinciNiveluri() {
         var vazute = Set<String>(), ultim = 0
@@ -31,11 +32,11 @@ import Testing
     @Test func dupaBossUrmeazaUnRespiro() { for n in Self.c.niveluri where n.nr > 5 { #expect((n.prada ?? 1 > 1) == (n.nr % 5 == 1), "nivelul \(n.nr)") } }
 
     /// Fiecare nivel, jucat cu echipamentul pe care îl are de obicei cineva ajuns acolo.
-    @Test(arguments: 1...100) func robotulTermina(_ n: Int) {
+    @Test(arguments: 1...200) func robotulTermina(_ n: Int) {
         var v = 0, T: [Double] = []; for s in 1...8 { let e = Self.E[s % Self.E.count][n - 1], r = Robot.joaca(nivel: n, .bun, seed: UInt64(s + 40), echipare: e); if r.victorie { v += 1; T.append(r.timp) } }
         #expect(v >= 4, "nivelul \(n): \(v) din 8"); guard !T.isEmpty else { return }; let t = T.sorted()[T.count / 2], sef = n % 5 == 0; #expect(t > (sef ? 45 : 24) && t < (sef ? 135 : 70), "nivelul \(n): \(T) s")
     }
-    static let E = (1...3).map { Simulare.echipamente(seed: UInt64($0), la: 100) }
+    static let E = (1...3).map { Simulare.echipamente(seed: UInt64($0), la: 200) }
 
     /// Drumul navei prin foc: din toate locurile în care ar putea fi, cu o mână obișnuită, rămâne mereu măcar unul neatins.
     struct Drum {
@@ -60,8 +61,25 @@ import Testing
         } }
     }
     /// Și în nivelurile obișnuite, cu tot ce trag inamicii deodată.
-    @Test(arguments: [6, 9, 13, 19, 23, 24, 29, 39, 44, 49, 59, 64, 69, 79, 84, 89, 93, 94, 99]) func valurileLasaMereuUnDrum(_ n: Int) {
+    @Test(arguments: [6, 9, 13, 19, 23, 24, 29, 39, 44, 49, 59, 64, 69, 79, 84, 89, 93, 94, 99, 104, 109, 113, 119, 124, 129, 134, 139, 144, 149, 154, 159, 164, 169, 174, 179, 184, 189, 194, 198, 199]) func valurileLasaMereuUnDrum(_ n: Int) {
         var d = Drum(), k = 0; _ = Robot.joaca(nivel: n, .bun, seed: 5, echipare: Self.E[0][n - 1]) { l in k += 1; if k % 3 == 0 { d.pas(l) } }; #expect(d.blocat == 0, "de \(d.blocat) ori")
+    }
+    /// Lumea 2: cristalele plutesc doar aici, iar fiecare dintre cei patru inamici ai ei apare des.
+    @Test func lumeaADouaAreRegulileEi() {
+        let L = Self.c.niveluri.filter { $0.nr > 100 }; #expect(L.filter { $0.cristale != nil }.count >= 85 && L.allSatisfy { (1...Lupta.maxCristale).contains($0.cristale ?? 1) })
+        for t in ["oglinda", "geoda", "prisma", "legat"] { #expect(L.filter { $0.valuri.contains { $0.tip == t } }.count >= 25, "\(t)") }
+        let vechi = Set(Self.c.bosi.filter { b in Self.c.niveluri.first { $0.boss == b.id }!.nr <= 100 }.flatMap { $0.faze.joined() }), noi = Set(Self.c.bosi.flatMap { $0.faze.joined() }).subtracting(vechi); #expect(noi == ["cioburi", "zigzag", "caleidoscop", "cleste", "pui", "cristale"])
+    }
+    /// Inima Centurii schimbă regula: în ultima ei fază luptei îi cresc cristale care rămân până la sfârșit.
+    @Test func ultimulBossCresteCristale() {
+        var l = Lupta(nivel: 200, seed: 3), r = Robot(.bun, seed: 3), vazute = 0
+        for _ in 0..<(60 * 170) { l.nava.invulnerabil = 1; let a = r.pas(l); l.muta(a.dx); l.pas(); l.evenimente.removeAll(); if var b = l.boss, b.pas == .lupta { b.faza = 2; b.viata = max(b.viata, b.viataMax * 0.2); l.boss = b; if l.cristale.contains(where: { $0.viu && $0.alBossului }) { vazute += 1 } }; if vazute > 900 { break } }
+        #expect(vazute > 900); l.boss!.pas = .mort; l.boss!.t = 0; for _ in 0..<90 { l.pas() }; #expect(l.cristale.allSatisfy { !$0.viu })
+    }
+    /// Proiectilele care sar din perete o fac o singură dată și ajung în joc, nu în afara lui.
+    @Test func proiectilulSareODataDinPerete() {
+        var l = Lupta(nivel: 1); for _ in 0..<120 { l.pas() }; for i in l.gloante.indices { l.gloante[i].viu = false }; l.trageInamic(V2(40, 150), V2(-90, -40), sare: 1); var pereti = 0, x = 40.0
+        for _ in 0..<150 { l.nava.invulnerabil = 1; l.evenimente.removeAll(); l.pas(); for e in l.evenimente { if case .perete = e { pereti += 1 } }; x = l.gloante[0].p.x }; #expect(pereti == 1 && x > 100)
     }
     /// Bossul major dă de la 1 la 3 cristale, câte unul pentru fiecare stea nouă, o singură dată.
     @Test func bosiiMajoriDauCristale() {
@@ -69,7 +87,7 @@ import Testing
         lupta(1, 25); #expect(p.cristale == 1); lupta(3, 25); #expect(p.cristale == 3); lupta(3, 25); lupta(3, 30); lupta(3, 24); #expect(p.cristale == 3); lupta(2, 100); #expect(p.cristale == 5)
     }
     @Test func endlessAduceBosiiIntalniti() {
-        for nv in [11, 40, 100] { for s in 1...4 { var ult = ""; for k in 0..<12 { let b = Endless.sector(k, samanta: UInt64(s), putere: 1, nivel: nv).0.boss!; #expect(b != ult || nv < 25); ult = b; #expect(Self.c.niveluri.first { $0.boss == b }!.nr <= max(10, nv)) } } }
+        for nv in [11, 40, 100, 160, 200] { for s in 1...4 { var ult = ""; for k in 0..<12 { let b = Endless.sector(k, samanta: UInt64(s), putere: 1, nivel: nv).0.boss!; #expect(b != ult || nv < 25); ult = b; #expect(Self.c.niveluri.first { $0.boss == b }!.nr <= max(10, nv)) } } }
         #expect(Set((0..<12).map { Endless.sector($0, samanta: 3, putere: 1, nivel: 100).0.boss! }).count >= 7)
     }
 }

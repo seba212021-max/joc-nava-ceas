@@ -1,0 +1,89 @@
+"""Scrie bosi.json: piesele, fazele și numele boșilor. Se rulează din rădăcina repo-ului."""
+import json,sys
+U=26.24
+def P(cadru,x,y,w,h,v,atac=None,orbita=None,dy=None,dyRupt=None):
+    d=dict(cadru=cadru,x=x,y=y,w=w,h=h,viata=v)
+    if atac: d["atac"]=atac
+    if orbita: d["orbita"]=orbita
+    if dy is not None: d["dy"]=dy; d["dyRupt"]=dyRupt
+    return d
+def doi(n,x,y,w,h,v,a,**k): return [P(n+"_st",-x,y,w,h,v,a,**k),P(n+"_dr",x,y,w,h,v,a,**k)]
+def B(id,nume,fam,raza,leagan,intrare,piese,faze,pauze,viata=310,major=False,intuneric=None):
+    d=dict(id=id,nume=nume,familie=fam,major=major,viata=viata,raza=raza,leagan=leagan,intrare=intrare,piese=piese,faze=faze,pauze=pauze)
+    if fam=="straja": d["dy"]=2
+    if intuneric: d["intuneric"]=True
+    return d
+L=[]
+def familie(ids,numele,fam,raza,leagan,intr,trepte,faze):
+    ps=[]
+    for k in range(4):
+        ps=ps+trepte[k]; L.append(B(ids+(str(k+1) if k else ""),numele[k],fam,raza,leagan[k],intr[k],ps,faze[k],[1.5-.1*k,1.05-.05*k],viata=310+25*k))
+brate=doi("brat",47,-8,13,20,62,"lance",dy=5,dyRupt=9.4)
+familie("straja",["Warden","Iron Warden","Siege Warden","High Warden"],"straja",30,[44,42,36,28],["sus","stanga","dreapta","arc"],
+ [brate,[P("bot",0,-34,11,11,55,"rachete")],[P("lama",0,2,9,10,40,"inel",[64,0,1.1]),P("lama",0,2,9,10,40,"inel",[64,3.1416,1.1])],doi("umar",72,3,11,17,60,"matura")],
+ [[["evantai","perdea","lance"],["lance","spirala","evantai","perdea"]],
+  [["rachete","evantai","lance"],["lance","rachete","spirala","perdea"]],
+  [["inel","lance","rachete"],["inel","evantai","lance","spirala","rachete"]],
+  [["matura","evantai","inel","lance"],["rachete","matura","spirala","lance","inel"]]])
+familie("matca",["Brood Hive","Stinging Hive","Mine Hive","Hive Mother"],"matca",28,[40,38,28,28],["sus","arc","stanga","dreapta"],
+ [doi("sac",47,-4,12,15,60,"roiuri"),[P("ac",0,-35,7,14,55,"culoar")],doi("mina",73,7,11,11,48,"mine"),doi("falca",22,-34,7,13,45,"poarta")],
+ [[["evantai","roiuri","perdea"],["roiuri","spirala","evantai"]],
+  [["culoar","roiuri","evantai"],["roiuri","culoar","inel"]],
+  [["mine","culoar","roiuri"],["evantai","mine","culoar","roiuri"]],
+  [["poarta","roiuri","culoar"],["mine","poarta","spirala","roiuri","culoar"]]])
+familie("secera",["Reaper","Watching Reaper","Twin Reaper","Harvest Lord"],"secera",24,[36,36,34,26],["dreapta","stanga","arc","sus"],
+ [doi("lama",50,2,16,20,64,"matura"),[P("ochi",0,-44,9,9,55,"inel")],doi("mica",24,-34,7,14,45,"poarta"),[P("disc",0,4,12,12,42,"rachete",[76,0,1.3]),P("disc",0,4,12,12,42,"rachete",[76,3.1416,1.3])]],
+ [[["matura","evantai","perdea"],["evantai","matura","spirala"]],
+  [["inel","matura","evantai"],["matura","inel","perdea"]],
+  [["poarta","inel","matura"],["inel","poarta","evantai","matura"]],
+  [["rachete","poarta","matura"],["inel","rachete","matura","poarta"]]])
+familie("furtuna",["Tempest","Rolling Tempest","Rain Tempest","Storm Crown"],"furtuna",30,[42,42,34,34],["arc","dreapta","sus","stanga"],
+ [doi("bob",50,-2,8,16,60,"fulgere"),[P("bob_st",-26,-38,7,13,45,"spirala"),P("bob_dr",26,-38,7,13,45,"spirala")],[P("glob",0,2,10,10,42,"ploaie",[70,0,1.2]),P("glob",0,2,10,10,42,"ploaie",[70,3.1416,1.2])],[P("varf",0,-42,10,13,58,"matura")]],
+ [[["fulgere","evantai","inel"],["evantai","fulgere","perdea"]],
+  [["spirala","fulgere","evantai"],["fulgere","spirala","inel"]],
+  [["ploaie","fulgere","spirala"],["fulgere","ploaie","spirala","evantai"]],
+  [["matura","ploaie","fulgere"],["ploaie","spirala","matura","fulgere"]]])
+def major(id,nume,fam,raza,lg,intr,ps,fz,viata,i=None): L.append(B(id,nume,fam,raza,lg,intr,ps,fz,[1.4,1.1,.85],viata,True,i))
+major("titan","Colossus","titan",33,22,"sus",[P("turn",-31,-27,11,17,75,"lance"),P("turn",31,-27,11,17,75,"lance")]+doi("casa",66,1,13,14,80,"rachete")+[P("poarta",0,-28,17,9,85,"perdea")],
+ [["perdea","lance","evantai"],["rachete","lance","culoar"],["lance","spirala","rachete","perdea"]],430)
+major("leviatan","Leviathan","leviatan",33,20,"stanga",doi("inot",58,0,17,14,80,"culoar")+doi("colt",17,-38,7,17,60,"poarta")+[P("cuib_st",-34,-24,8,10,60,"roiuri"),P("cuib_dr",34,-24,8,10,60,"roiuri")],
+ [["inel","culoar","poarta"],["roiuri","poarta","evantai","culoar"],["fulgere","ploaie","roiuri","poarta","spirala"]],460)
+major("gemenii","Twin Suns","gemenii",21,34,"arc",[P("soare",0,0,17,16,110,"poarta",[56,0,.8]),P("soare",0,0,17,16,110,"poarta",[56,3.1416,.8])]+doi("pilon",22,-30,6,14,60,"spirala"),
+ [["poarta","evantai","spirala"],["fulgere","poarta","inel"],["matura","inel","fulgere","spirala"]],470)
+major("neagra","Black Crown","neagra",30,24,"sus",[P("gem_mare",0,-32,10,17,90,"lance"),P("gem",-32,-22,8,13,65,"inel"),P("gem",32,-22,8,13,65,"inel")]+doi("aripa",64,-2,17,16,85,"matura")+[P("spin",0,10,7,12,50,"rachete",[84,0,1]),P("spin",0,10,7,12,50,"rachete",[84,3.1416,1])],
+ [["lance","evantai","inel"],["matura","rachete","fulgere"],["poarta","ploaie","matura","spirala","fulgere"]],520,True)
+
+# ---------- lumea 2 ----------
+familie("fateta",["Facet","Gilded Facet","Barbed Facet","Perfect Facet"],"fateta",30,[42,40,34,26],["sus","dreapta","arc","stanga"],
+ [doi("prisma",49,-6,10,22,62,"cioburi"),[P("lentila",0,-39,10,12,55,"rachete")],[P("ciob",0,2,7,15,42,"inel",[66,0,1.15]),P("ciob",0,2,7,15,42,"inel",[66,3.1416,1.15])],doi("foarfeca",74,2,11,17,60,"cleste")],
+ [[["cioburi","evantai","perdea"],["evantai","cioburi","spirala"]],
+  [["rachete","cioburi","evantai"],["cioburi","rachete","perdea"]],
+  [["inel","cioburi","rachete"],["cioburi","inel","spirala","rachete"]],
+  [["cleste","inel","cioburi"],["cioburi","cleste","rachete","inel"]]])
+familie("carabus",["Burrower","Horned Burrower","Brood Burrower","Elder Burrower"],"carabus",28,[40,38,28,26],["stanga","sus","dreapta","arc"],
+ [doi("cleste",48,-8,13,19,62,"zigzag"),[P("corn",0,-38,8,17,55,"culoar")],doi("ou",74,5,12,13,48,"pui"),doi("tep",24,-36,7,15,45,"ploaie")],
+ [[["zigzag","evantai","inel"],["evantai","zigzag","perdea"]],
+  [["culoar","zigzag","evantai"],["zigzag","culoar","inel"]],
+  [["pui","culoar","zigzag"],["zigzag","pui","evantai","culoar"]],
+  [["ploaie","pui","zigzag"],["culoar","ploaie","pui","zigzag"]]])
+familie("tesatoare",["Weaver","Spindle Weaver","Moon Weaver","Grand Weaver"],"tesatoare",29,[38,38,32,26],["arc","dreapta","stanga","sus"],
+ [doi("ac",50,-8,8,22,60,"fulgere"),[P("fus",0,-38,8,15,55,"spirala")],[P("mosor",0,2,11,11,42,"caleidoscop",[69,0,1.1]),P("mosor",0,2,11,11,42,"caleidoscop",[69,3.1416,1.1])],doi("brat",75,1,12,18,60,"matura")],
+ [[["fulgere","evantai","culoar"],["evantai","fulgere","inel"]],
+  [["spirala","fulgere","evantai"],["fulgere","spirala","culoar"]],
+  [["caleidoscop","fulgere","spirala"],["spirala","caleidoscop","fulgere","evantai"]],
+  [["matura","caleidoscop","fulgere"],["caleidoscop","matura","spirala","fulgere"]]])
+familie("manta",["Mirror Ray","Staring Ray","Finned Ray","Sovereign Ray"],"manta",25,[36,36,32,26],["dreapta","arc","sus","stanga"],
+ [doi("aripa",50,-4,14,20,64,"poarta"),[P("ochi",0,-42,9,10,55,"caleidoscop")],doi("inot",25,-34,7,14,45,"zigzag"),[P("disc",0,4,12,12,42,"cioburi",[76,0,1.25]),P("disc",0,4,12,12,42,"cioburi",[76,3.1416,1.25])]],
+ [[["poarta","evantai","ploaie"],["evantai","poarta","inel"]],
+  [["caleidoscop","poarta","evantai"],["poarta","caleidoscop","ploaie"]],
+  [["zigzag","caleidoscop","poarta"],["caleidoscop","zigzag","evantai","poarta"]],
+  [["cioburi","zigzag","poarta"],["caleidoscop","cioburi","poarta","zigzag"]]])
+major("spargator","Icebreaker","spargator",32,22,"sus",[P("burghiu",0,-34,11,20,90,"perdea")]+doi("turn",30,-28,9,17,70,"lance")+doi("rezervor",67,1,13,15,80,"cioburi"),
+ [["perdea","lance","evantai"],["cioburi","lance","zigzag"],["cleste","perdea","cioburi","lance"]],440)
+major("candelabru","Chandelier","candelabru",31,22,"arc",doi("brat",54,-6,11,20,75,"ploaie")+[P("pandantiv",0,-38,10,19,85,"cioburi"),P("lumina",0,2,12,12,60,"caleidoscop",[80,0,.9]),P("lumina",0,2,12,12,60,"caleidoscop",[80,3.1416,.9])],
+ [["ploaie","evantai","cioburi"],["caleidoscop","ploaie","spirala"],["cleste","caleidoscop","cioburi","ploaie","inel"]],470)
+major("idol","Stone Idol","idol",32,18,"sus",doi("mana",68,-2,16,16,85,"cleste")+[P("falca",0,-38,16,10,85,"zigzag")]+doi("cercel",29,-34,7,14,60,"inel"),
+ [["cleste","evantai","zigzag"],["pui","inel","cleste"],["ploaie","zigzag","cleste","inel","caleidoscop"]],490)
+major("inima","Heart of the Belt","inima",30,18,"arc",doi("artera",68,0,15,18,85,"cleste")+doi("valva",27,-33,9,14,70,"cioburi")+[P("varf",0,-42,10,18,90,"lance"),P("aschie",0,8,7,14,50,"caleidoscop",[86,0,1]),P("aschie",0,8,7,14,50,"caleidoscop",[86,3.1416,1])],
+ [["lance","cioburi","evantai"],["cleste","caleidoscop","cioburi"],["cristale","zigzag","caleidoscop","cioburi","cleste"]],540)
+json.dump(L,open("Packages/Stelar/Sources/StelarCore/Resources/date/bosi.json","w"),indent=1,ensure_ascii=False); print(len(L))

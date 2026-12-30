@@ -6,6 +6,8 @@ public struct Cristal: Sendable {
     public var viu = false, p = V2.zero, loc = V2.zero, leagan = 0.0, faza = 0.0, t = 0.0, pleaca = 0.0
     /// Secunde de la ultima reflexie și partea lovită: fața aceea se aprinde.
     public var lovit = 9.0, parte = 1.0
+    /// Crescut de bossul final: rămâne până la capătul luptei cu el.
+    public var alBossului = false
     /// Jumătățile formei: un romb înalt, deci o salvă dreaptă pleacă la vreo 41° față de verticală.
     public static let w = 9.0, h = 24.0, sosire = 1.6
     /// Cât se lărgește forma pentru raza proiectilului.
@@ -26,10 +28,14 @@ extension Lupta {
             cristale[i] = Cristal(viu: true, p: V2(x, Ecran.h + 40), loc: V2(x, y), leagan: n == 1 ? 58 : n == 2 ? 24 : 13, faza: z.range(0, 2 * .pi), t: -0.35 * Double(i))
         }
     }
+    /// Inima Centurii își ridică propriile cristale: de atunci și ultima luptă se dă cu reflexii.
+    mutating func cresteCristale() {
+        for i in 0..<2 { let x = Ecran.w / 2 + (i == 0 ? -52.0 : 52); cristale[i] = Cristal(viu: true, p: V2(x, Ecran.h + 40), loc: V2(x, 92), leagan: 16, faza: Double(i) * .pi, t: -0.25 * Double(i), alBossului: true); evenimente.append(.cristalNou(V2(x, 150))) }
+    }
     mutating func pasCristale(_ dt: Double) {
         guard cristale[0].viu || cristale[1].viu || cristale[2].viu else { return }
         for i in cristale.indices where cristale[i].viu {
-            var c = cristale[i]; c.t += dt; c.lovit += dt; if boss != nil || faza == .victorie { c.pleaca += dt }
+            var c = cristale[i]; c.t += dt; c.lovit += dt; if (boss != nil && !(c.alBossului && boss!.pas == .lupta)) || faza == .victorie { c.pleaca += dt }
             let k = Curba.iesire(c.t / Cristal.sosire)
             c.p = V2(c.loc.x + sin(c.t * 0.42 + c.faza) * c.leagan, mix(Ecran.h + 40, c.loc.y, k) + sin(c.t * 0.9 + c.faza) * 2.5 + 215 * Curba.intrare(c.pleaca / 1.3))
             if c.pleaca >= 1.3 { c.viu = false }; cristale[i] = c

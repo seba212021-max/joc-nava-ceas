@@ -44,6 +44,6 @@ import Testing
     }
     @Test func pleacaLaBossSiNuExistaInLumea1() {
         var l = lupta(3); ruleaza(&l, 3); l.boss = Boss(Catalog.comun.bosi[0], viata: 1); ruleaza(&l, 1.6); #expect(l.cristale.allSatisfy { !$0.viu })
-        #expect(Catalog.comun.niveluri.allSatisfy { $0.cristale == nil }); #expect(Lupta(nivel: 7).cristale.allSatisfy { !$0.viu })
+        #expect(Catalog.comun.niveluri.allSatisfy { $0.nr > 100 || $0.cristale == nil }); #expect(Lupta(nivel: 7).cristale.allSatisfy { !$0.viu })
     }
 }

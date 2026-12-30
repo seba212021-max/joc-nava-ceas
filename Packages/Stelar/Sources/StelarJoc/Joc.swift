@@ -142,7 +142,7 @@ import WatchKit
         default: break
         }
     }
-    func alege(_ i: Int, din n: Int) { let v = max(0, min(n - 1, i)); guard v != ales else { return }; vibrator.clic(); boxa.canta("clic", 0.25); scena?.regie?.inclina(v > ales ? 1 : -1); withAnimation(Stil.alegere) { ales = v }; if ecran == .niveluri { scena?.regie?.zonaFixa = v % 100 / 25 }; if ecran == .hangar { obiectul = obiecte(sectiune)[v]; proaspat = false; arataObiectul() } }
+    func alege(_ i: Int, din n: Int) { let v = max(0, min(n - 1, i)); guard v != ales else { return }; vibrator.clic(); boxa.canta("clic", 0.25); scena?.regie?.inclina(v > ales ? 1 : -1); withAnimation(Stil.alegere) { ales = v }; if ecran == .niveluri { scena?.regie?.zonaFixa = v / 25 }; if ecran == .hangar { obiectul = obiecte(sectiune)[v]; proaspat = false; arataObiectul() } }
     func apasa() { vibrator.clic(); boxa.canta("clic", 0.5) }
     func steaua(_ k: Int) { boxa.canta("moneda", 0.6, ton: Float(k * 4)); vibrator.bate(.moneda) }
     private var cate: Int { switch ecran { case .acasa: 5; case .niveluri: niveluri; case .hangar: obiecte(sectiune).count; case .setari: Setari.randuri; case .pauza, .alegere: 3; case .trepte: 5; case .rezultat, .incheiere: 2; default: 0 } }

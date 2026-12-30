@@ -59,12 +59,12 @@ case "varf":
     } }
     for (i, q) in Mat.allCases.enumerated() { print(q, m[i], unde[i]) }
 case "niveluri":
-    // stelar-tool niveluri <lumea1.json> [de la] [până la]: reface și reglează nivelurile
+    // stelar-tool niveluri <lumea1.json> [de la] [până la]: reface și reglează nivelurile unei lumi; pentru lumea 2: lumea2.json 101 200
     Niveluri.ruleaza(a[1], a.count > 2 ? Int(a[2])! : 6, a.count > 3 ? Int(a[3])! : 100)
 case "echipamente":
     for n in [6, 10, 20, 30, 36, 40, 50, 60, 75, 90, 100] { print(n, Niveluri.echipamente().map { let e = $0[n - 1]; return "\(e.nava) d\(e.damage) a\(e.atac) v\(e.viata) \(e.arma)\(e.armaTreapta) \(e.ultimata)" }.joined(separator: " | ")) }
 case "verifica":
     // stelar-tool verifica [de la] [până la] [partide]: toate nivelurile, jucate de robot cu echipamentul potrivit
-    if !Niveluri.raport(a.count > 1 ? Int(a[1])! : 1, a.count > 2 ? Int(a[2])! : 100, a.count > 3 ? Int(a[3])! : 24) { exit(1) }
+    if !Niveluri.raport(a.count > 1 ? Int(a[1])! : 1, a.count > 2 ? Int(a[2])! : 200, a.count > 3 ? Int(a[3])! : 24) { exit(1) }
 default: print("comenzi: robot [partide]")
 }

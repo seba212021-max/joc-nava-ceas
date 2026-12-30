@@ -46,6 +46,7 @@ public struct Robot: Sendable {
                 var tinteste = 40.0; for e in l.inamici where e.expus && e.p.y > 80 { tinteste = min(tinteste, abs(e.p.x + (e.p.x - e.pp.x) * 18 - x) + (Ecran.h - e.p.y) * 0.03) }
                 if let b = l.boss, b.pas == .lupta { tinteste = min(tinteste, max(0, abs(b.p.x - x) - 20)); for i in b.piese.indices where b.piese[i] > 0 && !b.inSpate(i) { tinteste = min(tinteste, max(0, abs(b.poz(i).x - x) - 8)) } }
                 for q in l.prada where q.viu && q.p.y < 150 { tinteste = min(tinteste, abs(q.p.x - x) * 0.8 + (q.bonus == nil ? 4 : 0)) }
+                for k in l.cristale where k.viu && abs(k.p.x - x) < Cristal.w - 1 { tinteste += 22 }      // salvele trase drept în cristal pleacă în lături
                 c += tinteste * 0.12; if c < best { best = c; bx = x }; x += 4
             }
             tinta = bx + zar.range(-tremur, tremur)

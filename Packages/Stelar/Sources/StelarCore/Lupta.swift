@@ -42,6 +42,8 @@ public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero
     public var mic = false
     /// Proiectilul Prismei: sub înălțimea asta se desface în trei.
     public var rupe = 0.0
+    /// De câte ori mai sare din marginea ecranului.
+    public var sare = 0
 }
 public struct Prada: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, valoare = 0; public var bonus: Bonus? }
 public enum Bonus: Int, CaseIterable, Codable, Sendable { case rapid, dubla, scut, magnet }
@@ -60,6 +62,8 @@ public enum Ev: Sendable, Equatable {
     case reflexie(V2, Int)
     /// Lumea 2: salvă întoarsă de o oglindă, piatra spartă a unui Rockling, proiectil desfăcut, rază de legătură lovită.
     case oglinda(V2, Int), piatra(V2), prisma(V2), legatura(V2)
+    /// Un proiectil a sărit din marginea ecranului; bossul a crescut un cristal.
+    case perete(V2), cristalNou(V2)
     case implozie(V2), victorie, infrangere
     case valEndless(Int), valCurat, alegere, putere(Putere), critic(V2), trofeu(Int)
 }
@@ -181,7 +185,7 @@ public struct Lupta: Sendable {
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
-    mutating func trageInamic(_ p: V2, _ v: V2, greu: Bool = false, ghid: Double = 0, rupe: Double = 0) { for i in gloante.indices where !gloante[i].viu { gloante[i] = Glont(viu: true, p: p, v: v, greu: greu, ghid: ghid, rupe: rupe); return } }
+    mutating func trageInamic(_ p: V2, _ v: V2, greu: Bool = false, ghid: Double = 0, rupe: Double = 0, sare: Int = 0) { for i in gloante.indices where !gloante[i].viu { gloante[i] = Glont(viu: true, p: p, v: v, greu: greu, ghid: ghid, rupe: rupe, sare: sare); return } }
 
     // MARK: valuri
     private mutating func valuri(_ dt: Double) {
@@ -394,6 +398,7 @@ public struct Lupta: Sendable {
             gloante[i].varsta += dt; gloante[i].p = gloante[i].p + gloante[i].v * dt; let p = gloante[i].p
             if gloante[i].rupe > 0, p.y < gloante[i].rupe { desface(i) }
             if let v = reflexie(p, gloante[i].v, 2) { gloante[i].v = v; gloante[i].reflectat = true }
+            if gloante[i].sare > 0, p.x < 5 && gloante[i].v.x < 0 || p.x > Ecran.w - 5 && gloante[i].v.x > 0 { gloante[i].v.x *= -1; gloante[i].sare -= 1; evenimente.append(.perete(p)) }
             if p.y < -10 || p.y > Ecran.h + 14 || p.x < -10 || p.x > Ecran.w + 10 { gloante[i].viu = false; continue }
             if raza, p.y > Ecran.navaY, abs(p.x - nava.x) < 21 { gloante[i].viu = false; continue }
             if ultimata.pas == .descarca, ult.id == "singularitate", ultimata.t > 0.25 {
