@@ -56,6 +56,15 @@ def centura_mediu(out):
     Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/centura_mediu.png")
 
 
+def forja_mediu(out):
+    """Forja Solară în metal: jos steaua aprinsă, sus fum întunecat, la mijloc o dungă de foc ca un orizont de topitorie."""
+    n = 128; y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; y = -y; w = fbm((n, n), 4, 63, 4); f = fbm((n, n), 6, 64, 5, .55, True); k = -y + .22 * w + .12 * np.sin(4 * x)
+    col = np.ones((n, n, 3)) * np.array([.030, .014, .026]); jos = step(-.05, .75, k); col += jos[..., None] * np.array([1.0, .26, .05]) * (.30 + .85 * step(.1, .9, f))[..., None]; col += (step(.55, 1.05, k) * step(.3, .9, f))[..., None] * np.array([.9, .55, .16]); col += np.exp(-((k + .02) / .055) ** 2)[..., None] * np.array([1.0, .56, .24]) * .9
+    def blob(cx, cy, sx, sy, a=0): c, s = np.cos(a), np.sin(a); u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c; return np.exp(-(u / sx) ** 2 - (v / sy) ** 2)
+    col += blob(-.42, .52, .12, .30, .7)[..., None] * np.array([1.4, 1.18, .95]) + blob(.62, .30, .05, .42, -.2)[..., None] * np.array([.55, .30, .60])
+    Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/forja_mediu.png")
+
+
 def zgomot(out):
     n = 256; a = fbm((n, n), 4, 11, 6, .55); b = fbm((n, n), 4, 23, 5, .55, True); c = fbm((n, n), 16, 37, 4, .6); q = lambda v: (np.clip((v - np.quantile(v, .01)) / (np.quantile(v, .99) - np.quantile(v, .01)), 0, 1) * 255).astype(np.uint8)
     Image.fromarray(np.dstack([q(a), q(b), q(c)])).save(f"{out}/zgomot.png")
@@ -63,4 +72,4 @@ def zgomot(out):
 
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, zgomot): f(o)
+    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, forja_mediu, zgomot): f(o)

@@ -5,7 +5,7 @@ struct Zona {
     /// Planeta: centrul x, y, raza și luminozitatea fundalului. Soarele: unghiul, înălțimea la început și la sfârșit.
     /// În celelalte lumi: fereastra din foaia de decor (x), viteza cu care curge, scara și luminozitatea; `aer` = ceața, `ton` = piatra și strălucirea cristalelor.
     var vedere, soare, aer, ton, ambient, culoare: F4
-    /// 0 = Orbita Albastră, 1 = Centura de Cristal.
+    /// 0 = Orbita Albastră, 1 = Centura de Cristal, 2 = Forja Solară.
     var lume = 0
     static let toate = [
         // ziua, deasupra oceanului
@@ -24,6 +24,14 @@ struct Zona {
         Zona(vedere: F4(640, 13, 1, 1), soare: F4(0.35, 0.30, 0.16, 0), aer: F4(0.16, 0.85, 0.62, 1.5), ton: F4(0.90, 1.10, 0.92, 1.25), ambient: F4(0.46, 0.70, 0.62, 1), culoare: F4(1.02, 1.04, 0.80, 0), lume: 1),
         // inima spartă: aproape întuneric, cristalele luminează singure
         Zona(vedere: F4(896, 26, 1, 1), soare: F4(3.6, 0.26, 0.10, 0), aer: F4(0.34, 0.20, 0.95, 1.9), ton: F4(0.62, 0.66, 1.05, 2.2), ambient: F4(0.54, 0.52, 0.90, 1), culoare: F4(0.80, 0.84, 1.24, 0), lume: 1),
+        // Forja Solară: țărmul de jar, plăci negre pe o mare topită; lumina vine de jos
+        Zona(vedere: F4(128, 16, 1, 1), soare: F4(2.2, 0.45, 0.30, 0), aer: F4(1.00, 0.30, 0.09, 1.0), ton: F4(1.05, 0.92, 0.95, 1.0), ambient: F4(0.74, 0.54, 0.56, 1), culoare: F4(1.12, 0.90, 0.80, 0), lume: 2),
+        // rafinăria: oțel, țevi și lămpi, steaua mocnește dedesubt
+        Zona(vedere: F4(384, 20, 1, 1), soare: F4(1.1, 0.55, 0.40, 0), aer: F4(0.92, 0.34, 0.14, 0.72), ton: F4(1.15, 1.02, 1.05, 1.0), ambient: F4(0.66, 0.56, 0.62, 1), culoare: F4(1.05, 0.94, 0.86, 0), lume: 2),
+        // cascadele de lavă: coloane de bazalt, aer roșu-violet
+        Zona(vedere: F4(640, 14, 1, 1), soare: F4(3.0, 0.32, 0.18, 0), aer: F4(0.95, 0.16, 0.20, 0.80), ton: F4(0.92, 0.82, 1.12, 0.88), ambient: F4(0.70, 0.46, 0.62, 1), culoare: F4(1.16, 0.80, 0.84, 0), lume: 2),
+        // coroana stelei: aproape de foc, bucle luminoase și panourile unei sfere neterminate
+        Zona(vedere: F4(896, 24, 1, 1), soare: F4(0.5, 0.40, 0.55, 0), aer: F4(1.10, 0.50, 0.12, 0.98), ton: F4(1.10, 1.02, 0.90, 0.92), ambient: F4(0.80, 0.62, 0.46, 1), culoare: F4(1.20, 0.98, 0.74, 0), lume: 2),
     ]
     mutating func spre(_ v: Zona, _ k: Double) { guard v.lume == lume else { self = v; return }; let k = Float(k); vedere += (v.vedere - vedere) * k; soare += (v.soare - soare) * k; aer += (v.aer - aer) * k; ton += (v.ton - ton) * k; ambient += (v.ambient - ambient) * k; culoare += (v.culoare - culoare) * k }
 }

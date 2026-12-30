@@ -7,6 +7,7 @@ from kit import *
 from PIL import Image
 
 W, H = 64.0, 64.0
+SORI = {}   # luminile altor lumi, după nume
 
 
 def stanca(name, a, b, seed):
@@ -136,7 +137,7 @@ def cer_centura(out):
 def randeaza(out, nume, ss, mostre):
     kit.SS = ss; s = reset(); s.cycles.samples = mostre; s.render.use_persistent_data = False; globals()[nume]()
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.10, .15, .30, 1); b.inputs[1].default_value = .45
-    for d, e, c, a in (((-2.6, 2.2, 3.0), 4.6, (1, .98, .95), .04), ((3.0, -1.2, 1.4), 1.3, (.45, .5, 1.0), .3), ((-1.0, -3.0, .8), .7, (.2, .9, .9), .3)):
+    for d, e, c, a in SORI.get(nume) or (((-2.6, 2.2, 3.0), 4.6, (1, .98, .95), .04), ((3.0, -1.2, 1.4), 1.3, (.45, .5, 1.0), .3), ((-1.0, -3.0, .8), .7, (.2, .9, .9), .3)):
         l = bpy.data.lights.new("s", "SUN"); l.energy = e; l.color = c; l.angle = a; o = bpy.data.objects.new("s", l); bpy.context.collection.objects.link(o); o.rotation_euler = Vector(d).to_track_quat("Z", "Y").to_euler()
     camera(W * PX, H * PX, (W / 2, H / 2)); q = shot(); a = np.clip(q["a"], 0, 1); k = np.maximum(a, 1e-4)[..., None]
     col = np.dstack([srgb(tone(q["rgb"] / k)), a]); n = q["n"] / k; n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-4); m = np.clip(q["m"] / k[..., 0], 0, 1)
