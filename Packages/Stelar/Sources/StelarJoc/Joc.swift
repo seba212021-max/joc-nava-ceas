@@ -18,18 +18,49 @@ import WatchKit
 @MainActor @Observable final class Joc {
     enum Ecran: Equatable { case incarca, exercitiu, acasa, niveluri, ultimate, setari, lupta, pauza, revenire, rezultat, diagnostic, proba, raport, coroana, primit, eroare(String) }
     enum Sfat: String { case roteste = "Rotește coroana", evita = "Evită proiectilele", ultimata = "Atinge pentru ultimată", bine = "Perfect!" }
-    private(set) var ecran = Ecran.incarca, progres = Progres(), scena: Pictor?
+    private(set) var ecran = Ecran.incarca
+    private(set) var progres = Progres()
+    private(set) var scena: Pictor?
     /// Ce este ales din coroană pe ecranul curent.
     var ales = 0
-    private(set) var nivel = 1, secunde = 2, sfat: Sfat?, rezultat = Rezultat(), record = false, monedeInainte = 0, raport = "", primit: Progres?
+    private(set) var nivel = 1
+    private(set) var secunde = 2
+    private(set) var sfat: Sfat?
+    private(set) var rezultat = Rezultat()
+    private(set) var record = false
+    private(set) var monedeInainte = 0
+    private(set) var raport = ""
+    private(set) var primit: Progres?
     /// Exercițiul de coroană: ținta de atins (-1 stânga, 1 dreapta), câte au fost atinse, cât a parcurs.
-    private(set) var tinta = 1, atinse = 0
-    private(set) var intarziere = "Rotește coroana", legat = 0.0
+    private(set) var tinta = 1
+    private(set) var atinse = 0
+    private(set) var intarziere = "Rotește coroana"
+    private(set) var legat = 0.0
     @ObservationIgnored let demo: String?
-    @ObservationIgnored private let depozit: Depozit, coada = DispatchQueue(label: "stelar.salvare"), boxa = Boxa(), vibrator = Vibrator()
+    @ObservationIgnored private let depozit: Depozit
+    @ObservationIgnored private let coada = DispatchQueue(label: "stelar.salvare")
+    @ObservationIgnored private let boxa = Boxa()
+    @ObservationIgnored private let vibrator = Vibrator()
     @ObservationIgnored private weak var link: (any StelarLink)?
-    @ObservationIgnored private var arta: Arta?, coroana = Coroana(), citit = 0.0, treapta = 0.0, robot: Robot?, cronometru = 0.0, sfatDe = 0.0, mutat = 0.0, demoDe = 0.0, sensulStiut = false, vestigiu = 0.0, teste = 0.0, ceas = 0.0, inchis = false
-    @ObservationIgnored private var valoare = 0.0, evenimentLa = 0.0, masurate: [Double] = [], jurnalLa = 20.0, scenariu: Scenariu?
+    @ObservationIgnored private var arta: Arta?
+    @ObservationIgnored private var coroana = Coroana()
+    @ObservationIgnored private var citit = 0.0
+    @ObservationIgnored private var treapta = 0.0
+    @ObservationIgnored private var robot: Robot?
+    @ObservationIgnored private var cronometru = 0.0
+    @ObservationIgnored private var sfatDe = 0.0
+    @ObservationIgnored private var mutat = 0.0
+    @ObservationIgnored private var demoDe = 0.0
+    @ObservationIgnored private var sensulStiut = false
+    @ObservationIgnored private var vestigiu = 0.0
+    @ObservationIgnored private var teste = 0.0
+    @ObservationIgnored private var ceas = 0.0
+    @ObservationIgnored private var inchis = false
+    @ObservationIgnored private var valoare = 0.0
+    @ObservationIgnored private var evenimentLa = 0.0
+    @ObservationIgnored private var masurate: [Double] = []
+    @ObservationIgnored private var jurnalLa = 20.0
+    @ObservationIgnored private var scenariu: Scenariu?
 
     init(demo: String?, link: (any StelarLink)?) {
         self.demo = demo; self.link = link
@@ -188,7 +219,8 @@ import WatchKit
         case .bine: if sfatDe > 0.9 { arata(nil) }
         }
     }
-    @ObservationIgnored private var arateEvita = false, arateUltimata = false
+    @ObservationIgnored private var arateEvita = false
+    @ObservationIgnored private var arateUltimata = false
     private func arata(_ s: Sfat?) { sfatDe = 0; withAnimation(Stil.trecere) { sfat = s } }
 
     // MARK: setări

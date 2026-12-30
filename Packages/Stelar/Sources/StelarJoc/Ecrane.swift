@@ -199,7 +199,9 @@ private struct Incarcare: View {
 /// Rezultatul: stelele se aprind pe rând, monedele se numără; butoanele merg din prima clipă.
 private struct Rezultatul: View {
     let j: Joc
-    @State private var pornite = 0, monede = 0
+    @State private var pornite = 0
+    @State private var monede = 0
+    init(j: Joc) { self.j = j }
     var body: some View {
         let r = j.rezultat, v = r.victorie, ultim = j.nivel >= j.niveluri
         ZStack {

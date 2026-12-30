@@ -20,6 +20,7 @@ public struct Desen: Sendable {
 public struct Fundal: Sendable {
     public var vedere = F4(196, 78, 176, 0), nori = F4(0, 1, 0, 1), soare = F4(-0.5, 0.55, 0.67, 0), unda1 = F4(0, 0, 1, 0), unda2 = F4(0, 0, 1, 0), gaura = F4(0, 0, 1, 0)
     public var ambient = F4(0.52, 0.60, 0.74, 0.95), culoare = F4(0.85, 0.90, 1.0, 0)
+    public init() {}
 }
 public enum Vibratie: Int, Sendable { case razant = 1, moneda, lovit, boss, lovitura, ultimata }
 public struct Semnal: Sendable { public var sunet: String?, volum: Float = 1, ton: Float = 0, vibratie: Vibratie? }

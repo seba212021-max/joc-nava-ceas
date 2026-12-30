@@ -14,7 +14,7 @@ import StelarRegie
     private let toate: [SKTexture]
 
     public struct Imagini: @unchecked Sendable { let tabel: Tabel; let img: [String: CGImage] }
-    static let nume = ["nava", "nava_h", "inamici", "inamici_h", "fx", "planeta", "planeta_n", "cer", "mediu", "zgomot"]
+    nonisolated static let nume = ["nava", "nava_h", "inamici", "inamici_h", "fx", "planeta", "planeta_n", "cer", "mediu", "zgomot"]
     /// Partea grea, în afara firului principal: citirea și decodarea imaginilor.
     public nonisolated static func citeste() throws -> Imagini {
         func url(_ n: String, _ e: String) throws -> URL { guard let u = Bundle.module.url(forResource: n, withExtension: e, subdirectory: "Arta") else { throw CocoaError(.fileNoSuchFile) }; return u }

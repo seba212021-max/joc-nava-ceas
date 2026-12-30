@@ -49,7 +49,11 @@ public struct UltimataActiva: Sendable {
     public var activa: Bool { pas != .liber }
 }
 
-public struct Rezultat: Codable, Equatable, Sendable { public var victorie = false, stele = 0, monede = 0, scor = 0, timp = 0.0, faraLovitura = false, distruse = 0, serie = 0 }
+public struct Rezultat: Codable, Equatable, Sendable { public var victorie = false, stele = 0, monede = 0, scor = 0, timp = 0.0, faraLovitura = false, distruse = 0, serie = 0
+    public init(victorie: Bool = false, stele: Int = 0, monede: Int = 0, scor: Int = 0, timp: Double = 0, faraLovitura: Bool = false, distruse: Int = 0, serie: Int = 0) {
+        self.victorie = victorie; self.stele = stele; self.monede = monede; self.scor = scor; self.timp = timp; self.faraLovitura = faraLovitura; self.distruse = distruse; self.serie = serie
+    }
+}
 
 /// Ce aduce jucătorul în luptă.
 public struct Echipare: Codable, Equatable, Sendable {
