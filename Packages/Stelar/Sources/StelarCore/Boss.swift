@@ -47,10 +47,10 @@ extension Lupta {
     mutating func pasBoss(_ dt: Double) {
         guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.lovit += dt; b.bratLovit[0] += dt; b.bratLovit[1] += dt; defer { boss = b }
         switch b.pas {
-        case .intra: b.p.y = mix(306, 186, Curba.iesire(b.t / 1.5)); if b.t > 1.6 { b.pas = .lupta; b.t = 0 }
+        case .intra: b.p.y = mix(306, 174, Curba.iesire(b.t / 1.5)); if b.t > 1.6 { b.pas = .lupta; b.t = 0 }
         case .mort: b.p.y -= 5 * dt
         case .lupta:
-            let w = b.t * (b.faza == 0 ? 0.62 : 0.8); let want = V2(Ecran.w / 2 + sin(w) * 36 * min(1, b.t / 2), 186 + sin(w * 2) * 5)
+            let w = b.t * (b.faza == 0 ? 0.62 : 0.8); let want = V2(Ecran.w / 2 + sin(w) * 36 * min(1, b.t / 2), 174 + sin(w * 2) * 5)
             b.p = b.p + (want - b.p) * min(1, dt * 5)
             guard faza == .lupta else { return }
             if b.atac.isEmpty {
