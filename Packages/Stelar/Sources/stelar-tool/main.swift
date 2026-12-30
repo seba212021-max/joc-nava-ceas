@@ -49,6 +49,15 @@ case "noduri":
     let t = tabelul(a[1], a.count > 3 ? Scenariu.nava(a[3]) : "scanteia"); var m = [Int](repeating: 0, count: Mat.allCases.count), g = 0, tot = 0
     for (q, w) in Arma.allCases.enumerated() { for (z, u) in Ult.allCases.enumerated() where (q + z) % 2 == 0 || w == .rachete { for n in [3 + (q + z) % 3, 6 + (q * 11 + z) * 7 % 95, 5 * (1 + (q * 11 + z) % 20)] { let sc = Scenariu("joc:\(n):\(u.rawValue):bun:\(n * 7 + z):\(w.rawValue)", t); for k in 0..<(60 * 75) { sc.cadru(k); if sc.r.sef?.nume != sc.r.sefCerut, let f = sc.r.sefCerut { sc.r.sef = pagina(a[1], f) }; var c = [Int](repeating: 0, count: m.count), r = 0, v = -1; for d in sc.r.desene { let q = Int(d.mat.rawValue); c[q] += 1; if q != v { r += 1; v = q } }; g = max(g, r); tot = max(tot, sc.r.desene.count); for i in m.indices { m[i] = max(m[i], c[i]) } } } } }
     print(zip(Mat.allCases, m).map { "\($0) \($1)" }.joined(separator: ", "), "| grupuri \(g), total \(tot)")
+case "varf":
+    // stelar-tool varf <atlas.json> <nivel> [partide]: în ce clipă se folosesc cele mai multe noduri din fiecare material, cu nava de început
+    let t = tabelul(a[1], "scanteia"), nr = Int(a[2])!; var m = [Int](repeating: 0, count: Mat.allCases.count), unde = [String](repeating: "", count: m.count)
+    for s in 1...(a.count > 3 ? Int(a[3])! : 12) { for u in ["singularitate", "nova"] {
+        let sc = Scenariu("joc:\(nr):\(u):bun:\(s)", t)
+        for k in 0..<(60 * 150) { sc.cadru(k); if sc.r.sef?.nume != sc.r.sefCerut, let f = sc.r.sefCerut { sc.r.sef = pagina(a[1], f) }; var c = [Int](repeating: 0, count: m.count); for d in sc.r.desene { c[Int(d.mat.rawValue)] += 1 }
+            for i in m.indices where c[i] > m[i] { m[i] = c[i]; let l = sc.r.lupta; unde[i] = "\(u) s\(s) t\(k / 60) inamici \(l.inamici.count)" } }
+    } }
+    for (i, q) in Mat.allCases.enumerated() { print(q, m[i], unde[i]) }
 case "niveluri":
     // stelar-tool niveluri <lumea1.json> [de la] [până la]: reface și reglează nivelurile
     Niveluri.ruleaza(a[1], a.count > 2 ? Int(a[2])! : 6, a.count > 3 ? Int(a[3])! : 100)

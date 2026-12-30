@@ -1,6 +1,6 @@
 # Stadiu
 
-**Etapele 0 și 1 așteaptă instalarea pe ceas; etapele 2 și 3 sunt scrise și testate pe Linux, urmează verificarea completă pe Mac.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
+**Etapele 0–3 au trecut verificarea completă pe Mac (simulator) și așteaptă instalarea pe ceas. Se lucrează la etapa 4, lumea 2.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
 
 | Ce | Stare |
 |---|---|
@@ -15,6 +15,8 @@
 | Etapa 2, imagini: navele | toate 12 gata |
 | Etapa 2, ecrane: Hangar, îmbunătățiri, camera trofeului, alegerea puterii, finalul rundei | se compilează; văzute în simulator |
 | Testul de haos (apăsări la întâmplare) | a trecut și cu lumea 1 întreagă: 1700 de pași în simulator, fără cădere, 39–51 MB |
+| Testele de interfață, inclusiv cumpărarea unei nave și a unei îmbunătățiri | trec în simulator; o rulare dinainte s-a blocat, cauza nu este aflată |
+| Jocul automat de 30 de minute, în simulator (`b17a525`) | 1790 s, memorie 35 → 36 MB, maxim 39 MB, fără cădere. A sărit 75 de desene la nivelul 97 (prea puține noduri pentru scuturi): rezerva mărită, iar testul pică de acum la orice desen sărit. De rulat din nou |
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |

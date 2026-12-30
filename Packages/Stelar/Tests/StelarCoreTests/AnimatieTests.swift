@@ -50,10 +50,10 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         var n = 0; for l in t.components(separatedBy: "suna(").dropFirst() { let a = l.prefix { $0 != "," }; for q in a.components(separatedBy: "\"").enumerated() where q.offset % 2 == 1 && q.element != "lance" { n += 1; #expect(FileManager.default.fileExists(atPath: d.appendingPathComponent("StelarJoc/Resources/Sunete/\(q.element).wav").path), "\(q.element)") } }; #expect(n > 25)
     }
     /// Mărimile grupurilor de noduri din Pictor.swift: dacă o luptă ar cere mai multe, ceva n-ar mai fi desenat.
-    @Test(arguments: [1, 2, 3, 4, 5, 13, 19, 24, 40, 50, 69, 80, 95, 99, 100]) func nodurileAjung(_ n: Int) throws {
+    @Test(arguments: [1, 2, 3, 4, 5, 13, 19, 24, 40, 50, 69, 80, 88, 90, 95, 97, 99, 100]) func nodurileAjung(_ n: Int) throws {
         let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
         for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
-        for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }
+        for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8), ("bun", 1)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }
     }
     /// În pauză lupta stă, dar nava ascultă de coroană; la reluare nimic nu sare.
     @Test func pauzaTineLuptaPeLoc() {
