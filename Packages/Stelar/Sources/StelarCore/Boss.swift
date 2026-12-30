@@ -41,7 +41,7 @@ public struct Boss: Sendable {
 
 extension Lupta {
     mutating func ranesteBoss(_ d: Double, _ at: V2) {
-        guard boss != nil, boss!.pas == .lupta else { return }
+        guard boss != nil, boss!.pas == .lupta else { return }; var d = d; for n in nori where n.viu && n.alBossului { d *= 1 - (1 - Self.prinCeata) * n.acopera(at) }
         if let i = boss!.piesa(at, 1) {
             let b = boss!.poz(i); boss!.piese[i] -= d; boss!.pieseLovit[i] = 0; evenimente.append(.lovit(at))
             if boss!.piese[i] <= 0 { boss!.piese[i] = 0; inghet = max(inghet, 4); adaugaScor(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }
@@ -99,6 +99,7 @@ extension Lupta {
             if b.atac == "soare", b.soare { b.atac = "flux" }
             // atacul unei piese rupte este înlocuit cu cel mai simplu
             let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
+            if b.atac == "ceata", nori.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }
             if b.atac == "cristale", cristale.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }
             if b.atac == "perdea" { b.gol = clamp(nava.x + zar.range(-70, 70), 34, Ecran.w - 34) }
             if b.atac == "ploaie" { b.amestec = Array(0..<11); for i in stride(from: 10, to: 0, by: -1) { b.amestec.swapAt(i, zar.below(i + 1)) } }
@@ -217,6 +218,31 @@ extension Lupta {
             }
             if t > 0.9 + Double(n) * 2.3 { gata() }
         case "jeraci": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("jaratic", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
+        case "tentacule":
+            // patru șiruri lungi care se leagănă împreună; mergi cu ele, pe culoarul dintre două
+            let n = 7, pas = 0.27; if b.salva == 0 { if b.semne.isEmpty { b.gol = zar.range(-9, 9) }; b.semne = (0..<4).map { V2(Ecran.w / 2 + b.gol + (Double($0) - 1.5) * 54, 158) }; b.semn = clamp(t / 0.85, 0, 1) }
+            if b.salva < n, t >= 0.85 + Double(b.salva) * pas { for k in 0..<4 { trageInamic(V2(Ecran.w / 2 + b.gol + (Double(k) - 1.5) * 54, 158), V2(0, -80), unda: b.sens * 30, ritm: 2.6, inceput: Double(b.salva) * pas * 2.0) }; b.salva += 1; b.semne = []; foc = true }
+            if t > 1.1 + Double(n) * pas { gata() }
+        case "momeala":
+            // o lumină coboară peste navă; stai lângă ea, nu în ea: gura se închide acolo, iar dinții cad de o parte și de alta
+            let n = 2 + min(1, fz), pas = 2.1
+            if b.salva < n, t >= 0.2 + Double(b.salva) * pas { b.gol = clamp(nava.x, 40, Ecran.w - 40); coloana(b.gol, brat: vie(b.salva) ?? -1, latime: 40, anunt: 1.3, tine: 0.45); b.semne = [-78.0, -50, 50, 78].map { V2(b.gol + $0, 160) }.filter { $0.x > 6 && $0.x < Ecran.w - 6 }; b.salva += 1 }
+            let u = t - 0.2 - Double(b.salva - 1) * pas; if b.salva > 0, !b.semne.isEmpty { b.semn = clamp(u / 0.75, 0, 1); if u >= 0.75 { for q in b.semne { trageInamic(q, V2(0, -96)) }; b.semne = []; foc = true } }
+            if t > 0.3 + Double(n) * pas { gata() }
+        case "solzi":
+            // praf de pe aripi: rânduri rare care se leagănă larg, când spre stânga, când spre dreapta
+            let n = 4 + min(1, fz); if b.salva < n, t >= 0.8 + Double(b.salva) * 0.78 { let s = b.salva % 2 == 0 ? b.sens : -b.sens; for k in 0..<5 { trageInamic(V2(Ecran.w / 2 + (Double(k) - 2) * 43 + s * 10, 166 - abs(Double(k) - 2) * 4), V2(0, -66), unda: s * 52, ritm: 2.2) }; b.salva += 1; foc = true }
+            if t > 1.0 + Double(n) * 0.78 { gata() }
+        case "puls":
+            // două bătăi de inimă: una rară și lentă, a doua prin golurile ei, mai iute
+            let n = 2 + min(1, fz); if b.salva < n * 2, t >= 0.8 + Double(b.salva / 2) * 1.5 + Double(b.salva % 2) * 0.34 { let tare = b.salva % 2 == 1; for k in 0..<(tare ? 6 : 7) { let a = -.pi / 2 + (Double(k) - (tare ? 2.5 : 3)) * 0.36 + b.sens * 0.06 * Double(b.salva / 2); trageInamic(b.p + V2(cos(a), sin(a)) * (b.tip.raza * 0.7), V2(cos(a), sin(a)) * (tare ? 86 : 64), greu: !tare) }; b.salva += 1; foc = true }
+            if t > 0.9 + Double(n) * 1.5 { gata() }
+        case "petale":
+            // flori care se deschid răsucindu-se, una într-un sens, următoarea în celălalt
+            let n = 3 + min(1, fz); if b.salva < n, t >= 0.8 + Double(b.salva) * 0.85 { let s = b.salva % 2 == 0 ? b.sens : -b.sens; for k in 0..<8 { let a = -.pi / 2 - s * 0.95 + (Double(k) - 3.5) * 0.40; trageInamic(b.p + V2(cos(a), sin(a)) * (b.tip.raza * 0.6), V2(cos(a), sin(a)) * 68, coti: s * 0.80) }; b.salva += 1; foc = true }
+            if t > 1.0 + Double(n) * 0.85 { gata() }
+        case "ceata": if b.salva == 0, t > 0.8 { b.salva = 1; boss = b; cresteNori(); undaSoare(b.p) }; if t > 2.2 { gata() }
+        case "icre": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("meduza", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "cristale": if b.salva == 0, t > 0.8 { b.salva = 1; boss = b; cresteCristale() }; if t > 2.0 { gata() }
         case "pui": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("geoda", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "roiuri": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("roi", 4 + fz * 2, b.p); evenimente.append(.focInamic(gura)) }; if t > 1.7 { gata() }

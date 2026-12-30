@@ -7,7 +7,7 @@ public typealias F4 = SIMD4<Float>
 public enum Mat: UInt8, CaseIterable, Sendable {
     case nava, inamici, sef       // metal luminat (corp.fsh)
     case fx, lumina               // efecte: amestec normal și strat aditiv
-    case inel, scut, raza, gaura  // forme calculate în shader
+    case inel, scut, raza, gaura, ceata  // forme calculate în shader
     /// Se decupează dintr-o pagină (celelalte sunt calculate); `metal` = luminat.
     public var dinPagina: Bool { rawValue < 5 }
     public var metal: Bool { rawValue < 3 }

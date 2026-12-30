@@ -222,5 +222,61 @@
   "fel": "cuptor",
   "scut": 0,
   "dela": 221
+ },
+ {
+  "id": "meduza",
+  "nume": "Jelly",
+  "viata": 6,
+  "raza": 8.4,
+  "scor": 220,
+  "greutate": 2.6,
+  "foc": "unduit",
+  "pauza": 5.0,
+  "viteza": 64,
+  "fel": "meduza",
+  "scut": 0,
+  "dela": 306
+ },
+ {
+  "id": "balon",
+  "nume": "Puffer",
+  "viata": 6,
+  "raza": 8.2,
+  "scor": 230,
+  "greutate": 2.5,
+  "foc": "spor",
+  "pauza": 5.6,
+  "viteza": 82,
+  "fel": "balon",
+  "scut": 0,
+  "dela": 311
+ },
+ {
+  "id": "pandar",
+  "nume": "Lurker",
+  "viata": 7,
+  "raza": 8.4,
+  "scor": 260,
+  "greutate": 3.0,
+  "foc": "trei",
+  "pauza": 4.4,
+  "viteza": 76,
+  "fel": "pandar",
+  "scut": 0,
+  "dela": 316
+ },
+ {
+  "id": "tipar",
+  "nume": "Eel",
+  "viata": 4,
+  "raza": 6.8,
+  "scor": 170,
+  "greutate": 1.8,
+  "foc": "trei",
+  "pauza": 3.4,
+  "viteza": 80,
+  "fel": "tipar",
+  "scut": 0,
+  "dela": 321
  }
 ]

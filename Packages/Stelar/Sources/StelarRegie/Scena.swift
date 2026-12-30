@@ -51,7 +51,7 @@ extension Regie {
             if let q = p.bonus { let r = 1 + 0.05 * sin(ceas * 5); pun(.lumina, haloMic, x, y, 1.5 * r, [F4(1, 0.86, 0.3, 1), F4(0.35, 1, 0.68, 1), F4(0.35, 0.7, 1, 1), F4(0.85, 0.55, 1, 1)][q.rawValue] * 0.55); metal(.inamici, bonus[q.rawValue], V2(x, y), 0.4 + 0.6 * pop, emisie: 1.1, lum: 1.15) }
             else { metal(.inamici, moneda[Int(p.varsta * 15 + Double(i) * 3) % moneda.count], V2(x, y), 0.4 + 0.6 * pop, luciu: V2(sin(p.varsta * 7) * 0.12, 0), lum: 1.35) }
         }
-        cristalele(kx, ky); inamici(kx, ky); sef(kx, ky)
+        cristalele(kx, ky); ceata(false, kx, ky); inamici(kx, ky); sef(kx, ky); ceata(true, kx, ky)
         efecte(.mijloc, kx, ky, nx, ny)
         // ---- tirul navei
         tirul(kx, ky, nx, ny)
@@ -170,22 +170,41 @@ extension Regie {
         }
     }
 
+    /// Norii lumii 4: cei ai nivelului stau sub inamici, care se sting când intră în ei; cei ai bossului îl acoperă.
+    private func ceata(_ alBossului: Bool, _ kx: Double, _ ky: Double) {
+        for n in lupta.nori where n.viu && n.alBossului == alBossului && n.des > 0.02 {
+            var d = Desen(); d.mat = .ceata; d.x = n.p.x + kx * 0.8; d.y = n.p.y + ky * 0.8; d.sx = n.rx * 2.75; d.sy = n.ry * 2.9; let rar = Curba.stingere(clamp(n.lovit / 0.22, 0, 1))
+            d.p = F4(Float(n.des), Float(ceas), Float(n.faza * 0.171), Float(n.lovit >= 0 ? rar * n.des : 0)); let q = (zona?.aer ?? F4(0.46, 0.22, 0.95, 1)), v = F4(0.30, 0.20, 0.62, 0) + q * 0.28; d.q = alBossului ? F4(0.46, 0.15, 0.68, 0.80) : F4(v.x, v.y, v.z, 0.90); desene.append(d)
+        }
+        guard alBossului else { return }
+        // semnele bossului rămân mereu la vedere, deasupra ceții lui
+        if let b = lupta.boss, lupta.nori.contains(where: { $0.viu && $0.alBossului }) { for q in b.semne { pun(.lumina, glontH, q.x + kx, q.y + ky, 0.15 + 0.45 * Curba.lin(b.semn), gri(0.35 + 0.6 * b.semn)) } }
+    }
+    /// Cât se mai vede dintr-un inamic aflat în ceață.
+    @inline(__always) private func vazut(_ e: Inamic) -> Double { 1 - 0.86 * Curba.lin(e.ceata) }
+
     private func inamici(_ kx: Double, _ ky: Double) {
         let l = lupta; func poz(_ e: Inamic) -> V2 { let sare = abs(e.p.y - e.pp.y) > 30, a = sare ? 1 : alfa; return V2(px(mix(e.pp.x, e.p.x, a)) + kx, px(mix(e.pp.y, e.p.y, a)) + ky) }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
-            let p = poz(e), f = l.cat.inamici[e.tip].fel; if f == "mina" || f == "reparator" || e.jar > 0 || e.stare == .dispare || e.stare == .apare { continue }; let r = chip[i].rot.x, si = sin(r), co = cos(r), sc = Ecran.scaraInamic, up = (f == "kamikaze" ? 13.0 : 9.0) * sc, far = (e.stare == .atac ? 2.2 : 1.0) * sc; let q = V2(p.x - si * up, p.y + co * up)
-            pun(.lumina, dara, q.x - si * 5 * far, q.y + co * 5 * far, 0.42 * sc, 0.9 * far, rot: r, F4(1, 0.22, 0.42, 1) * Float(0.6 + 0.2 * sin(ceas * 14 + Double(i))))
+            let p = poz(e), f = l.cat.inamici[e.tip].fel; if f == "mina" || f == "reparator" || e.jar > 0 || e.stare == .dispare || e.stare == .apare || f == "tipar" || f == "meduza" || e.ceata > 0.95 { continue }; let r = chip[i].rot.x, si = sin(r), co = cos(r), sc = Ecran.scaraInamic, up = (f == "kamikaze" ? 13.0 : 9.0) * sc, far = (e.stare == .atac ? 2.2 : 1.0) * sc; let q = V2(p.x - si * up, p.y + co * up)
+            pun(.lumina, dara, q.x - si * 5 * far, q.y + co * 5 * far, 0.42 * sc, 0.9 * far, rot: r, F4(1, 0.22, 0.42, 1) * Float((0.6 + 0.2 * sin(ceas * 14 + Double(i))) * vazut(e)))
         }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
-            let f = l.cat.inamici[e.tip].fel, c = chip[i], sir = cete[e.tip], n = sir.count; var p = poz(e), k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(n - 1)).rounded()), s = Ecran.scaraInamic, em = 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, al = 1.0
+            let f = l.cat.inamici[e.tip].fel, c = chip[i], sir = cete[e.tip], n = sir.count; var p = poz(e), k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(n - 1)).rounded()), s = Ecran.scaraInamic, em = 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, al = vazut(e), sx = 1.0, sy = 1.0
             if f == "mina" { k = Int(e.varsta * 14 + e.faza * 3) % n; let v = e.stare == .tinteste ? 34.0 : 7.0; em = sin(e.varsta * v) > 0.2 ? 1.7 : 0.35; if e.stare == .tinteste { s *= 1 + 0.22 * Curba.lin(e.t / 0.7) } }
             if e.stare == .dispare || e.stare == .apare { let u = Curba.lin(e.t / 0.4), v = e.stare == .dispare ? 1 - u : u; al = v; em += 2 * (1 - v); s *= 0.45 + 0.55 * v; pun(.lumina, haloMic, p.x, p.y, 0.5 + 0.7 * (1 - v), F4(1, 0.35, 0.55, 1) * Float(0.9 * sin(u * .pi) + 0.15)); pun(.lumina, linie, p.x, p.y, 0.5 * v + 0.1, 1.5 * (1 - v) + 0.2, F4(1, 0.5, 0.7, 1) * Float(1 - v)) }
             var cadru = sir[k]; if f == "geoda", e.scut > 0 { cadru = cuPiatra[k]; p.x += e.scutLovit < 0.12 ? sin(ceas * 90) * 0.8 : 0 }
             if e.jar > 0 { let u = 1 - e.jar / Lupta.reaprindere; cadru = stins; em = 0.35 + 1.5 * u * u + (u > 0.6 ? 0.5 * sin(e.varsta * 26) : 0); s *= 0.86 + 0.10 * u; if u > 0.72 { p.x += sin(ceas * 70) * 0.7 * (u - 0.72) / 0.28 } }
             if f == "cuptor" { let u = Curba.lin(e.usi); if e.usi > 0.5 { cadru = cuUsi[k] }; em += 0.8 * sin(u * .pi) + 0.35 * u; s *= 1 - 0.09 * sin(u * .pi) }
+            if f == "balon" { let u = e.presiune, b = sin(e.varsta * (2 + 5 * u)) * (0.02 + 0.03 * u); s *= 0.86 + 0.26 * u; sx = 1 + b; sy = 1 - b; em += 0.5 * u }
+            if f == "meduza" { let u = (e.varsta * 0.62 + e.faza * 0.4).truncatingRemainder(dividingBy: 1), b = u < 0.25 ? sin(u / 0.25 * .pi) : -0.45 * sin((u - 0.25) / 0.75 * .pi); sx = 1 - 0.13 * b; sy = 1 + 0.12 * b }
             if f == "cazan" { let u = e.presiune; em += u * (0.6 + 0.6 * sin(e.varsta * (6 + 20 * u))); s *= 1 + 0.10 * u; if u > 0.7 { p.x += sin(ceas * 80) * 1.1 * (u - 0.7) / 0.3 } }
             if f == "oglinda" { let u = Curba.lin(e.oglinda); if e.reflecta { cadru = cuOglinda[k] }; em += 0.9 * sin(u * .pi); s *= 1 - 0.10 * sin(u * .pi) }   // plăcile se închid printr-o strângere scurtă
-            metal(.inamici, cadru, p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al)
+            metal(.inamici, cadru, p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al); if sx != 1 || sy != 1 { desene[desene.count - 1].sx *= sx; desene[desene.count - 1].sy *= sy }
+        }
+        // ochii din ceață: clipesc rar, fiecare în ritmul lui
+        for e in l.inamici where e.viu && e.asteapta <= 0 && e.ceata > 0.3 {
+            let p = poz(e), w = (e.varsta * 0.45 + e.faza).truncatingRemainder(dividingBy: 1), a = Curba.lin((e.ceata - 0.3) / 0.5) * (w > 0.93 ? 0.15 : 1) * (0.85 + 0.15 * sin(ceas * 4 + e.faza)); for s in [-1.0, 1] { pun(.lumina, haloMic, p.x + s * 3.3, p.y - 2.5, 0.24, 0.24 * (w > 0.93 ? 0.3 : 1), F4(1, 0.42, 0.58, 1) * Float(a)) }
         }
         // raza dintre doi Linker: un fir gros, cu noduri de lumină care aleargă între capete
         l.legaturi { a, b in
@@ -198,7 +217,7 @@ extension Regie {
         if ger.x > 0.02 { for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 { let p = poz(e); pun(.lumina, haloMic, p.x, p.y, 0.92 + 0.06 * sin(ceas * 5 + Double(i)), F4(0.35, 0.75, 1, 1) * Float(0.62 * ger.x)) } }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
             let p = poz(e), c = chip[i], f = l.cat.inamici[e.tip].fel
-            if e.scut > 0, f != "geoda" { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float(0.55 + 0.45 * e.scut / e.scutMax)); desene.append(d) }
+            if e.scut > 0, f != "geoda" { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float((0.55 + 0.45 * e.scut / e.scutMax) * vazut(e))); desene.append(d) }
             if e.oglinda > 0.02 { let u = Curba.lin(e.oglinda), sc = Ecran.scaraInamic, t = (e.varsta * 0.9).truncatingRemainder(dividingBy: 1); pun(.lumina, haloMic, p.x, p.y - 11 * sc, 1.5 * u, 0.5 * u, F4(0.55, 0.62, 0.8, 1) * Float(u)); pun(.lumina, haloMic, p.x + (t * 2 - 1) * 20 * sc, p.y - (14 - abs(t * 2 - 1) * 10) * sc, 0.34, gri(u * sin(t * .pi))) }
             if e.stare == .tinteste, f == "mina" { let u = e.t / 0.7; pun(.lumina, haloMic, p.x, p.y, 0.8 + 0.9 * u, F4(1, 0.25, 0.25, 1) * Float(0.35 + 0.65 * u)) }
             else if e.stare == .tinteste, f != "kamikaze" { let u = Curba.lin(e.t / 0.65), g = V2(p.x, p.y - (f == "scut" ? 9 : 11) * Ecran.scaraInamic); pun(.lumina, glontH, g.x, g.y, 0.25 + 0.6 * u, gri(0.4 + 0.6 * u)); pun(.lumina, haloMic, g.x, g.y, 0.10 + 0.24 * u, gri(u)) }

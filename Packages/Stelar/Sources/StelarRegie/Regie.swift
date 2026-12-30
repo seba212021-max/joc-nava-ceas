@@ -56,6 +56,8 @@ public final class Regie {
     let halo, haloMic, scanteie, prafC, tir, glont, glontG, glontH, unda, undaMica, dara, linie, viata, viataGol, bara, baraPlin, ban, pauza, statie, satelit, platou, cX, cV: Int, cifre: [Int], alb: Int
     /// Lumina navei, reculul țevilor și treapta 0…4 a pieselor adăugate de îmbunătățiri.
     let culoare: SIMD3<Float>, recul: Double, treapta: Int
+    /// Inamicii care se întorc cu tot corpul pe direcția în care înoată.
+    let serpi: [Bool]
     let luna, santier, epava: Int, asteroid: [Int], cristal: [Int], cuPiatra: [Int], cuOglinda: [Int], cuUsi: [Int], stins: Int
     let aschie, racheta, bumerang, meteorC, holo: Int, plasmaG: [Int], gravit: [Int], fulger: [Int]
     /// Gerul lui Timp Rece, copia de lumină a Dublurii, umbrele ultimatelor.
@@ -70,7 +72,7 @@ public final class Regie {
         self.t = t; lupta = l; fel = f; sosireDe = dinVitrina ? Self.sus - Ecran.navaY : -95; marimeDe = dinVitrina ? 1 : Ecran.scaraNava; if f == .demonstratie { sosire = 1 }; if f == .trofeu { lum = Arc(0.30, hz: 5) }; if f == .hangar { sosire = 1; lum = Arc(0.42, hz: 5) }
         viraje = t.viraje; trepte = t.trepte; let sp = l.cat.nava(l.echipare.nava); culoare = SIMD3(sp.culoare[0], sp.culoare[1], sp.culoare[2]); recul = sp.recul; treapta = l.echipare.treaptaNavei; let vp = l.cat.stil(l.echipare.vopsea, coada: false), im = vp.culoare.map { min(63, ($0 * 42).rounded()) }; vopsea = (Float(vp.fel), im[0] + 64 * im[1] + 4096 * im[2]); coada = l.echipare.coada == "originala" ? nil : l.cat.stil(l.echipare.coada, coada: true)
         let trofeu = t.nava.hasPrefix("trofeu"); var c: [Int] = [], rn: [Int] = [], g: [[Int]] = [[], []]; if trofeu { c = (0..<t.viraje).map { t.unul("corp_\($0)_0") } } else { for o in 0..<t.trepte { for b in 0..<t.viraje { c.append(t.unul("corp_\(b)_\(o)")); if o == 0 { rn.append(t.unul("ranit_\(b)_0")) }; g[0].append(t.unul("tunst_\(b)_\(o)")); g[1].append(t.unul("tundr_\(b)_\(o)")) } } }; corp = c; ranit = rn; tun = g; plus = (1...4).map { k in var r: [Int] = []; while let i = t.nume["plus_\(k)_\(r.count)"] { r.append(i) }; return r }; drona = t.sir("drona"); platou = t.unul("platou")
-        cete = l.cat.inamici.map { t.sir($0.id) }; roi = t.sir("roi"); luna = t.unul("luna"); santier = t.unul("santier"); epava = t.unul("epava"); asteroid = t.sir("asteroid"); cristal = t.sir("cristal"); cuPiatra = t.sir("geoda_p"); cuUsi = t.sir("cuptor_o"); stins = t.unul("jaratic_j.0"); cuOglinda = t.sir("oglinda_o")
+        cete = l.cat.inamici.map { t.sir($0.id) }; serpi = l.cat.inamici.map { $0.fel == "tipar" }; roi = t.sir("roi"); luna = t.unul("luna"); santier = t.unul("santier"); epava = t.unul("epava"); asteroid = t.sir("asteroid"); cristal = t.sir("cristal"); cuPiatra = t.sir("geoda_p"); cuUsi = t.sir("cuptor_o"); stins = t.unul("jaratic_j.0"); cuOglinda = t.sir("oglinda_o")
         ciob = t.sir("ciob"); moneda = t.sir("moneda"); bonus = ["rapid", "dubla", "scut", "magnet"].map { t.unul("bonus_" + $0) }; focA = t.sir("foc_a"); focB = t.sir("foc_b"); focMare = t.sir("foc_mare"); plasma = t.sir("plasma"); gura = t.sir("gura"); fum = t.sir("fum"); flacara = t.sir(l.corp == .scanteia ? "flacara" : "flacara_n")
         halo = t.unul("halo"); haloMic = t.unul("halo_mic"); scanteie = t.unul("scanteie"); prafC = t.unul("praf"); tir = t.unul("tir"); glont = t.unul("glont"); glontG = t.unul("glont_greu"); glontH = t.unul("glont_halo"); unda = t.unul("unda"); undaMica = t.unul("unda_mica"); dara = t.unul("dara"); linie = t.unul("linie")
         viata = t.unul("viata"); viataGol = t.unul("viata_gol"); bara = t.unul("bara"); baraPlin = t.unul("bara_plin"); ban = t.unul("ban"); pauza = t.unul("pauza"); statie = t.unul("statie"); satelit = t.unul("satelit"); cX = t.unul("c_x"); cV = t.unul("c_v"); cifre = (0...9).map { t.unul("c\($0)") }; alb = t.unul("alb"); aschie = t.unul("aschie"); racheta = t.unul("racheta"); bumerang = t.unul("bumerang"); meteorC = t.unul("meteor"); holo = t.sir("holo")[Corp.allCases.firstIndex(of: l.corp)!]; plasmaG = t.sir("plasma_g"); gravit = t.sir("gravit"); fulger = t.sir("fulger")
@@ -183,6 +185,8 @@ public final class Regie {
             if aprins { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 0.2, s1: 1.2, c: Self.f4(Self.roz))); scantei(p, 7, SIMD3(1, 0.55, 0.6), 130, spre: V2(0, 40)); aprinde(p, Self.roz, 45, 2, 0.3); suna("aprins", 0.55) }
             else { explozie(p, V2(0, -8), mare: false, 0.6); suna("explozie_mica", 0.4, ton: 3); serieAr.v += 2 }
         case .usi(let p): scantei(p, 2, SIMD3(0.9, 0.9, 1), 140); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.10, s0: 0.5, s1: 0.25, c: F4(0.8, 0.85, 1, 1))); suna("scut_inamic", 0.28, ton: Float(zar.range(-4, -2)))
+        case .nor(let p): for k in 0..<5 { let a = Double(k) * 1.257 + 0.4; pune(Efect(strat: .jos, cadru: haloMic, p: p, v: V2(cos(a) * 60, sin(a) * 38), dur: 0.6, s0: 0.8, s1: 2.0, c: F4(0.40, 0.42, 0.9, 1), alfa: 0.5)) }; undaFundal(p, 4); suna("nor", 0.55, ton: Float(zar.range(-1, 1)))
+        case .risipit(let p, let i): let n = lupta.nori[i]; for k in 0..<7 { let a = Double(k) * 0.9; pune(Efect(strat: .jos, cadru: haloMic, p: p + V2(cos(a) * n.rx * 0.5, sin(a) * n.ry * 0.5), v: V2(cos(a) * 70, sin(a) * 40), dur: 0.5, s0: 1.3, s1: 0.5, c: F4(0.35, 0.8, 0.95, 1), alfa: 0.45)) }; scantei(p, 5, SIMD3(0.5, 0.95, 1), 110); suna("risipit", 0.5, ton: Float(zar.range(-1, 1)))
         case .porneste(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.16, s0: 1.0, s1: 0.3, c: F4(1, 0.6, 0.35, 1))); suna("foc_inamic", 0.25, ton: 4)
         case .legatura(let p): scantei(p, 2, SIMD3(1, 0.6, 0.75), 120); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.8, s1: 0.4, c: Self.f4(Self.roz))); suna("arc", 0.22, ton: Float(zar.range(2, 5)))
         case .focInamic(let p): pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("foc_inamic", 0.4, ton: Float(zar.range(-1, 1)))
@@ -264,7 +268,7 @@ public final class Regie {
             let e = l.inamici[i]; guard e.viu else { chip[i].varsta = -1; continue }
             if e.varsta < chip[i].varsta || chip[i].varsta < 0 { chip[i] = Chip() }; chip[i].varsta = e.varsta
             let vx = (e.p.x - e.pp.x) * 60, vy = (e.p.y - e.pp.y) * 60, sare = abs(e.p.y - e.pp.y) > 30
-            if l.inghet == 0, !sare { chip[i].bank.step(clamp(vx / 130, -1, 1), d); let cap = (e.stare == .plonjeaza || e.stare == .intra) && vy < 12 && hypot(vx, vy) > 40 ? clamp(atan2(vx, -vy), -1.0, 1.0) : 0; chip[i].rot.step(cap * 0.8, d) }
+            if l.inghet == 0, !sare { chip[i].bank.step(clamp(vx / 130, -1, 1), d); let cap = (e.stare == .plonjeaza || e.stare == .intra) && vy < 12 && hypot(vx, vy) > 40 ? clamp(atan2(vx, -vy), -1.0, 1.0) : 0; chip[i].rot.step(cap * 0.8, d) ; if serpi[e.tip], hypot(vx, vy) > 8 { let w = atan2(vx, -vy); chip[i].rot.x += atan2(sin(w - chip[i].rot.x), cos(w - chip[i].rot.x)) * min(1, d * 9); chip[i].rot.v = 0; chip[i].bank.x *= 0.5 } }
             chip[i].foc.step(e.stare == .tinteste ? 1 : e.stare == .atac ? 0.8 : 0, d)
         }
         if let b = l.boss { bossFoc.step(b.incarca, d); barAr.step(b.pas == .lupta ? 1 : 0, d); barV.step(l.fractieBoss, d) }
@@ -293,6 +297,7 @@ public final class Regie {
         for (i, u) in [0, 1].enumerated() { let q = undeT[u] / 0.55, f = q < 1 ? F4(Float(undeP[u].x), Float(undeP[u].y), Float(8 + 150 * Curba.iesire(q)), Float(undeK[u] * Curba.stingere(q))) : F4(0, 0, 1, 0); if i == 0 { fundal.unda1 = f } else { fundal.unda2 = f } }
         let g = ult.tinta; fundal.gaura = calitate < 2 && gauraArata.x > 0.01 ? F4(Float(g.x), Float(g.y), 17, Float(gauraArata.x)) : F4(0, 0, 1, 0)
         let am = Float(0.86 + 0.14 * lum.x) - Float(p) * 0.10; fundal.ambient = zn.ambient * am; fundal.ambient.w = 1; fundal.culoare = zn.culoare - F4(0, 0.08, 0.22, 0) * Float(p)
+        if zn.lume == 3 { let q = 1 + Float(0.10 * sin((e == nil ? l.timp : l.timpRunda) * 1.576)); fundal.ambient *= F4(q, q, q, 1); fundal.culoare *= 0.5 + 0.5 * q }   // aceeași bătaie ca în fundal
         if ger.x > 0.01 { let k = Float(ger.x); fundal.culoare += (F4(0.42, 0.80, 1.15, 0) - fundal.culoare) * (k * 0.7); fundal.ambient += (F4(0.42, 0.72, 1.0, 1) - fundal.ambient) * (k * 0.6) }
         if let v = dela, v.soare.w != fundal.soare.w { dela = nil; lumeDe = 0 }   // altă lume: nu alunecă, se luminează din întuneric
         if let v = dela {

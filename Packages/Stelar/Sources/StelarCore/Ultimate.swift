@@ -45,7 +45,7 @@ extension Lupta {
     /// Fenixul nefolosit salvează nava în clipa în care ar fi pierdută.
     mutating func renaste() -> Bool {
         guard fel == .fenix, ultimata.folosiri > 0, !ultimata.activa else { return false }
-        ultimata.folosiri -= 1; ultimata.incarcare = 0; nava.viata = 0; nava.invulnerabil = 2.4; ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimata); evenimente.append(.ultimataDescarcare); arde(); return true
+        ultimata.folosiri -= 1; ultimata.incarcare = 0; nava.viata = 0; nava.invulnerabil = 2.4; ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimata); evenimente.append(.ultimataDescarcare); imprastieNorii(); arde(); return true
     }
     /// Explozia fenixului: umple viața și mătură jumătatea de jos.
     private mutating func arde() {
@@ -68,7 +68,7 @@ extension Lupta {
         guard ultimata.activa else { return }; ultimata.t += dt; let t = ultimata.t
         switch ultimata.pas {
         case .aduna: if t >= UltimataActiva.aduna { ultimata.pas = .pauza; ultimata.t = 0; inghet = max(inghet, 4) }
-        case .pauza: if t >= UltimataActiva.pauza { ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimataDescarcare); descarca() }
+        case .pauza: if t >= UltimataActiva.pauza { ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimataDescarcare); imprastieNorii(); descarca() }
         case .descarca: tineUltimata(t, dt); if t >= fel.tine { ultimata.pas = .stinge; ultimata.t = 0; if fel == .singularitate { implozie() }; evenimente.append(.ultimataFinal) }
         case .stinge: if fel == .ecou { ecou.removeAll(keepingCapacity: true) }; if t >= UltimataActiva.stinge { ultimata.pas = .liber; if ult.reincarcare == nil { ultimata.incarcare = 0 } }
         case .liber: break

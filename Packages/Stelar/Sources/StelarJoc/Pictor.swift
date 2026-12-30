@@ -23,7 +23,7 @@ import StelarRegie
     fileprivate let vedere = Arta.u4("u_vedere"), nori = Arta.u4("u_nori"), unda1 = Arta.u4("u_unda1"), unda2 = Arta.u4("u_unda2"), gaura = Arta.u4("u_gaura")
     fileprivate let shadere: [Mat: SKShader], shFundal: SKShader, shLumi: [SKShader]
     /// Foaia de decor a lumii curente (2–5). Prima lume rămâne mereu, pentru ecranul de pornire; din celelalte stă în memorie cel mult una.
-    private static let numeLumi = ["", "centura", "forja"]
+    private static let numeLumi = ["", "centura", "forja", "nebula"]
     private let uFoaie: SKUniform, uCerLume: SKUniform
     /// Ce se oglindește în metal: fiecare lume are harta ei mică.
     private let uMediu: SKUniform, mediuAcasa: SKTexture; private var mediuLume: SKTexture?
@@ -70,10 +70,10 @@ import StelarRegie
             let s = SKShader(source: Shadere.text("corp"), uniforms: proprii + [hM] + lumini); s.attributes = pq + lum; return s
         }
         func forma(_ n: String) -> SKShader { let s = SKShader(source: Shadere.text(n)); s.attributes = pq; return s }
-        shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .sef: corp("sef"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura")]
+        shadere = [.nava: corp("nava"), .inamici: corp("inamici"), .sef: corp("sef"), .lumina: SKShader(source: Shadere.text("lumina")), .inel: forma("inel"), .scut: forma("scut"), .raza: forma("raza"), .gaura: forma("gaura"), .ceata: forma("ceata")]
         shFundal = SKShader(source: Shadere.text("fundal"), uniforms: [SKUniform(name: "u_straturi", texture: tex("planeta_n")), SKUniform(name: "u_cer", texture: tex("cer")), SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton])
         uFoaie = SKUniform(name: "u_straturi", texture: tex("zgomot")); uCerLume = SKUniform(name: "u_cer", texture: tex("zgomot"))
-let lm: [SKUniform] = [uFoaie, uCerLume, SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton]
+        let lm: [SKUniform] = [uFoaie, uCerLume, SKUniform(name: "u_ecran", vectorFloat2: SIMD2(Float(Ecran.w), Float(Ecran.h))), vedere, nori, soare, unda1, unda2, gaura, aer, ton]
         shLumi = [shFundal] + Self.numeLumi.dropFirst().map { SKShader(source: Shadere.text($0), uniforms: lm) }
     }
     private static func taie(_ k: Tabel.Cadru, _ t: Tabel, _ x: SKTexture) -> SKTexture { let p = t.pagini[k.pagina], y = SKTexture(rect: CGRect(x: k.x / p.w, y: 1 - (k.y + k.h) / p.h, width: k.w / p.w, height: k.h / p.h), in: x); y.filteringMode = .linear; return y }
@@ -113,7 +113,7 @@ let lm: [SKUniform] = [uFoaie, uCerLume, SKUniform(name: "u_ecran", vectorFloat2
 /// Scena: pune pe ecran lista făcută de `Regie`, cu un număr fix de noduri. Nu hotărăște nimic.
 @MainActor public final class Pictor: SKScene {
     /// Câte noduri are fiecare material; mai mult decât cer cele mai grele lupte jucate de robot („stelar-tool noduri”).
-    static let marimi: [(Mat, Int)] = [(.nava, 8), (.inamici, 96), (.sef, 12), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 24), (.raza, 8), (.gaura, 1)]
+    static let marimi: [(Mat, Int)] = [(.nava, 8), (.inamici, 96), (.sef, 12), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 24), (.raza, 8), (.gaura, 1), (.ceata, 6)]
     private final class Grup {
         var noduri: [SKSpriteNode] = [], cadru: [Int] = [], c: [F4] = [], a: [[F4]] = [], n = 0, vechi = 0; let metal, atribute: Bool
         init(_ m: Mat) { metal = m.metal; atribute = m.metal || !m.dinPagina }

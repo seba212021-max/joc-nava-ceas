@@ -342,6 +342,83 @@ def cuptor(M, r, sus=False):
         tube("cos", [(.0, .08), (.20, .08), (.23, .105), (.30, .105), (.31, .06)], M["fier"], r, (s * .30, .34, -.02), m=22); tube("g", [(.30, .06), (.285, .01)], M["roz2"], r, (s * .30, .34, -.02), m=20); plate("ax", [(s * .48, .10), (s * .64, .05), (s * .64, -.12), (s * .48, -.16)], -.08, .06, M["otel"], r, bevel=.025)
 
 
+# ---------- lumea 4: Nebuloasa Vie ----------
+def vie(adanc="#3a0420", mijloc="#d1174f", varf="#ff9ab4", vine=1.0, sc=2.0, rug=.26, tare=1.5):
+    """Țesut viu, roșu-roz: pielea lucește ud, marginea prinde lumină, vinele ard. Aceeași familie de culori ca toți inamicii."""
+    n = N("vie"); o = n("ShaderNodeTexCoord").outputs["Object"]; f = n("ShaderNodeTexNoise", {"Vector": o, "Scale": 3.2, "Detail": 6.0, "Distortion": .8}).outputs[0]; fa = n("ShaderNodeLayerWeight", {0: .45}).outputs["Facing"]
+    w = n("ShaderNodeVectorMath", {0: o, 1: n("ShaderNodeVectorMath", {0: n("ShaderNodeTexNoise", {"Vector": o, "Scale": 4.0}).outputs[1], "Scale": .28}, operation="SCALE").outputs[0]}, operation="ADD").outputs[0]
+    e = n("ShaderNodeTexVoronoi", {"Vector": w, "Scale": sc}, feature="DISTANCE_TO_EDGE").outputs[0]; v = n.math("MULTIPLY", n.math("MULTIPLY", n.ramp(e, [(0, 1.0), (.045, 0.0)]), n.ramp(f, [(.46, 0.0), (.60, 1.0)])), vine)
+    c = n.ramp(n.math("ADD", n.math("MULTIPLY", f, .55), n.math("MULTIPLY", fa, .75)), [(.22, lin(adanc)), (.55, lin(mijloc)), (1.0, lin(varf))]); g = n.math("ADD", v, n.math("MULTIPLY", n.math("POWER", fa, 2.4), .34))
+    b = n("ShaderNodeBump", {"Height": n.math("ADD", n.math("MULTIPLY", f, .6), n.math("MULTIPLY", v, .4)), "Strength": .55, "Distance": .05}).outputs[0]
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": rug, "Coat Weight": .7, "Coat Roughness": .1, "Normal": b, "Emission Color": lin(varf), "Emission Strength": n.math("MULTIPLY", g, tare)}); n("ShaderNodeOutputMaterial", {0: p.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .35}, aov_name="Metal"); return n.m
+
+
+def os_(): return hull("os", "#d9c9c4", metal=.12, rough=.34, panel=.5, wear=.25, line=.2, seed=.4)
+
+
+def fuior(puncte, r0, r1, mat, r, forma=1.0):
+    """Tentacul: un șir de puncte, gros la rădăcină și subțire la vârf."""
+    c = bpy.data.curves.new("f", "CURVE"); c.dimensions = "3D"; c.bevel_depth = 1.0; c.bevel_resolution = 4; s = c.splines.new("NURBS"); s.points.add(len(puncte) - 1); s.use_endpoint_u = True; s.order_u = 4; s.resolution_u = 6
+    for i, (q, p) in enumerate(zip(s.points, puncte)): q.co = (*p, 1); q.radius = r0 + (r1 - r0) * (i / (len(puncte) - 1)) ** forma
+    o = bpy.data.objects.new("f", c); bpy.context.collection.objects.link(o); c.materials.append(mat); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); o = bpy.data.objects.new("f", me); bpy.context.collection.objects.link(o); o.parent = r
+    for p in me.polygons: p.use_smooth = True
+    return o
+
+
+def ochi(M, r, x, y, z, q, pupila=True):
+    """Ochi aprins, cu pupilă în fantă: se vede și prin ceață."""
+    ball("orb", q * 1.42, (x, y, z - q * .35), M["negru"], r, (1, 1, .7), 24); ball("oc", q, (x, y, z), M["roz2"], r, (1, 1, .7), 24)
+    if pupila: ball("pu", q * .42, (x, y - q * .1, z + q * .55), M["negru"], r, (.55, 1.5, .6), 16)
+
+
+def meduza(M, r):
+    """Jelly: clopot cu coaste, inimă aprinsă și șase brațe care curg în sus, în urma lui."""
+    m = vie(); m2 = vie("#7a0a30", "#ff4a7c", "#ffd0dc", .4); V, F = [], []; k, H = 60, 12
+    for j in range(H + 1):
+        t = j / H; a = t * math.pi * .60
+        for i in range(k): u = 2 * math.pi * i / k; w = 1 + .055 * math.cos(u * 10) * t; V.append((.46 * math.sin(a) * w * math.cos(u), -.10 - .44 * math.cos(a) * 1.0 + .16, .36 * math.sin(a) * w * math.sin(u)))
+    for j in range(H): F += [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for i in range(k)]
+    me = bpy.data.meshes.new("cl"); me.from_pydata(V, [], F); me.validate(); o = bpy.data.objects.new("cl", me); bpy.context.collection.objects.link(o); me.materials.append(m); o.parent = r
+    for p in me.polygons: p.use_smooth = True
+    for i in range(10): u = 2 * math.pi * (i + .5) / 10; ball("lob", .062, (.45 * math.cos(u), .20, .35 * math.sin(u)), M["roz"], r, (1, 1, 1), 14)
+    for s in (-1, 1): ochi(M, r, s * .155, -.17, .31, .072); plate("sp", [(s * .06, -.30), (s * .24, -.27), (s * .30, -.20), (s * .10, -.235)], .30, .36, os_(), r, bevel=.012)
+    ball("inima", .10, (0, .02, .33), M["plasma"], r, (1.1, 1, .6)); 
+    for i, x in enumerate((-.34, -.20, -.07, .07, .20, .34)): s = 1 if x > 0 else -1; q = .16 if i % 2 else .09; fuior([(x, .18, .05), (x * 1.05 + s * .05, .36, .08), (x * 1.1 - s * q * .6, .52, .04), (x * 1.3 + s * q * .5, .70, .05), (x * 1.2 - s * .02, .84, .02)], .058, .012, m2 if i in (1, 4) else m, r)
+
+
+def balon(M, r):
+    """Puffer: sac plin de spori, cu țepi de os și o gură mică; presiunea se vede prin piele."""
+    m = vie("#4a0626", "#e02a5c", "#ff8fac", .8, 1.6, .2); o = os_(); ball("c", .40, (0, 0, 0), m, r, (1.06, 1, .86), 48)
+    for i in range(16):
+        a = 2 * math.pi * i / 16 + .2; t = tube("t", [(-.02, .055), (.05, .045), (.20, .006)], o, r, (.40 * math.cos(a) * 1.04, .39 * math.sin(a), .02), m=12); t.rotation_euler = (0, 0, a - math.pi / 2)
+    for i in range(7): a = 2 * math.pi * i / 7 + .5; ball("sp", .070 if i % 2 else .052, (.235 * math.cos(a), .06 + .20 * math.sin(a), .285), M["plasma"], r, (1, 1, .6), 20)
+    for s in (-1, 1): ochi(M, r, s * .165, -.19, .265, .085); plate("a", [(s * .36, .10), (s * .56, .30), (s * .66, .12), (s * .60, -.04), (s * .40, -.06)], -.02, .03, m, r, bevel=.018, top=.9)
+    tube("gu", [(-.10, .05), (-.16, .085), (-.19, .08), (-.17, .03)], o, r, (0, -.25, .10), m=20); plate("cr", [(-.05, .30), (.05, .30), (.02, .60), (-.02, .60)], .0, .05, m, r, bevel=.015, top=.8)
+
+
+def pandar(M, r):
+    """Lurker: vânător din nor: cap lat de os, falcă deschisă plină de lumină și patru tentacule cu ventuze."""
+    m = vie("#2c0318", "#a8113f", "#ff6f94", .7, 1.9); o = os_()
+    body("cap", [(-.46, .10, .08, .02), (-.30, .28, .16, .02), (-.02, .36, .22, .02), (.26, .24, .18, 0), (.46, .06, .06, 0)], m, r, n=26, m=40, e=2.5)
+    plate("coif", [(-.30, .06), (-.17, .34), (0, .42), (.17, .34), (.30, .06), (.20, -.12), (.07, -.04), (0, -.16), (-.07, -.04), (-.20, -.12)], .12, .27, o, r, bevel=.05, top=.80)
+    for s in (-1, 1):
+        plate("fa", [(s * .05, -.60), (s * .15, -.50), (s * .30, -.26), (s * .27, -.10), (s * .16, -.22), (s * .11, -.40)], .00, .12, o, r, bevel=.025, top=.9); ochi(M, r, s * .175, -.045, .245, .080, False); ball("oi", .048, (s * .10, .16, .27), M["roz2"], r, seg=16)
+        for q, (a, b) in enumerate(((.30, .18), (.27, .30))):
+            fuior([(s * a, .10 - q * .02, .02), (s * (.50 + .04 * q), .26 + .12 * q, .06), (s * (.70 - .10 * q), .12 + .34 * q, .02), (s * (.74 - .16 * q), -.16 + .60 * q, .08), (s * (.60 - .05 * q), -.30 + .92 * q, .02)], .085, .016, m, r)
+            for t in range(4): u = t / 4; ball("v", .026 - .004 * t, (s * (.50 + .20 * u - .1 * q * u), .27 - .28 * u + q * (.12 + .5 * u), .14 - .02 * t), M["roz2"], r, seg=12)
+    ball("gat", .13, (0, -.30, .03), M["plasma"], r, (1, 1.2, .6))
+
+
+def tipar(M, r):
+    """Eel: un segment lung, cu bot de os, crestă și o dungă aprinsă; în șir par un singur trup."""
+    m = vie("#46051f", "#d81e50", "#ff8aa6", .4, 1.8, .2); o = os_()
+    body("b", [(-.50, .03, .03, .0), (-.38, .13, .11, .0), (-.12, .19, .16, .0), (.20, .15, .13, .0), (.46, .07, .07, .0), (.60, .012, .02, .0)], m, r, n=28, m=30)
+    plate("bot", [(-.10, -.30), (0, -.20), (.10, -.30), (.07, -.48), (0, -.56), (-.07, -.48)], .06, .16, o, r, bevel=.03, top=.8); plate("d", [(-.022, -.16), (.022, -.16), (.03, .10), (.014, .44), (-.014, .44), (-.03, .10)], .13, .19, M["roz2"], r, bevel=.008)
+    for s in (-1, 1):
+        ochi(M, r, s * .105, -.255, .125, .052, False)
+        for k in range(3): y = -.06 + k * .19; q = 1 - k * .22; plate("ari", [(s * .12, y + .06), (s * (.14 + .24 * q), y + .17), (s * (.14 + .17 * q), y + .02), (s * .12, y - .05)], -.01, .045, M["roz"] if k == 0 else m, r, bevel=.012, top=.9)
+
+
 def job(name):
     """Întoarce (nume cadru, l, h, funcție care pregătește scena)."""
     J = []
@@ -361,6 +438,8 @@ def job(name):
         banks("oglinda", 64, 56, oglinda, 7, 26); banks("oglinda_o", 64, 56, lambda M, r: oglinda(M, r, True), 7, 26); banks("geoda", 56, 64, geoda, 7, 34); banks("geoda_p", 64, 60, lambda M, r: geoda(M, r, True), 7, 34); banks("prisma", 56, 56, prisma, 7, 26); banks("legat", 60, 56, legat, 7, 30)
     if name == "forja":
         banks("cenusa", 60, 52, cenusa, 7, 26); banks("jaratic", 52, 56, jaratic, 7, 34); J.append(("jaratic_j.0", 44, 44, lambda: jaratic(mats(), empty("r"), True))); banks("cazan", 60, 56, cazan, 7, 28); banks("cuptor", 60, 56, cuptor, 7, 26); banks("cuptor_o", 60, 56, lambda M, r: cuptor(M, r, True), 7, 26)
+    if name == "nebula":
+        banks("meduza", 60, 66, meduza, 7, 30); banks("balon", 64, 60, balon, 7, 34); banks("pandar", 72, 68, pandar, 7, 26); banks("tipar", 48, 60, tipar, 7, 40)
     if name == "mina":
         for k in range(6):
             def go(k=k): r = empty("r"); q = empty("q", r); mina(mats(), q); r.rotation_euler = (math.radians(14), math.radians(10), 0); q.rotation_euler = (0, 0, math.radians(15 * k))
@@ -383,7 +462,7 @@ def job(name):
     return J
 
 
-SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "oglinda": 1.2, "geoda": 1.2, "prisma": 1.15, "legat": 1.15, "cenusa": 1.15, "jaratic": 1.15, "cazan": 1.12, "cuptor": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
+SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "mina": 1.15, "reparator": 1.15, "teleportat": 1.2, "divizor": 1.2, "oglinda": 1.2, "geoda": 1.2, "prisma": 1.15, "legat": 1.15, "cenusa": 1.15, "jaratic": 1.15, "cazan": 1.12, "cuptor": 1.15, "meduza": 1.15, "balon": 1.12, "pandar": 1.15, "tipar": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35, "luna": 1.3, "santier": 1.25, "epava": 1.3, "asteroid": 1.0}
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for g in sys.argv[2].split(","):

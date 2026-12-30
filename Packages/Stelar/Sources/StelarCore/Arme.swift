@@ -47,7 +47,7 @@ extension Lupta {
     /// Cea mai apropiată țintă; rachetele aceleiași salve își împart țintele. 100 = boss, -1 = nimic.
     func tintaLibera(_ p: V2) -> Int {
         var best = 1e9, k = -1
-        for i in inamici.indices where inamici[i].expus && inamici[i].p.y > Ecran.navaY + 12 { var d = (inamici[i].p - p).length; for g in trageri where g.viu && g.tinta == i { d += 45 }; if d < best { best = d; k = i } }
+        for i in inamici.indices where inamici[i].expus && inamici[i].p.y > Ecran.navaY + 12 { var d = (inamici[i].p - p).length + (inamici[i].ascuns ? 200 : 0); for g in trageri where g.viu && g.tinta == i { d += 45 }; if d < best { best = d; k = i } }
         return k < 0 && boss?.pas == .lupta ? 100 : k
     }
     func pozTinta(_ k: Int) -> V2? { k == 100 ? (boss?.pas == .lupta ? boss!.p : nil) : k >= 0 && inamici[k].expus ? inamici[k].p : nil }
@@ -62,7 +62,7 @@ extension Lupta {
                 if pas == 0, let b = boss, let at = b.raza(nava.x, 24) { evenimente.append(.arc(p, at)); ranesteBoss(d * 1.7, at) } else if pas == 0 { evenimente.append(.arc(p, V2(p.x, p.y + 46))) }
                 return
             }
-            folosit |= 1 << UInt64(k); let q = inamici[k].p; evenimente.append(.arc(p, q)); if pas == 0, fel == .ecou { tineMinte(Glont(viu: true, p: p0, v: (q - p0).unit * 430, fel: .impuls, dmg: forta * 1.6)) }; raneste(k, forta, q); if pas == 0 { dupaLovitura(Glont(p: q, fel: .arc, dmg: forta), k, q) }; p = q; forta *= 0.8; raza = 52
+            folosit |= 1 << UInt64(k); let q = inamici[k].p; evenimente.append(.arc(p, q)); rareste(q, 0.05); if pas == 0, fel == .ecou { tineMinte(Glont(viu: true, p: p0, v: (q - p0).unit * 430, fel: .impuls, dmg: forta * 1.6)) }; raneste(k, forta, q); if pas == 0 { dupaLovitura(Glont(p: q, fel: .arc, dmg: forta), k, q) }; p = q; forta *= 0.8; raza = 52
         }
     }
 
@@ -75,6 +75,7 @@ extension Lupta {
         laser.cot = nil; laser.capat = V2(nava.x, y); if let (c, yc) = cristalInRaza(nava.x, y) { k = indoaie(c, V2(nava.x, yc), lat); y = yc }
         // se încălzește cât lovește ceva; se răcește puțin când schimbă ținta
         if k >= 0 { if k != laser.tinta { laser.caldura *= 0.55 }; laser.caldura = min(1, laser.caldura + dt / 1.3) } else { laser.caldura = max(0, laser.caldura - dt / 0.6) }
+        for n in nori.indices where nori[n].viu && abs(nori[n].p.x - nava.x) < nori[n].rx * 0.8 && nori[n].p.y - 12 < y { subtiaza(n, dt * 0.5) }
         laser.tinta = k; laser.y = y; nava.racire -= dt; guard nava.racire <= 0 else { return }
         nava.racire += nava.pauzaFoc * 0.62 * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); if nava.racire < -0.05 { nava.racire = 0 }
         nava.recul = (min(nava.recul.0, 0.03), min(nava.recul.1, 0.03)); if tick % 10 < 5 { evenimente.append(.foc(tun: nava.tun)); nava.tun ^= 1 }
@@ -106,7 +107,7 @@ extension Lupta {
             case .gravitatie: if g.p.y > 192 { trageri[i].viu = false; vartej(g.p, g.dmg); continue }
             default: break
             }
-            g.p = g.p + g.v * dt; let p = g.p
+            g.p = g.p + g.v * dt; let p = g.p; if p.y > 110 { rareste(p, dt * 0.32 * clamp(g.dmg / (nava.damage * nava.putereArma), 0.4, 4)) }
             // rachetele ocolesc, bumerangul și sfera grea trec prin cristal; restul se reflectă
             if arma != .rachete, arma != .bumerang, arma != .gravitatie, let v = reflexie(p, g.v, 1) { g.v = v; g.reflectat = true }
             trageri[i] = g

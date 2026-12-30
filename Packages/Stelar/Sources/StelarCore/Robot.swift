@@ -45,7 +45,7 @@ public struct Robot: Sendable {
             var best = 1e18, bx = x0, x = Ecran.margine
             while x <= Ecran.w - Ecran.margine {
                 var c = pericol(l, x, x0) + abs(x - x0) * 0.012
-                var tinteste = 40.0; for e in l.inamici where e.expus && e.p.y > 80 { tinteste = min(tinteste, abs(e.p.x + (e.p.x - e.pp.x) * 18 - x) + (Ecran.h - e.p.y) * 0.03) }
+                var tinteste = 40.0; for e in l.inamici where e.expus && e.p.y > 80 { tinteste = min(tinteste, abs(e.p.x + (e.p.x - e.pp.x) * 18 - x) + (Ecran.h - e.p.y) * 0.03 + (e.ascuns ? 14 : 0)) }
                 if let b = l.boss, b.pas == .lupta { tinteste = min(tinteste, max(0, abs(b.p.x - x) - 20)); for i in b.piese.indices where b.piese[i] > 0 && !b.inSpate(i) { tinteste = min(tinteste, max(0, abs(b.poz(i).x - x) - 8)) } }
                 for q in l.prada where q.viu && q.p.y < 150 { tinteste = min(tinteste, abs(q.p.x - x) * 0.8 + (q.bonus == nil ? 4 : 0)) }
                 for k in l.cristale where k.viu && abs(k.p.x - x) < Cristal.w - 1 { tinteste += 22 }      // salvele trase drept în cristal pleacă în lături

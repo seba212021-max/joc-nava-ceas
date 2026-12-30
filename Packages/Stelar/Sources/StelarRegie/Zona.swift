@@ -5,7 +5,7 @@ struct Zona {
     /// Planeta: centrul x, y, raza și luminozitatea fundalului. Soarele: unghiul, înălțimea la început și la sfârșit.
     /// În celelalte lumi: fereastra din foaia de decor (x), viteza cu care curge, scara și luminozitatea; `aer` = ceața, `ton` = piatra și strălucirea cristalelor.
     var vedere, soare, aer, ton, ambient, culoare: F4
-    /// 0 = Orbita Albastră, 1 = Centura de Cristal, 2 = Forja Solară.
+    /// 0 = Orbita Albastră, 1 = Centura de Cristal, 2 = Forja Solară, 3 = Nebuloasa Vie.
     var lume = 0
     static let toate = [
         // ziua, deasupra oceanului
@@ -32,6 +32,14 @@ struct Zona {
         Zona(vedere: F4(640, 14, 1, 1), soare: F4(3.0, 0.32, 0.18, 0), aer: F4(0.95, 0.16, 0.20, 0.80), ton: F4(0.92, 0.82, 1.12, 0.88), ambient: F4(0.70, 0.46, 0.62, 1), culoare: F4(1.16, 0.80, 0.84, 0), lume: 2),
         // coroana stelei: aproape de foc, bucle luminoase și panourile unei sfere neterminate
         Zona(vedere: F4(896, 24, 1, 1), soare: F4(0.5, 0.40, 0.55, 0), aer: F4(1.10, 0.50, 0.12, 0.98), ton: F4(1.10, 1.02, 0.90, 0.92), ambient: F4(0.80, 0.62, 0.46, 1), culoare: F4(1.20, 0.98, 0.74, 0), lume: 2),
+        // Nebuloasa Vie: câmpul de spori, gaz violet moale și meduze care plutesc
+        Zona(vedere: F4(128, 13, 1, 1), soare: F4(2.2, 0.50, 0.35, 0), aer: F4(0.46, 0.22, 0.95, 1.0), ton: F4(1.0, 1.0, 1.08, 1.0), ambient: F4(0.60, 0.54, 0.86, 1), culoare: F4(0.94, 0.92, 1.10, 0), lume: 3),
+        // reciful de lanterne: turcoaz, corali cu vârfuri aprinse
+        Zona(vedere: F4(384, 18, 1, 1), soare: F4(1.0, 0.45, 0.60, 0), aer: F4(0.10, 0.52, 0.74, 0.95), ton: F4(0.92, 1.10, 1.08, 1.15), ambient: F4(0.46, 0.68, 0.78, 1), culoare: F4(0.88, 1.02, 1.04, 0), lume: 3),
+        // venele: tentacule uriașe, aer magenta închis
+        Zona(vedere: F4(640, 11, 1, 1), soare: F4(3.2, 0.38, 0.20, 0), aer: F4(0.66, 0.12, 0.62, 0.72), ton: F4(1.02, 0.86, 1.10, 0.95), ambient: F4(0.66, 0.44, 0.76, 1), culoare: F4(1.06, 0.84, 1.06, 0), lume: 3),
+        // inima: coaste și celule cu nucleu; pulsul se simte cel mai tare
+        Zona(vedere: F4(896, 20, 1, 1), soare: F4(0.6, 0.30, 0.50, 0), aer: F4(0.34, 0.30, 1.05, 1.35), ton: F4(1.05, 1.0, 1.12, 1.30), ambient: F4(0.56, 0.60, 0.94, 1), culoare: F4(0.92, 0.94, 1.20, 0), lume: 3),
     ]
     mutating func spre(_ v: Zona, _ k: Double) { guard v.lume == lume else { self = v; return }; let k = Float(k); vedere += (v.vedere - vedere) * k; soare += (v.soare - soare) * k; aer += (v.aer - aer) * k; ton += (v.ton - ton) * k; ambient += (v.ambient - ambient) * k; culoare += (v.culoare - culoare) * k }
 }

@@ -65,6 +65,16 @@ def forja_mediu(out):
     Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/forja_mediu.png")
 
 
+def nebula_mediu(out):
+    """Nebuloasa Vie în metal: gaz violet cu fibre turcoaz, un șir de lumini vii pe margine; soarele rămâne sus-stânga."""
+    n = 128; y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; y = -y; w = fbm((n, n), 3, 83, 5); f = fbm((n, n), 4, 84, 5, .55, True); d = step(-.4, .5, w + .4 * x - .2 * y)
+    col = np.ones((n, n, 3)) * np.array([.018, .012, .050]); col += d[..., None] * np.array([.34, .12, .78]) * (.35 + .8 * step(.2, .9, f))[..., None]; col += (step(.55, .97, f) * step(-.6, .6, .5 - y))[..., None] * np.array([.06, .80, .74]) * .9
+    def blob(cx, cy, sx, sy, a=0): c, s = np.cos(a), np.sin(a); u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c; return np.exp(-(u / sx) ** 2 - (v / sy) ** 2)
+    for k in range(7): a = -2.5 + k * .34; col += blob(.72 * np.cos(a), .72 * np.sin(a), .055, .055)[..., None] * (np.array([.3, 1.2, 1.05]) if k % 2 else np.array([.9, .5, 1.3]))
+    col += blob(-.42, .52, .12, .32, .7)[..., None] * np.array([1.25, 1.25, 1.45]) + blob(.15, .74, .5, .06, -.15)[..., None] * np.array([.42, .40, .95])
+    Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/nebula_mediu.png")
+
+
 def zgomot(out):
     n = 256; a = fbm((n, n), 4, 11, 6, .55); b = fbm((n, n), 4, 23, 5, .55, True); c = fbm((n, n), 16, 37, 4, .6); q = lambda v: (np.clip((v - np.quantile(v, .01)) / (np.quantile(v, .99) - np.quantile(v, .01)), 0, 1) * 255).astype(np.uint8)
     Image.fromarray(np.dstack([q(a), q(b), q(c)])).save(f"{out}/zgomot.png")
@@ -72,4 +82,4 @@ def zgomot(out):
 
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, forja_mediu, zgomot): f(o)
+    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, forja_mediu, nebula_mediu, zgomot): f(o)
