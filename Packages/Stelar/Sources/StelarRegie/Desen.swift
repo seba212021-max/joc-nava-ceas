@@ -32,11 +32,13 @@ public struct Tabel: Sendable {
     private struct F: Decodable { let pagini: [P], cadre: [String: [Double]], ancore: [String: Ancore]; struct P: Decodable { let n: String, w, h: Double; init(from d: Decoder) throws { var u = try d.unkeyedContainer(); n = try u.decode(String.self); w = try u.decode(Double.self); h = try u.decode(Double.self) } } }
     public init(_ d: Data) throws {
         let f = try JSONDecoder().decode(F.self, from: d); pagini = f.pagini.map { ($0.n, $0.w, $0.h) }
-        var c: [Cadru] = [], n: [String: Int] = [:]; for (k, v) in f.cadre.sorted(by: { $0.key < $1.key }) { n[k] = c.count; c.append(Cadru(pagina: Int(v[0]), x: v[1], y: v[2], w: v[3], h: v[4], ax: v[5], ay: v[6])) }
+        var c: [Cadru] = [], n: [String: Int] = [:]; // ordine firească: „foc_a.2” înaintea lui „foc_a.10”, altfel secvențele sar cadre
+        func cheie(_ k: String) -> (String, Int) { let p = k.split(separator: "."); return (String(p[0]), p.count > 1 ? Int(p[1])! : -1) }
+        for (k, v) in f.cadre.sorted(by: { cheie($0.key) < cheie($1.key) }) { n[k] = c.count; c.append(Cadru(pagina: Int(v[0]), x: v[1], y: v[2], w: v[3], h: v[4], ax: v[5], ay: v[6])) }
         cadre = c; nume = n; var a: [Ancore] = []; for o in 0..<Regie.trepte { for b in 0..<Regie.viraje { a.append(f.ancore["\(b),\(o)"]!) } }; ancore = a
     }
     public func unul(_ n: String) -> Int { guard let i = nume[n] else { fatalError("Lipsește cadrul \(n)") }; return i }
-    public func sir(_ n: String) -> [Int] { var r: [Int] = []; while let i = nume["\(n).\(r.count)"] { r.append(i) }; precondition(!r.isEmpty, "Lipsesc cadrele \(n)"); return r }
+    public func sir(_ n: String) -> [Int] { var r: [Int] = []; while let i = nume["\(n).\(r.count)"] { r.append(i) }; precondition(!r.isEmpty && r.last! - r[0] == r.count - 1, "Cadrele \(n) lipsesc sau nu sunt la rând"); return r }
 }
 /// Textul shaderelor, același pe ceas și în previzualizarea de pe Linux.
 public enum Shadere { public static func text(_ n: String) -> String { Bundle.module.url(forResource: n, withExtension: "fsh", subdirectory: "shadere").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" } }

@@ -95,7 +95,9 @@ def boss_corp(M, r, op):
 
 
 def boss_brat(M, r, s, rupt=False):
-    """Brațul-tun; `rupt` lasă ciotul ars."""
+    """Brațul-tun; `rupt` lasă ciotul ars. Grinda dinspre corp rămâne în ambele stări, deci ruperea nu mută nimic."""
+    plate("gr", [(-.88 * s, .20), (-.30 * s, .26), (-.30 * s, -.02), (-.88 * s, .02)], -.10, .03, M["graf"], r, bevel=.03, top=.92); plate("grl", [(-.80 * s, .125), (-.40 * s, .135), (-.40 * s, .095), (-.80 * s, .095)], .028, .045, M["roz"], r, bevel=.004)
+    tube("piston", [(-.24, .045), (.24, .045)], M["otel"], r, (-.58 * s, -.05, .02), axis="X", m=20)
     if rupt:
         plate("c", [(-.34 * s, .30), (-.02 * s, .34), (.10 * s, .10), (-.06 * s, -.02), (.02 * s, -.14), (-.34 * s, -.10)], -.10, .12, M["negru"], r, bevel=.03, top=.8); plate("j", [(-.10 * s, .16), (.03 * s, .12), (-.05 * s, .02)], .10, .13, M["roz2"], r, bevel=.004); return
     plate("c", [(-.34 * s, .36), (.10 * s, .62), (.32 * s, .46), (.36 * s, -.10), (.22 * s, -.44), (-.16 * s, -.44), (-.34 * s, -.12)], -.13, .15, M["graf"], r, bevel=.05, top=.90)
@@ -167,7 +169,7 @@ def job(name):
     if name == "boss":
         for k in range(8): J.append((f"straja.{k}", 92, 96, lambda k=k: boss_corp(mats(), empty("r"), k / 7)))
         for s, n in ((-1, "st"), (1, "dr")):
-            J.append((f"brat_{n}", 40, 68, lambda s=s: boss_brat(mats(), empty("r"), s))); J.append((f"ciot_{n}", 40, 36, lambda s=s: boss_brat(mats(), empty("r"), s, True)))
+            J.append((f"brat_{n}", 64, 68, lambda s=s: boss_brat(mats(), empty("r"), s))); J.append((f"ciot_{n}", 64, 36, lambda s=s: boss_brat(mats(), empty("r"), s, True)))
     if name == "decor":
         J.append(("satelit", 124, 60, lambda: satelit(empty("r")))); J.append(("statie", 224, 120, lambda: statie(empty("r"))))
         for k in range(8): J.append((f"ciob.{k}", 24, 24, lambda k=k: ciob(mats(), empty("r"), k)))
@@ -179,7 +181,7 @@ def job(name):
     return J
 
 
-SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "straja": 1.24, "brat": 1.25, "ciot": 1.25, "moneda": 1.0, "bonus": 1.0, "statie": 1.35}
+SCARA = {"roi": 1.14, "tunar": 1.2, "kamikaze": 1.15, "scutier": 1.15, "straja": 1.64, "brat": 1.6, "ciot": 1.6, "moneda": 1.0, "bonus": 1.0, "statie": 1.35}
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for g in sys.argv[2].split(","):

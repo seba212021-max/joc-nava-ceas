@@ -124,6 +124,7 @@ public final class Regie {
             else { jos.v -= 60; lumineaza(0.25); suna("gaura", 1, .ultimata) }
         case .ultimataFinal: if lupta.ult.id == "nova" { suna("nova_stop", 0.7) }
         case .implozie(let p):
+            gauraArata = Arc(hz: 5)   // gaura dispare în cadrul exploziei, fără rest
             pune(Efect(strat: .mijloc, mat: .fx, cadru: plasma[0], cate: plasma.count, p: p, rot: zar.range(0, 6), dur: 0.62, s0: 1.05, s1: 1.3)); pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.5, s0: 1.9, s1: 2.3, c: Self.f4(Self.violet))); pune(Efect(strat: .sus, cadru: unda, p: p, dur: 0.5, s0: 0.1, s1: 1.55, c: F4(0.8, 0.85, 1, 1)))
             scantei(p, 14, SIMD3(0.7, 0.75, 1), 280, 0.55); aprinde(p, Self.violet, 120, 4, 0.6); undaFundal(p, 16); lumineaza(0.7); loveste(0, 4); suna("implozie", 1, .ultimata)
         case .ultimataGata: inelClipa = 0; suna("ult_gata", 0.6, .moneda)

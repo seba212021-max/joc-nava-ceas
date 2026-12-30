@@ -4,7 +4,8 @@ import { createRequire } from 'module'; import fs from 'fs'; import path from 'p
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'Packages/Stelar/Sources'), arta = root + '/StelarJoc/Resources/Arta/', sh = root + '/StelarRegie/Resources/shadere/';
 const [bin, out, pas = '1'] = process.argv.slice(2), atlas = JSON.parse(fs.readFileSync(arta + 'atlas.json')), img = n => 'data:image/png;base64,' + fs.readFileSync(arta + n + '.png').toString('base64');
-const names = Object.keys(atlas.cadre).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+const cheie = k => { const [a, b = '-1'] = k.split('.'); return [a, +b] };
+const names = Object.keys(atlas.cadre).sort((a, b) => { const [p, i] = cheie(a), [q, j] = cheie(b); return p < q ? -1 : p > q ? 1 : i - j });
 const data = { cadre: names.map(n => atlas.cadre[n]), pagini: atlas.pagini, tex: Object.fromEntries(['nava', 'nava_h', 'inamici', 'inamici_h', 'fx', 'planeta', 'planeta_n', 'cer', 'mediu', 'zgomot'].map(n => [n, img(n)])), sh: Object.fromEntries(['corp', 'fundal', 'inel', 'scut', 'raza', 'gaura'].map(n => [n, fs.readFileSync(sh + n + '.fsh', 'utf8')])) };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('console', m => console.error(m.text())); p.on('pageerror', e => { console.error(e); process.exit(1) });
 await p.evaluate(async D => {

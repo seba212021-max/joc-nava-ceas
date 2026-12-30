@@ -63,7 +63,7 @@ extension Regie {
         coloane(kx, ky)
         for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = Curba.iesire(q.varsta / 0.12), r = q.greu ? 1.35 : 1; pun(.lumina, glontH, p.x + kx, p.y + ky, 0.78 * r * s, gri(0.75 + 0.15 * sin(ceas * 16 + p.x))) }
         for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = 0.5 + 0.5 * Curba.iesire(q.varsta / 0.10); pun(.fx, q.greu ? glontG : glont, p.x + kx, p.y + ky, s, gri(1)) }
-        hud(nx, ny)
+        hud(nx)
     }
 
     private func efecte(_ s: Efect.Strat, _ kx: Double, _ ky: Double, _ nx: Double, _ ny: Double) {
@@ -122,7 +122,7 @@ extension Regie {
 
     private func coloane(_ kx: Double, _ ky: Double) {
         for c in lupta.coloane where c.viu {
-            let u = c.t / c.anunt, sus = 152.0, bp = lupta.boss.map { $0.pozBrat(c.brat) + V2(0, -22) } ?? V2(c.x, 240)
+            let u = c.t / c.anunt, sus = 152.0, bp = lupta.boss.map { $0.pozBrat(c.brat) + V2(0, -15) } ?? V2(c.x, 240)
             if u < 1 {
                 // anunț: nod de energie, legătura cu brațul și culoarul care se umple
                 let k = Curba.lin(u), d = V2(c.x, sus) - bp; pun(.lumina, linie, (bp.x + c.x) / 2 + kx, (bp.y + sus) / 2 + ky, 0.28, d.length / 32, rot: atan2(-d.x, d.y), F4(1, 0.35, 0.5, 1) * Float(0.5 * k))
@@ -141,8 +141,8 @@ extension Regie {
         let intra = b.pas == .intra ? Curba.lin((b.t - 0.7) / 0.7) : 1.0, furie = b.faza == 1 ? 0.35 : 0
         for i in 0..<2 {
             let q = V2((i == 0 ? -1 : 1) * Boss.brat.x, Boss.brat.y), r = V2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot)) + p
-            if b.brate[i] > 0 { let inc = lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } ? 0.9 : 0; metal(.inamici, brat[i], V2(r.x, r.y + 5), rot: rot, albire: 0.5 * Curba.stingere(b.bratLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: V2(p.x * 0.001 - 0.1, 0)); if inc > 0 { pun(.lumina, haloMic, r.x, r.y - 22, 0.7, Self.f4(Self.roz)) } }
-            else { metal(.inamici, ciot[i], V2(r.x + (i == 0 ? 8 : -8), r.y + 8), rot: rot, emisie: 0.6 + 0.4 * sin(ceas * 11 + Double(i) * 2)) }
+            if b.brate[i] > 0 { let inc = lupta.coloane.contains { $0.viu && $0.brat == i && $0.t < $0.anunt } ? 0.9 : 0; metal(.inamici, brat[i], V2(r.x, r.y + 5), rot: rot, albire: 0.5 * Curba.stingere(b.bratLovit[i] / 0.10), emisie: (0.85 + inc) * intra, luciu: V2(p.x * 0.001 - 0.1, 0)); if inc > 0 { pun(.lumina, haloMic, r.x, r.y - 15, 0.8, Self.f4(Self.roz)) } }
+            else { metal(.inamici, ciot[i], V2(r.x, r.y + 9.4), rot: rot, emisie: 0.6 + 0.4 * sin(ceas * 11 + Double(i) * 2)) }
         }
         let foc = max(bossFoc.x, trage), k = Int((clamp(foc, 0, 1) * Double(straja.count - 1)).rounded())
         pun(.lumina, halo, p.x, p.y, 0.72 + 0.35 * foc, F4(1, 0.16, 0.34, 1) * Float((0.34 + 0.5 * foc + furie * 0.4) * intra))
@@ -152,14 +152,15 @@ extension Regie {
         if b.atac == "perdea", b.salva < 2 { let start = b.salva == 0 ? 0.0 : 1.35, u = (b.tAtac - start) / 0.9; if u > 0, u < 1, b.salva == 0 || b.tAtac > 1.35 { var x = 9.0; let gol = b.salva == 0 ? b.gol : clamp(b.gol + (b.gol > Ecran.w / 2 ? -1 : 1) * 58, 34, Ecran.w - 34); while x < Ecran.w { if abs(x - gol) > 27 { pun(.lumina, glontH, x + kx, 158 + sin(x * 0.05) * 5 + ky, 0.15 + 0.45 * Curba.lin(u), gri(0.35 + 0.6 * u)) }; x += 19 } } }
     }
 
-    private func hud(_ nx: Double, _ ny: Double) {
+    private func hud(_ nx: Double) {
         let l = lupta, a = Curba.lin(sosire * 1.4 - 0.4) * (1 - Curba.lin(plecare / 0.4)); guard a > 0.01 else { return }
-        for i in 0..<l.nava.viataMax { let plin = i < l.nava.viata; pun(.fx, plin ? viata : viataGol, 33 + Double(i) * 11.5, 13, 0.92, gri(plin ? 0.95 * a : 0.6 * a)) }
-        let p = 1 + 0.16 * Curba.stingere(baniPuls / 0.18); pun(.fx, ban, 174, 13, p * 0.9, gri(a)); numar(Int(baniAr.x.rounded()), 167, 13, 0.86, gri(0.95 * a))
+        // cifrele se dau la o parte când nava trece peste ele
+        let st = 0.30 + 0.70 * Curba.lin((nx - 62) / 26), dr = 0.30 + 0.70 * Curba.lin((152 - nx) / 26)
+        for i in 0..<l.nava.viataMax { let plin = i < l.nava.viata; pun(.fx, plin ? viata : viataGol, 33 + Double(i) * 11.5, 13, 0.92, gri((plin ? 0.95 : 0.6) * a * st)) }
+        let p = 1 + 0.16 * Curba.stingere(baniPuls / 0.18); pun(.fx, ban, 174, 13, p * 0.9, gri(a * dr)); numar(Int(baniAr.x.rounded()), 167, 13, 0.86, gri(0.95 * a * dr))
         if serieAr.x > 0.02 { let m = Int(l.multiplicator * 10), s = 0.80 + 0.10 * clamp(serieAr.x, 0, 1.3), q = F4(1, 0.86, 0.45, 1) * Float(a * min(1, serieAr.x)); numar(m % 10, 180, 27, s, q); pun(.fx, cV, 173.0, 27, s, q); numar(m / 10, 172.6, 27, s, q); pun(.fx, cX, 160, 27, s * 0.9, q) }
         pun(.fx, pauza, 23, 226, 0.9, gri(0.75 * a))
         if barAr.x > 0.02 { let w = 110.0 * barV.x, y = 232 + 14 * (1 - barAr.x); pun(.fx, bara, 104, y, 1, gri(barAr.x)); if w > 0.5 { pun(.fx, baraPlin, 104 - 55 + w / 2, y, w / 4, 1.12, gri(barAr.x)) } }
         for i in 0..<4 where l.bonusuri[i] > 0 { let u = min(1, l.bonusuri[i] / 0.4), k = l.bonusuri[..<i].filter { $0 > 0 }.count; metal(.inamici, bonus[i], V2(18, 44 + Double(k) * 17), 0.52 * Curba.iesire(u), emisie: l.bonusuri[i] < 1.5 ? 0.6 + 0.5 * sin(ceas * 14) : 1.1, lum: 1.2, alfa: a) }
-        _ = nx; _ = ny
     }
 }
