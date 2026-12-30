@@ -48,9 +48,10 @@ public struct Robot: Sendable {
             }
             tinta = bx + zar.range(-tremur, tremur)
             if l.ultimataGata, l.faza == .lupta {
-                var n = 0; for e in l.inamici where e.expus && e.p.y > 90 { if l.ult.id == "nova" ? abs(e.p.x - x0) < 34 : true { n += 1 } }
-                let b = l.boss.map { $0.pas == .lupta && (l.ult.id != "nova" || abs($0.p.x - x0) < 40) } ?? false
-                tap = (n >= (l.ult.id == "nova" ? 2 : 5) || b) && zar.unit() < (fel == .incepator ? 0.05 : 0.2)
+                let col = l.fel == .nova || l.fel == .lancea; var n = 0, g = 0; for e in l.inamici where e.expus && e.p.y > 90 { if !col || abs(e.p.x - x0) < 34 { n += 1 } }; for q in l.gloante where q.viu && (q.p - V2(x0, Ecran.navaY)).length < 80 { g += 1 }
+                let b = l.boss.map { $0.pas == .lupta && (!col || abs($0.p.x - x0) < 40) } ?? false
+                let vrea = switch l.fel { case .puls: g >= 2; case .fenix: false; case .lancea, .supernova: l.nivel.boss == nil ? n >= (col ? 2 : 7) : b; case .timp: g >= 2 || n >= 7; default: n >= (col ? 2 : 5) || b }
+                tap = vrea && zar.unit() < (fel == .incepator ? 0.05 : 0.2)
             }
         }
         // mâna accelerează și frânează; nu sare

@@ -31,7 +31,7 @@ public struct Inamic: Sendable {
 }
 public struct Glont: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, razant = false, greu = false
     /// Doar la proiectilele navei: forța, ținta rachetei, cine a fost deja lovit (bitul 63 = bossul), întoarcerea bumerangului.
-    public var dmg = 1.0, tinta = -1, lovite: UInt64 = 0, intors = false
+    public var fel = Arma.impuls, dmg = 1.0, tinta = -1, lovite: UInt64 = 0, intors = false
 }
 public struct Prada: Sendable { public var viu = false, p = V2.zero, v = V2.zero, varsta = 0.0, valoare = 0; public var bonus: Bonus? }
 public enum Bonus: Int, CaseIterable, Codable, Sendable { case rapid, dubla, scut, magnet }
@@ -44,13 +44,13 @@ public enum Ev: Sendable, Equatable {
     case ultimata, ultimataDescarcare, ultimataFinal, ultimataGata, preaDevreme
     case moneda(V2), bonus(Bonus), val(Int)
     case bossIntra, bossPregateste(String), bossRaza(Double), bossFaza(Int), piesaRupta(V2, Int), bossDistrus(V2)
-    case arc(V2, V2), pocnet(V2), vartej(V2)
+    case arc(V2, V2), pocnet(V2), vartej(V2), rachetaUlt, meteor(V2), sters(V2)
     case implozie(V2), victorie, infrangere
 }
 
 public struct UltimataActiva: Sendable {
     public enum Pas: Sendable { case liber, aduna, pauza, descarca, stinge }
-    public var pas = Pas.liber, t = 0.0, tinta = V2(Ecran.w / 2, 160), incarcare = 0.0, folosiri = 0
+    public var pas = Pas.liber, t = 0.0, tinta = V2(Ecran.w / 2, 160), incarcare = 0.0, folosiri = 0, numar = 0, racire = 0.0
     public static let aduna = 0.15, pauza = 0.06, stinge = 0.35
     public var activa: Bool { pas != .liber }
 }
@@ -64,15 +64,15 @@ public struct Rezultat: Codable, Equatable, Sendable { public var victorie = fal
 /// Ce aduce jucătorul în luptă.
 public struct Echipare: Codable, Equatable, Sendable {
     public var nava = "scanteia", arma = "impuls", ultimata = "nova"
-    public var damage = 0, atac = 0, viata = 0, magnet = 0
+    public var damage = 0, atac = 0, viata = 0, magnet = 0, armaTreapta = 0, ultimataTreapta = 0
     public init(nava: String = "scanteia", arma: String = "impuls", ultimata: String = "nova") { self.nava = nava; self.arma = arma; self.ultimata = ultimata }
 }
 
 /// O luptă întreagă, cu pas fix de 60 Hz. Nu știe nimic despre ecran, sunet sau ceas.
 public struct Lupta: Sendable {
     public static let dt = 1.0 / 60
-    public static let maxInamici = 36, maxGloante = 30, maxTrageri = 40, maxPrada = 26, maxColoane = 2
-    public let nivel: Nivel, echipare: Echipare, cat: Catalog, ult: TipUltimata, arma: Arma
+    public static let maxInamici = 36, maxGloante = 30, maxTrageri = 60, maxPrada = 26, maxColoane = 2
+    public let nivel: Nivel, echipare: Echipare, cat: Catalog, ult: TipUltimata, arma: Arma, fel: Ult
     public private(set) var faza = Faza.intrare
     public var nava = Nava()
     public var inamici = ContiguousArray(repeating: Inamic(), count: maxInamici)
@@ -80,7 +80,7 @@ public struct Lupta: Sendable {
     public var trageri = ContiguousArray(repeating: Glont(), count: maxTrageri)
     public var prada = ContiguousArray(repeating: Prada(), count: maxPrada)
     public var coloane = ContiguousArray(repeating: Coloana(), count: maxColoane)
-    public var laser = Laser(), vartejuri = [Vartej(), Vartej()]
+    public var laser = Laser(), vartejuri = [Vartej(), Vartej()], meteori = ContiguousArray(repeating: Meteor(), count: 6)
     public var boss: Boss?
     public var ultimata = UltimataActiva()
     public var evenimente = ContiguousArray<Ev>()
@@ -96,14 +96,13 @@ public struct Lupta: Sendable {
     var monedaMinima: Int { max(1, Int((recompensa * 0.65 / 18).rounded())) }
 
     public init(nivel n: Int, echipare: Echipare = Echipare(), cat: Catalog = .comun, seed: UInt64? = nil, reluat: Bool = false) {
-        nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); arma = Arma(rawValue: echipare.arma) ?? .impuls; zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
+        nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); arma = Arma(rawValue: echipare.arma) ?? .impuls; fel = Ult(rawValue: cat.ultimata(echipare.ultimata).id) ?? .nova; zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
         let s = cat.nava(echipare.nava), e = Economie.self
         nava.damage = s.damage * e.efect(echipare.damage, .damage); nava.pauzaFoc = max(0.05, 0.115 / (s.atac * e.efect(echipare.atac, .atac)))
         nava.viataMax = s.viata + e.vieti(echipare.viata); nava.viata = nava.viataMax
-        ultimata.folosiri = ult.folosiri ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55
         recompensa = e.recompensa(nivel: n) * (reluat ? e.reluare : 1)
         greutateTotala = max(1, nivel.valuri.reduce(0) { $0 + Double($1.nr) * cat.inamici[cat.tip($1.tip)].greutate } + (nivel.boss != nil ? 14 : 0))
-        evenimente.reserveCapacity(64)
+        ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64)
     }
 
     // MARK: comenzi
@@ -114,18 +113,7 @@ public struct Lupta: Sendable {
         guard faza == .lupta || faza == .intrare, !ultimata.activa else { return }
         if faza == .lupta, ultimataGata { porneste(); return }
         tapVechi = timp
-        if faza == .lupta, (ult.reincarcare.map { (1 - ultimata.incarcare) * $0 } ?? 9) > 0.3 { tapVechi = -1; evenimente.append(.preaDevreme) }
-    }
-    public var ultimataGata: Bool { !ultimata.activa && ultimata.incarcare >= 1 && (ult.folosiri == nil || ultimata.folosiri > 0) }
-    private mutating func porneste() {
-        tapVechi = -1; ultimata.pas = .aduna; ultimata.t = 0; evenimente.append(.ultimata)
-        if ult.folosiri != nil { ultimata.folosiri -= 1 } else { ultimata.incarcare = 0 }
-        if ult.id == "singularitate" {
-            // se deschide unde sunt cei mai mulți
-            var c = V2.zero, n = 0.0; for e in inamici where e.expus && e.p.y > 100 { c = c + e.p; n += 1 }
-            if let b = boss, n == 0 { c = b.p; n = 1 }
-            ultimata.tinta = n > 0 ? V2(clamp(c.x / n, 55, Ecran.w - 55), clamp(c.y / n, 135, 190)) : V2(Ecran.w / 2, 165)
-        }
+        if faza == .lupta, (reincarcare.map { (1 - ultimata.incarcare) * $0 } ?? 9) > 0.3 { tapVechi = -1; evenimente.append(.preaDevreme) }
     }
     public var multiplicator: Double { min(3, 1 + Double(serie) * 0.03) }
     public var fractieBoss: Double { boss.map { max(0, $0.viata / $0.viataMax) } ?? 0 }
@@ -145,13 +133,13 @@ public struct Lupta: Sendable {
         case .intrare: if timp > 0.85 { faza = .lupta }
         case .lupta:
             if !nava.scut { nava.scutReface += dt; if nava.scutReface > 9 { nava.scut = true; evenimente.append(.scutRefacut) } }
-            if let r = ult.reincarcare, !ultimata.activa, ultimata.incarcare < 1 { incarca(dt / r) } else if ult.reincarcare == nil, !ultimata.activa, ultimata.incarcare < 1 { incarca(dt / 1.5) }
+            if let r = reincarcare, !ultimata.activa, ultimata.incarcare < 1 { incarca(dt / r) } else if ult.reincarcare == nil, !ultimata.activa, ultimata.incarcare < 1 { incarca(dt / 1.5) }
             if tapVechi >= 0 { if ultimataGata { porneste() } else if timp - tapVechi > 0.32 { tapVechi = -1 } }
-            foc(dt); valuri(dt); deLaBonus += dt
+            foc(dt); valuri(dt * ritmInamici); deLaBonus += dt
         case .victorie: sfarsit += dt
         case .infrangere: sfarsit += dt
         }
-        pasUltimata(dt); pasInamici(dt); if boss != nil { pasBoss(dt) }; pasGloante(dt); pasPrada(dt)
+        pasUltimata(dt); let di = dt * ritmInamici; pasInamici(di); if boss != nil { pasBoss(di) }; pasTrageri(dt); pasGloante(di); pasPrada(dt)
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
@@ -327,11 +315,10 @@ public struct Lupta: Sendable {
         let scut = nava.scut; nava.scutReface = 0; nava.invulnerabil = 1.2; serie = 0; lovituri += 1; inghet = max(inghet, 3)
         if scut { nava.scut = false } else { nava.viata -= 1 }
         evenimente.append(.navaLovita(at, scut: scut))
-        if nava.viata <= 0 { evenimente.append(.navaDistrusa); let bani = monede; incheie(false); monede = max(bani, Int(recompensa * 0.1)) }
+        if nava.viata <= 0 { if renaste() { return }; evenimente.append(.navaDistrusa); let bani = monede; incheie(false); monede = max(bani, Int(recompensa * 0.1)) }
     }
 
     private mutating func pasGloante(_ dt: Double) {
-        pasTrageri(dt)
         let c = V2(nava.x, Ecran.navaY + 1), raza = ultimata.pas == .descarca && ult.id == "nova"
         for i in gloante.indices where gloante[i].viu {
             gloante[i].varsta += dt; gloante[i].p = gloante[i].p + gloante[i].v * dt; let p = gloante[i].p
@@ -362,31 +349,6 @@ public struct Lupta: Sendable {
         }
     }
     private mutating func ia(_ b: Bonus) { if b == .scut { nava.scut = true; nava.scutReface = 0 } else { bonusuri[b.rawValue] = b == .magnet ? 10 : 6.5 }; evenimente.append(.bonus(b)) }
-
-    // MARK: ultimata
-    private mutating func pasUltimata(_ dt: Double) {
-        guard ultimata.activa else { return }; ultimata.t += dt; let t = ultimata.t
-        switch ultimata.pas {
-        case .aduna: if t >= UltimataActiva.aduna { ultimata.pas = .pauza; ultimata.t = 0; inghet = max(inghet, 4) }
-        case .pauza: if t >= UltimataActiva.pauza { ultimata.pas = .descarca; ultimata.t = 0; evenimente.append(.ultimataDescarcare); if ult.id == "nova" { for i in gloante.indices where gloante[i].viu && (gloante[i].p - V2(nava.x, Ecran.navaY)).length < 58 { gloante[i].viu = false } } }
-        case .descarca:
-            if ult.id == "nova" {
-                if tick % 4 == 0 {
-                    let dmg = nava.damage * 2.9
-                    for i in inamici.indices where inamici[i].expus && abs(inamici[i].p.x - nava.x) < 17 + cat.inamici[inamici[i].tip].raza && inamici[i].p.y > Ecran.navaY { raneste(i, dmg, inamici[i].p) }
-                    if let b = boss, let at = b.raza(nava.x, 17) { ranesteBoss(dmg * 0.8, at) }
-                }
-                if t >= 2 { ultimata.pas = .stinge; ultimata.t = 0; evenimente.append(.ultimataFinal) }
-            } else if t >= 1.75 {
-                ultimata.pas = .stinge; ultimata.t = 0; inghet = max(inghet, 4); evenimente.append(.implozie(ultimata.tinta)); evenimente.append(.ultimataFinal)
-                for i in inamici.indices where inamici[i].expus && (inamici[i].p - ultimata.tinta).length < 80 { inamici[i].scut = 0; raneste(i, nava.damage * 26, inamici[i].p) }
-                if let b = boss, (b.p - ultimata.tinta).length < 120 { ranesteBoss(nava.damage * 52, b.p) }
-                for i in gloante.indices where (gloante[i].p - ultimata.tinta).length < 100 { gloante[i].viu = false }
-            }
-        case .stinge: if t >= UltimataActiva.stinge { ultimata.pas = .liber; if ult.reincarcare == nil { ultimata.incarcare = 0 } }
-        case .liber: break
-        }
-    }
 }
 
 // Folosite doar de verificările cadru cu cadru.

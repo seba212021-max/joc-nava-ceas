@@ -63,6 +63,19 @@ def fulger(out, N=6):
         save(out, f"fulger.{k}", rgb)
 
 
+def meteor(out):
+    # piatră cu fețe tăiate, încinsă la margini
+    n = 40; x, y = radial(n); r = np.hypot(x, y); q = fbm((40, 40), 3, 611, 3); an = np.arctan2(y, x); R = .62 + .10 * np.cos(an * 3 + 1) + .07 * np.cos(an * 5) + .05 * q; m = 1 - step(R - .06, R + .02, r); h = gaussian_filter(np.sqrt(np.clip(1 - (r / .72) ** 2, 0, 1)) + .22 * fbm((40, 40), 6, 612, 3), .7); gy, gx = np.gradient(h); lam = np.clip(.35 + 6 * (gx * .5 + gy * .6), .05, 1.2)
+    crap = np.clip(1 - np.abs(fbm((40, 40), 4, 613, 3)) * 7, 0, 1) ** 2; rgb = col(m * lam, "#6d7f9c") + col(m * crap * .9, "#8fdcff") + col(m * np.clip((r / R) ** 6, 0, 1) * .8, "#4aa8ff"); save(out, "meteor", rgb, np.clip(m + gaussian_filter(m, 1) * .3, 0, 1))
+
+
+def holo(out, sursa):
+    # nava de lumină: conturul și liniile navei adevărate, fără metal
+    c = np.load(f"{sursa}/nava/corp_10_0.npz")["c"].astype(float) / 255; a = c[..., 3]; l = c[..., :3].mean(-1) * a; ed = np.clip(a - gaussian_filter(a, 1.4), 0, 1) * 2.4 + np.hypot(*np.gradient(gaussian_filter(l, .7))) * 2.2; H = a.shape[0]; lin_ = .75 + .25 * np.sin(np.arange(H) * np.pi / 2)[:, None]
+    save(out, "holo", col(np.clip((ed + l * .55 + a * .10) * lin_, 0, 1), "#ffffff"))
+
+
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    for f in (evantai, racheta, plasma, bumerang, gravitatie, fulger): f(o)
+    for f in (evantai, racheta, plasma, bumerang, gravitatie, fulger, meteor): f(o)
+    if len(sys.argv) > 2: holo(o, sys.argv[2])

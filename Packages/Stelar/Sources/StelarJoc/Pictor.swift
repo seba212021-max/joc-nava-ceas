@@ -54,7 +54,7 @@ import StelarRegie
 /// Scena: pune pe ecran lista făcută de `Regie`, cu un număr fix de noduri. Nu hotărăște nimic.
 @MainActor public final class Pictor: SKScene {
     /// Câte noduri are fiecare material; mai mult decât cer cele mai grele lupte jucate de robot („stelar-tool noduri”).
-    static let marimi: [(Mat, Int)] = [(.nava, 4), (.inamici, 84), (.fx, 56), (.lumina, 148), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
+    static let marimi: [(Mat, Int)] = [(.nava, 4), (.inamici, 84), (.fx, 72), (.lumina, 184), (.inel, 1), (.scut, 12), (.raza, 4), (.gaura, 1)]
     private final class Grup {
         var noduri: [SKSpriteNode] = [], cadru: [Int] = [], c: [F4] = [], a: [[F4]] = [], n = 0, vechi = 0; let metal, atribute: Bool
         init(_ m: Mat) { metal = m == .nava || m == .inamici; atribute = m != .fx && m != .lumina }

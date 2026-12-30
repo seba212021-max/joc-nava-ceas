@@ -5,10 +5,10 @@ public enum Arma: String, CaseIterable, Sendable {
     case impuls, evantai, laser, rachete, plasma, arc, bumerang, gravitatie
     /// Pauza dintre salve față de impuls și damage-ul unui proiectil.
     var ritm: Double { switch self { case .impuls: 1; case .evantai: 1.5; case .laser: 0; case .rachete: 3.8; case .plasma: 5.6; case .arc: 2.6; case .bumerang: 5; case .gravitatie: 9.5 } }
-    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.72; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9 } }
+    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.8; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9 } }
     var viteza: Double { switch self { case .evantai: 400; case .rachete: 150; case .plasma: 215; case .bumerang: 330; case .gravitatie: 190; default: 430 } }
     /// Cât este de lat proiectilul, peste raza inamicului.
-    var raza: Double { switch self { case .plasma: 7; case .bumerang: 7; case .gravitatie: 5; case .rachete: 2.5; default: 1.5 } }
+    var raza: Double { switch self { case .plasma: 7; case .bumerang: 8; case .gravitatie: 5; case .rachete: 2.5; default: 1.5 } }
 }
 /// Raza laserului: până unde ajunge și cât s-a încălzit pe aceeași țintă, 0…1.
 public struct Laser: Sendable { public var activ = false, y = Ecran.h, caldura = 0.0, tinta = -1, sclipire = 9.0 }
@@ -18,21 +18,21 @@ public struct Vartej: Sendable { public var viu = false, p = V2.zero, t = 0.0; p
 extension Lupta {
     /// Vârful tunului `k`: -1 stânga, 1 dreapta.
     func gura(_ k: Double) -> V2 { V2(nava.x + k * 14.7 * Ecran.scaraNava, Ecran.navaY + 23 * Ecran.scaraNava) }
-    private mutating func pune(_ g: Glont) { for i in trageri.indices where !trageri[i].viu { trageri[i] = g; return } }
+    mutating func pune(_ g: Glont) { for i in trageri.indices where !trageri[i].viu { trageri[i] = g; return } }
 
     mutating func foc(_ dt: Double) {
-        let oprit = ultimata.pas == .aduna || ultimata.pas == .pauza || (ult.id == "nova" && ultimata.pas == .descarca)
+        let oprit = ultimata.pas == .aduna || ultimata.pas == .pauza || (fel.opresteTirul && ultimata.pas == .descarca)
         if arma == .laser { pasLaser(dt, !oprit); return }
         nava.racire -= dt; guard nava.racire <= 0, !oprit else { return }
         nava.racire += nava.pauzaFoc * arma.ritm * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); if nava.racire < -0.05 { nava.racire = 0 }
         let s = nava.tun == 0 ? -1.0 : 1.0, dubla = bonusuri[Bonus.dubla.rawValue] > 0, d = nava.damage * arma.dmg * nava.putereArma, c = V2(nava.x, Ecran.navaY + 30 * Ecran.scaraNava)
         var amandoua = dubla
         switch arma {
-        case .impuls: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: gura(k), v: V2(0, arma.viteza), dmg: d)) }
-        case .evantai: amandoua = true; for k in dubla ? [-2.0, -1, 0, 1, 2] : [-1.0, 0, 1] { let a = k * (dubla ? 0.17 : 0.24); pune(Glont(viu: true, p: V2(nava.x + k * 4, c.y - abs(k) * 2), v: V2(sin(a), cos(a)) * arma.viteza, dmg: d)) }
-        case .rachete: amandoua = true; for k in dubla ? [-1.0, 1, -1.6, 1.6] : [-1.0, 1] { let t = tintaLibera(gura(k)); pune(Glont(viu: true, p: gura(k), v: V2(k * 70, 70), dmg: d, tinta: t)) }
-        case .plasma, .gravitatie: amandoua = true; pune(Glont(viu: true, p: c, v: V2(0, arma.viteza), dmg: dubla ? d * 1.7 : d))
-        case .bumerang: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: gura(k), v: V2(k * 60, arma.viteza), dmg: d)) }
+        case .impuls: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: gura(k), v: V2(0, arma.viteza), fel: arma, dmg: d)) }
+        case .evantai: amandoua = true; for k in dubla ? [-2.0, -1, 0, 1, 2] : [-1.0, 0, 1] { let a = k * (dubla ? 0.17 : 0.24); pune(Glont(viu: true, p: V2(nava.x + k * 4, c.y - abs(k) * 2), v: V2(sin(a), cos(a)) * arma.viteza, fel: arma, dmg: d)) }
+        case .rachete: amandoua = true; for k in dubla ? [-1.0, 1, -1.6, 1.6] : [-1.0, 1] { let t = tintaLibera(gura(k)); pune(Glont(viu: true, p: gura(k), v: V2(k * 70, 70), fel: arma, dmg: d, tinta: t)) }
+        case .plasma, .gravitatie: amandoua = true; pune(Glont(viu: true, p: c, v: V2(0, arma.viteza), fel: arma, dmg: dubla ? d * 1.7 : d))
+        case .bumerang: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: gura(k), v: V2(k * 22, arma.viteza), fel: arma, dmg: d)) }
         case .arc: descarcare(dubla ? d * 1.7 : d, din: gura(s))
         case .laser: break
         }
@@ -41,12 +41,12 @@ extension Lupta {
     }
 
     /// Cea mai apropiată țintă; rachetele aceleiași salve își împart țintele. 100 = boss, -1 = nimic.
-    private func tintaLibera(_ p: V2) -> Int {
+    func tintaLibera(_ p: V2) -> Int {
         var best = 1e9, k = -1
         for i in inamici.indices where inamici[i].expus && inamici[i].p.y > Ecran.navaY + 12 { var d = (inamici[i].p - p).length; for g in trageri where g.viu && g.tinta == i { d += 45 }; if d < best { best = d; k = i } }
         return k < 0 && boss?.pas == .lupta ? 100 : k
     }
-    private func pozTinta(_ k: Int) -> V2? { k == 100 ? (boss?.pas == .lupta ? boss!.p : nil) : k >= 0 && inamici[k].expus ? inamici[k].p : nil }
+    func pozTinta(_ k: Int) -> V2? { k == 100 ? (boss?.pas == .lupta ? boss!.p : nil) : k >= 0 && inamici[k].expus ? inamici[k].p : nil }
 
     /// Arcul electric: lovește pe loc cel mai apropiat inamic din fața navei, apoi sare la vecini.
     private mutating func descarcare(_ d: Double, din p0: V2) {
@@ -78,9 +78,8 @@ extension Lupta {
 
     /// Zborul și loviturile proiectilelor navei.
     mutating func pasTrageri(_ dt: Double) {
-        let trece = arma == .plasma || arma == .bumerang, larg = arma.raza
         for i in trageri.indices where trageri[i].viu {
-            trageri[i].varsta += dt; var g = trageri[i]
+            trageri[i].varsta += dt; var g = trageri[i]; let arma = g.fel, trece = arma == .plasma || arma == .bumerang, larg = arma.raza
             switch arma {
             case .rachete:
                 if pozTinta(g.tinta) == nil { g.tinta = tintaLibera(g.p) }

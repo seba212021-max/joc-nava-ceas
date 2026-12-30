@@ -25,7 +25,7 @@ import StelarRegie
         guard m > 0, let b = AVAudioPCMBuffer(pcmFormat: a.format, frameCapacity: AVAudioFrameCount(m)), let d = b.floatChannelData?[0] else { return a }
         b.frameLength = AVAudioFrameCount(m); for i in 0..<m { let x = Double(i) * r, j = Int(x), f = Float(x - Double(j)); d[i] = s[j] * (1 - f) + s[min(j + 1, Int(a.frameLength) - 1)] * f }; pietre[id] = b; return b
     }
-    func pregateste() { for (n, T) in Self.dese { for k in T { _ = ton(n, k) } }; for n in ["scut", "lovitura", "explozie_mare", "ult_aduna", "nova", "nova_stop", "gaura", "implozie", "ult_gata", "nu", "bonus", "val", "vartej"] + Self.muzici { _ = ia(n) } }
+    func pregateste() { for (n, T) in Self.dese { for k in T { _ = ton(n, k) } }; for n in ["scut", "lovitura", "explozie_mare", "ult_aduna", "nova", "nova_stop", "gaura", "implozie", "ult_gata", "nu", "bonus", "val", "vartej", "salva", "puls", "timp", "dublura", "meteori", "lancea", "fenix", "supernova"] + Self.muzici { _ = ia(n) } }
     func porneste() {
         guard !merge, efecte || muzica, let p = ia("tir") else { return }
         if !legat {

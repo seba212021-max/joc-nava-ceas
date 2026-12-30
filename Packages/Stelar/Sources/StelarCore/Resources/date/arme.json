@@ -11,48 +11,48 @@
   "nume": "Evantai",
   "descriere": "acoperă lateralele",
   "pret": 1200,
-  "gata": false
+  "gata": true
  },
  {
   "id": "laser",
   "nume": "Laser continuu",
   "descriere": "crește cât stă pe țintă",
   "pret": 4000,
-  "gata": false
+  "gata": true
  },
  {
   "id": "rachete",
   "nume": "Rachete ghidate",
   "descriere": "găsesc singure ținta",
   "pret": 11000,
-  "gata": false
+  "gata": true
  },
  {
   "id": "plasma",
   "nume": "Plasmă grea",
   "descriere": "trece prin inamici",
   "pret": 25000,
-  "gata": false
+  "gata": true
  },
  {
   "id": "arc",
   "nume": "Arc electric",
   "descriere": "sare între inamici apropiați",
   "pret": 47000,
-  "gata": false
+  "gata": true
  },
  {
   "id": "bumerang",
   "nume": "Bumerang",
   "descriere": "lovește și la întoarcere",
   "pret": 80000,
-  "gata": false
+  "gata": true
  },
  {
   "id": "gravitatie",
   "nume": "Tun gravitațional",
   "descriere": "adună inamicii",
   "pret": 120000,
-  "gata": false
+  "gata": true
  }
 ]

@@ -69,14 +69,15 @@ extension Regie {
     }
 
     private func efecte(_ s: Efect.Strat, _ kx: Double, _ ky: Double, _ nx: Double, _ ny: Double) {
-        for e in fx where e.viu && e.strat == s {
+        // pe rând: resturi, foc, lumini; altfel fiecare schimb de material ar fi încă o desenare
+        for grup in 0..<3 { for e in fx where e.viu && e.strat == s && (e.mat == .inamici ? 0 : e.mat == .fx || e.stins ? 1 : 2) == grup {
             let u = e.t / e.dur, k = Curba.iesire(u), sc = mix(e.s0, e.s1, k) * (e.laTras ? marime : 1); var p = e.p
             if e.laTras { if e.cadru == scanteie { p = e.p + (e.tras - e.p) * Curba.intrare(u) * 0.95 }; p = p * marime + V2(nx, ny) } else { p = p + V2(kx, ky) }
             if e.stins { pun(.fx, e.cadru, p.x, p.y, sc, sc, rot: e.rot, e.c * Float(e.alfa * Curba.varf(u, 0.25))) }
             else if e.mat == .fx { pun(.fx, e.cadru + min(e.cate - 1, Int(u * Double(e.cate))), p.x, p.y, sc, sc, rot: e.rot, e.c) }
             else if e.mat == .inamici { metal(.inamici, e.cadru, p, sc, rot: e.rot, emisie: 1, lum: 1, alfa: 1 - Curba.lin((u - 0.6) / 0.4)) }
             else { let a = e.varf > 0 ? Curba.varf(u, e.varf) : Curba.stingere(u); pun(.lumina, e.cadru, p.x, p.y, sc * e.sx, sc * e.sy, rot: e.rot, e.c * Float(a * e.alfa)) }
-        }
+        } }
     }
 
     private func nava(_ p: V2, _ an: Tabel.Ancore, _ idx: Int, _ foc: Double) {
@@ -114,6 +115,8 @@ extension Regie {
             let p = poz(e), d = l.cat.inamici[e.tip], c = chip[i], sir = d.id == "roi" ? roi : d.id == "tunar" ? tunar : d.id == "kamikaze" ? kami : scutier, m = sir.count - 1, k = Int(((clamp(c.bank.x, -1, 1) * 0.5 + 0.5) * Double(m)).rounded())
             metal(.inamici, sir[k], p, Ecran.scaraInamic, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: 0.9 + 0.12 * sin(ceas * 3 + e.faza) + 0.9 * c.foc.x, luciu: V2((p.x - 104) * 0.0012, 0))
         }
+        // gerul lui Timp Rece se așază pe fiecare inamic
+        if ger.x > 0.02 { for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 { let p = poz(e); pun(.lumina, haloMic, p.x, p.y, 0.92 + 0.06 * sin(ceas * 5 + Double(i)), F4(0.35, 0.75, 1, 1) * Float(0.62 * ger.x)) } }
         for (i, e) in l.inamici.enumerated() where e.viu && e.asteapta <= 0 {
             let p = poz(e), c = chip[i], f = l.cat.inamici[e.tip].fel
             if e.scut > 0 { var d = Desen(); d.mat = .scut; d.x = p.x; d.y = p.y - 1; d.sx = 48 * Ecran.scaraInamic; d.sy = 44 * Ecran.scaraInamic; d.p = F4(0, -0.6, Float(min(1, e.scutLovit / 0.4)), 0.72); d.q = F4(1, 0.22, 0.42, Float(0.55 + 0.45 * e.scut / e.scutMax)); desene.append(d) }

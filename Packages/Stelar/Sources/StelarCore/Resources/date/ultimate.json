@@ -17,7 +17,7 @@
   "folosiri": null,
   "pret": 1000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "puls",
@@ -27,7 +27,7 @@
   "folosiri": null,
   "pret": 3000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "timp",
@@ -37,7 +37,7 @@
   "folosiri": null,
   "pret": 7500,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "dublura",
@@ -47,7 +47,7 @@
   "folosiri": null,
   "pret": 16000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "singularitate",
@@ -67,7 +67,7 @@
   "folosiri": 3,
   "pret": 50000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "lancea",
@@ -77,7 +77,7 @@
   "folosiri": 2,
   "pret": 75000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "fenix",
@@ -87,7 +87,7 @@
   "folosiri": 1,
   "pret": 105000,
   "nivel": null,
-  "gata": false
+  "gata": true
  },
  {
   "id": "supernova",
@@ -97,6 +97,6 @@
   "folosiri": 1,
   "pret": 0,
   "nivel": 400,
-  "gata": false
+  "gata": true
  }
 ]

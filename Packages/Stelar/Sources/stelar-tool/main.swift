@@ -16,6 +16,10 @@ case "arme":
     // stelar-tool arme [partide]: aceeași navă, fiecare armă; robotul mediu
     let n = UInt64(a.count > 1 ? Int(a[1]) ?? 20 : 20); print("armă         " + Catalog.comun.niveluri.map { "nivel \($0.nr)      " }.joined())
     for w in Arma.allCases { var s = w.rawValue.padding(toLength: 11, withPad: " ", startingAt: 0); for v in Catalog.comun.niveluri { var ok = 0, t = 0.0; for k in 0..<n { let r = Robot.joaca(nivel: v.nr, .mediu, seed: k + 1, echipare: Echipare(arma: w.rawValue)); ok += r.victorie ? 1 : 0; t += r.timp }; s += String(format: "%4.0f%% %4.0f s ", 100 * Double(ok) / Double(n), t / Double(n)) }; print(s) }
+case "ultimate":
+    // stelar-tool ultimate [partide]: aceeași navă și armă, fiecare ultimată; robotul începător și cel mediu
+    let n = UInt64(a.count > 1 ? Int(a[1]) ?? 20 : 20); print("ultimată        nivel 3 înc.   nivel 3 med.   nivel 5 înc.   nivel 5 med.")
+    for w in Ult.allCases { var s = w.rawValue.padding(toLength: 14, withPad: " ", startingAt: 0); for v in [3, 5] { for f in [Robot.Fel.incepator, .mediu] { var ok = 0, t = 0.0; for k in 0..<n { let r = Robot.joaca(nivel: v, f, seed: k + 1, echipare: Echipare(ultimata: w.rawValue)); ok += r.victorie ? 1 : 0; t += r.timp }; s += String(format: "  %4.0f%%  %4.0f s", 100 * Double(ok) / Double(n), t / Double(n)) } }; print(s) }
 case "cadre":
     // stelar-tool cadre <atlas.json> <iesire.bin> <scena> [start] [secunde]: lista de desenare a fiecărui cadru, pentru previzualizare
     let t = try! Tabel(try! Data(contentsOf: URL(fileURLWithPath: a[1]))), sc = Scenariu(a[3], t), start = a.count > 4 ? Double(a[4])! : 0, sec = a.count > 5 ? Double(a[5])! : 5; var out = Data(), k = 0, maxim = 0
@@ -33,7 +37,7 @@ case "economie":
 case "noduri":
     // cele mai multe noduri folosite deodată, pe fiecare material, și câte se schimbă între grupuri: de aici vin mărimile din Pictor
     let t = try! Tabel(try! Data(contentsOf: URL(fileURLWithPath: a[1]))); var m = [Int](repeating: 0, count: Mat.allCases.count), g = 0, tot = 0
-    for n in 1...5 { for u in ["nova", "singularitate"] { for f in ["incepator", "bun"] { let sc = Scenariu("joc:\(n):\(u):\(f):\(n * 7)", t); for k in 0..<(60 * 75) { sc.cadru(k); var c = [Int](repeating: 0, count: m.count), r = 0, v = -1; for d in sc.r.desene { let q = Int(d.mat.rawValue); c[q] += 1; if q != v { r += 1; v = q } }; g = max(g, r); tot = max(tot, sc.r.desene.count); for i in m.indices { m[i] = max(m[i], c[i]) } } } } }
+    for (q, w) in Arma.allCases.enumerated() { for (z, u) in Ult.allCases.enumerated() where (q + z) % 2 == 0 || w == .rachete { for n in [3 + (q + z) % 3] { let sc = Scenariu("joc:\(n):\(u.rawValue):bun:\(n * 7 + z):\(w.rawValue)", t); for k in 0..<(60 * 75) { sc.cadru(k); var c = [Int](repeating: 0, count: m.count), r = 0, v = -1; for d in sc.r.desene { let q = Int(d.mat.rawValue); c[q] += 1; if q != v { r += 1; v = q } }; g = max(g, r); tot = max(tot, sc.r.desene.count); for i in m.indices { m[i] = max(m[i], c[i]) } } } } }
     print(zip(Mat.allCases, m).map { "\($0) \($1)" }.joined(separator: ", "), "| grupuri \(g), total \(tot)")
 default: print("comenzi: robot [partide]")
 }
