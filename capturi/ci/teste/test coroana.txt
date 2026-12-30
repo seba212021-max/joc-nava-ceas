@@ -1,12 +1,12 @@
-delta 0.25 viteza 0.5: 0.0 -> 0.77
-delta 0.25 viteza 0.5: 0.77 -> 1.64
-delta 0.5 viteza 1.0: 1.64 -> 3.41
-delta 1.0 viteza 1.0: 3.41 -> 8.13
-delta -1.0 viteza 1.0: 8.13 -> 3.83
-delta 1.0 viteza 3.0: 3.83 -> 8.99
-delta -0.5 viteza 0.5: 8.99 -> 7.15
+delta 0.25 viteza 0.5: 0.0 -> 0.86
+delta 0.25 viteza 0.5: 0.86 -> 1.74
+delta 0.5 viteza 1.0: 1.74 -> 3.87
+delta 1.0 viteza 1.0: 3.87 -> 8.26
+delta -1.0 viteza 1.0: 8.26 -> 3.53
+delta 1.0 viteza 3.0: 3.53 -> 9.03
+delta -0.5 viteza 0.5: 9.03 -> 7.22
 From crown to frame
-average 26.1 ms
-max 123.6 ms
-234 readings
-7.15
+average 18.9 ms
+max 76.7 ms
+330 readings
+7.22
