@@ -46,7 +46,8 @@ public struct Progres: Codable, Equatable, Sendable {
 }
 
 /// Trei copii scrise pe rând, fiecare cu număr de ordine și sumă de control: o scriere întreruptă nu poate strica decât copia cea mai veche.
-public final class Depozit {
+/// `@unchecked`: după citirea de la pornire, aplicația îl folosește doar de pe coada ei de salvare, una după alta.
+public final class Depozit: @unchecked Sendable {
     public let dosar: URL; private var numar = 0
     public private(set) var recuperat = false
     public init(_ dosar: URL) { self.dosar = dosar; try? FileManager.default.createDirectory(at: dosar, withIntermediateDirectories: true) }

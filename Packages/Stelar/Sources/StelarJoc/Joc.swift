@@ -56,7 +56,7 @@ import WatchKit
     @ObservationIgnored private var teste = 0.0
     @ObservationIgnored private var ceas = 0.0
     @ObservationIgnored private var inchis = false
-    @ObservationIgnored private var valoare = 0.0
+    @ObservationIgnored private(set) var valoare = 0.0
     @ObservationIgnored private var evenimentLa = 0.0
     @ObservationIgnored private var masurate: [Double] = []
     @ObservationIgnored private var jurnalLa = 20.0
