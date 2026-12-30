@@ -123,7 +123,7 @@ import WatchKit
     // MARK: drumul prin meniuri
     /// Trecerea dintre ecrane; butoanele noului ecran răspund din prima clipă.
     func mergi(_ e: Ecran) {
-        guard e != ecran else { return }; let era = ecran; sfat = nil; confirma = false
+        guard e != ecran else { return }; let era = ecran; sfat = nil; confirma = false; withAnimation(Stil.trecere) { ecran = e }   // întâi ecranul: o imagine deja încărcată se arată pe loc
         switch e {
         case .acasa: ales = [.trofee, .incheiere, .clasament].contains(era) ? 1 : era == .hangar ? 2 : era == .niveluri ? 3 : era == .setari ? 4 : 0; robot = nil; cerere?.cancel(); nou = progres.noutate(); if scena?.regie?.fel != .vitrina || scena?.inTrecere == true || era == .rezultat { scena?.schimba(regie(.vitrina)) }
         case .niveluri: ales = min(progres.urmator, niveluri) - 1
@@ -137,7 +137,6 @@ import WatchKit
         case .setari: ales = 0
         default: break
         }
-        withAnimation(Stil.trecere) { ecran = e }
     }
     func alege(_ i: Int, din n: Int) { let v = max(0, min(n - 1, i)); guard v != ales else { return }; vibrator.clic(); boxa.canta("clic", 0.25); scena?.regie?.inclina(v > ales ? 1 : -1); withAnimation(Stil.alegere) { ales = v }; if ecran == .hangar { obiectul = obiecte(sectiune)[v]; proaspat = false; arataObiectul() } }
     func apasa() { vibrator.clic(); boxa.canta("clic", 0.5) }
