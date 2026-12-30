@@ -1,12 +1,12 @@
-delta 0.25 viteza 0.5: 0.0 -> 0.76
-delta 0.25 viteza 0.5: 0.76 -> 1.59
-delta 0.5 viteza 1.0: 1.59 -> 3.18
-delta 1.0 viteza 1.0: 3.18 -> 7.78
-delta -1.0 viteza 1.0: 7.78 -> 3.89
-delta 1.0 viteza 3.0: 3.89 -> 9.88
-delta -0.5 viteza 0.5: 9.88 -> 8.0
-De la coroană la cadru
-medie 25.2 ms
-maxim 279.8 ms
-234 citiri
-8.00
+delta 0.25 viteza 0.5: 0.0 -> 0.83
+delta 0.25 viteza 0.5: 0.83 -> 1.68
+delta 0.5 viteza 1.0: 1.68 -> 3.67
+delta 1.0 viteza 1.0: 3.67 -> 7.98
+delta -1.0 viteza 1.0: 7.98 -> 3.63
+delta 1.0 viteza 3.0: 3.63 -> 9.36
+delta -0.5 viteza 0.5: 9.36 -> 7.61
+From crown to frame
+average 16.5 ms
+max 51.0 ms
+348 readings
+7.61
