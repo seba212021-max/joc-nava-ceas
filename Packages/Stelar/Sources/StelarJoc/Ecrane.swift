@@ -165,12 +165,17 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
         }
     }
     private func buton(_ t: String, _ c: Color, _ w: CGFloat, _ f: @escaping () -> Void) -> some View { Button(action: f) { Text(t).font(Stil.litera(12.5, .bold)).foregroundStyle(c).lineLimit(1).minimumScaleFactor(0.8).frame(width: w, height: 42).sticla(18, true, c) }.buttonStyle(Apasat()).accessibilityLabel(t) }
+    /// Forța, ritmul și viața unei nave, cu treptele ei (sau cu cele pe care le-ar primi la cumpărare).
+    private func valori(_ s: String) -> [Double] {
+        let P = j.progres, q = Catalog.comun.nava(s), d = P.nave[s] ?? Detinuta(trepte: (0..<4).map { r in Economie.mostenire(P.nave.values.map { $0.trepte[r] }.max() ?? 0) })
+        return [q.damage * Economie.efect(d[.damage], .damage), q.atac * Economie.efect(d[.atac], .atac), Double(q.viata + Economie.vieti(d[.viata]))]
+    }
     /// Barele obiectului, cu semnul alb la valoarea celui echipat.
     @ViewBuilder private func bare(_ o: Obiect) -> some View {
         let c = Catalog.comun, P = j.progres
         switch o {
         case .nava(let s):
-            let e = P.gataDeLupta.nava; func v(_ s: String) -> [Double] { let q = c.nava(s), d = P.nave[s] ?? Detinuta(trepte: (0..<4).map { r in Economie.mostenire(P.nave.values.map { $0.trepte[r] }.max() ?? 0) }); return [q.damage * Economie.efect(d[.damage], .damage), q.atac * Economie.efect(d[.atac], .atac), Double(q.viata + Economie.vieti(d[.viata]))] }; let a = v(s), b = v(e)
+            let e = P.gataDeLupta.nava, a = valori(s), b = valori(e)
             VStack(spacing: 4) { ForEach(0..<3, id: \.self) { i in Bara(nume: ["Damage", "Speed", "Hull"][i], v: a[i] / [6.5, 2.9, 10][i], ref: b[i] / [6.5, 2.9, 10][i], text: i == 2 ? "\(Int(a[i]))" : String(format: "%.1f", a[i])) } }
         case .arma(let s): VStack(spacing: 4) { Bara(nume: "Level", v: Double(P.arme[s] ?? 0) / Double(Economie.trepteArma), ref: nil, text: "\(P.arme[s] ?? 0)/\(Economie.trepteArma)"); Text("+3.5% damage per level").font(.system(size: 11, weight: .medium)).foregroundStyle(Stil.stins) }
         case .ultimata(let s): let q = c.ultimata(s), t = P.ultimate[s] ?? 0, l = Lupta(nivel: 1, echipare: Echipare(ultimata: s, treaptaUltimatei: t)); VStack(spacing: 4) { Bara(nume: "Level", v: Double(t) / Double(Economie.trepteUltimata), ref: nil, text: "\(t)/\(Economie.trepteUltimata)"); Text(q.folosiri != nil ? "\(l.folosiriMax ?? 1) \(l.folosiriMax == 1 ? "use" : "uses") per battle" : String(format: "every %.0f seconds", l.reincarcare ?? 0)).font(.system(size: 11, weight: .medium)).foregroundStyle(Stil.stins) }
