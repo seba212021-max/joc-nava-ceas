@@ -41,3 +41,12 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 
 ## iPhone
 - [ ] „Ia o copie de pe ceas” primește progresul; „Pune un progres pe ceas…” cere confirmare pe ceas.
+
+## Lumea 1
+
+- [ ] În harta nivelurilor, rotirea coroanei trece ușor prin niveluri, fără să sară peste cel dorit.
+- [ ] La nivelurile 26, 51 și 76 peisajul este vizibil altul.
+- [ ] Minele, reparatorii, inamicii care se teleportează și cei care se divid se deosebesc între ei pe ecranul mic.
+- [ ] La nivelul 25, bossul apare imediat ce intră, fără pauză și fără piese lipsă.
+- [ ] La un boss, poți lovi separat piesele, iar atacul unei piese rupte dispare.
+- [ ] Scrie-mi primul nivel la care te-ai blocat și de câte ori ai încercat.

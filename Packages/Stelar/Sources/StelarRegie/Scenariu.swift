@@ -8,7 +8,7 @@ public final class Scenariu {
         nume = n; tabel = t; let p = n.split(separator: "/")[0].split(separator: ":").map(String.init)
         if p[0] == "joc" { let s = p.count > 4 ? UInt64(p[4])! : 1; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: s); r = Regie(t, Lupta(nivel: Int(p[1])!, echipare: Self.echipare(n, arma: p.count > 5 ? p[5] : "impuls", ultimata: p.count > 2 ? p[2] : "nova"), seed: s)) }
         else if p[0] == "hangar" || p[0] == "trofeu" { r = Regie(t, Lupta(nivel: 1, echipare: p[0] == "hangar" ? Self.echipare(n) : Echipare()), p[0] == "hangar" ? .hangar : .trofeu); r.aprins = p.count < 2 || p[1] != "stins" }
-        // „sef:<nivel>:<ultimată>:<robot>:<sămânță>”: direct la bossul nivelului, după un singur val scurt
+        // „sef:<nivel>:<ultimată>:<robot>:<sămânță>”: direct la bossul nivelului, după un singur val scurt; „:faza3” la sfârșit = în ultima fază
         else if p[0] == "sef" { let n = Int(p[1])!; var v = Catalog.comun.nivel(n); v.valuri = [Val(tip: "roi", nr: 2, forma: "linie", intrare: "sus", y: 190, plonjeu: 0, pana: 0)]; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "bun")!, seed: p.count > 4 ? UInt64(p[4])! : 1); r = Regie(t, Lupta(nivel: n, echipare: Self.echipare(n > 0 ? nume : "", ultimata: p.count > 2 ? p[2] : "nova"), cat: Catalog.comun.cu(niveluri: [v])), .lupta) }
         else if p[0] == "endless" { var q = Runda(samanta: p.count > 4 ? UInt64(p[4])! : 1, echipare: Self.echipare(n, ultimata: p.count > 2 ? p[2] : "nova"), nivel: 6, scop: p.count > 5 ? .distruse : .timp); q.sector = Int(p[1])!; robot = Robot(Robot.Fel(rawValue: p.count > 3 ? p[3] : "mediu")!, seed: 3); r = Regie(t, Lupta(runda: q)); r.tintaScor = (0, 120) }
         else { var l = Lupta(nivel: p.count > 1 ? Int(p[1])! : 1, echipare: Self.echipare(n, ultimata: p.count > 2 ? p[2] : "nova")); if p[0] != "intrare" { l.ultimata.incarcare = 1 }; r = p[0] == "intrare" ? Regie(t, l, .vitrina) : Regie(t, l) }
@@ -18,6 +18,7 @@ public final class Scenariu {
     static func echipare(_ n: String, arma: String = "impuls", ultimata: String = "nova") -> Echipare { var e = Echipare(nava: nava(n), arma: arma, ultimata: ultimata); let p = n.split(separator: "/"); if p.count > 2 { e.damage = Int(p[2])! * 5 }; return e }
     public func cadru(_ k: Int) {
         let t = Double(k) / 60
+        if nume.contains(":faza3"), var b = r.lupta.boss, b.pas == .lupta, b.faza < 2 { b.viata = b.viataMax * 0.3; b.faza = 2; b.atac = ""; r.proba { $0.boss = b } }
         if robot != nil { let a = robot!.pas(r.lupta); r.muta(a.dx); if a.atinge { r.atinge() }; if r.lupta.faza == .alegere { r.alege(0) } }
         else {
             switch nume.split(separator: "/")[0].split(separator: ":")[0] {

@@ -33,5 +33,14 @@
 | O navă nouă primește gratuit jumătate din treptele celei mai bune nave; la vânzare nu se plătesc | Fără ele, nava nouă ar fi mai slabă decât cea veche și cumpărarea ar dezamăgi. Echilibrul este verificat pe 500 de niveluri |
 | Vopselele și cozile de lumină se cumpără cu cristale, într-o a patra secțiune a Hangarului, „Looks” | Cristalele au nevoie de un loc unde se cheltuiesc |
 | Fiecare navă are pagina ei de imagini, încărcată când o privești; în memorie rămân cel mult trei | 12 nave deodată ar ocupa prea mult pe ceas |
+| Nivelurile 6–100 vin din șabloane de valuri scrise de mână (`stelar-tool niveluri`), reglate de robot și scrise în `lumea1.json`; jocul doar le citește | Identice la fiecare încercare. Durata se reglează întâi din numărul de inamici, apoi din viața lor |
+| Reglajul folosește echipamentul pe care îl are de obicei un jucător ajuns acolo, din simularea economiei | Un nivel verificat cu nava de început ar fi trivial la nivelul 80 |
+| Un boss din Carieră pierde cel mult un sfert din viață dintr-o lovitură, iar loviturile dese imediat după ea scad | Fără limită, „Salvo” și „Supernova” terminau lupta în 10 secunde. În Endless limita este mult mai largă |
+| Atacul unei piese rupte este înlocuit cu cel mai simplu | Ruperea pieselor schimbă lupta, nu doar aspectul |
+| În Endless punctele cresc de 1,5 ori la fiecare sector; boșii și inamicii noi apar doar după ce au fost întâlniți în Carieră | Un jucător bun face de peste 4 ori scorul unui începător cu orice navă (măsurat: 4,2–5,2). Trofeele nu depind de scor |
+| Boșii majori dau un cristal pentru fiecare stea nouă | De la 1 la 3, fără să poată fi adunate la nesfârșit |
+| Nivelul de după boss plătește cu 40% mai mult | Respiro „cu multă pradă” |
+| Fiecare familie de boși are pagina ei de imagini, citită în timpul valurilor; în memorie rămân două | Bossul nu așteaptă și nu ocupă memoria degeaba |
+
 ## Presupuneri de confirmat
 - 100 de unități pe rotație pentru coroană. Se măsoară în simulator (testul `testCoroana`); valoarea de pe ceas se confirmă acasă.
