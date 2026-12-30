@@ -41,7 +41,9 @@ import XCTest
     }
     /// Cumpără o navă, o echipează, îi pune o treaptă; monedele se văd scăzând.
     func testCumparare() {
-        start("hangar"); astept("hangar"); sleep(1); XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); sleep(2); if a.buttons["obiect"].label != "Wasp" { XCUIDevice.shared.rotateDigitalCrown(delta: a.buttons["obiect"].label == "Spark" ? 0.14 : -0.14, velocity: 0.5); sleep(2) }
+        start("hangar"); astept("hangar"); sleep(1)
+        // simulatorul nu dă mereu toată rotirea cerută: se rotește până la nava căutată, înapoi dacă a trecut de ea
+        for _ in 0..<10 where a.buttons["obiect"].label != "Wasp" { XCUIDevice.shared.rotateDigitalCrown(delta: a.buttons["obiect"].label == "Spark" ? 0.17 : -0.17, velocity: 0.6); sleep(1) }; sleep(1)
         XCTAssertEqual(a.buttons["obiect"].label, "Wasp"); a.buttons["obiect"].tap(); astept("obiect"); sleep(1); poza("obiect"); apasa("Buy"); usleep(400_000); poza("obiect confirmare"); apasa("Buy"); astept("hangar"); usleep(900_000); poza("cumparat 1"); sleep(2); poza("cumparat 2")
         a.buttons["obiect"].tap(); sleep(1); a.buttons["obiect"].tap(); astept("obiect"); XCTAssertTrue(buton("Equipped").exists); apasa("Upgrade"); astept("trepte"); sleep(1); apasa("Damage"); sleep(1); poza("trepte"); XCTAssertEqual(buton("Damage").value as? String, "4"); apasa("Back"); astept("obiect"); apasa("Back"); astept("hangar"); apasa("Back"); astept("acasa")
     }

@@ -398,7 +398,7 @@ import WatchKit
         case "victorie", "infrangere": nivel = 3; monedeInainte = 1240; // finalul adevărat al unei lupte: nava a plecat, respectiv a fost distrusă
             let q = Scenariu(d == "victorie" ? "joc:3:nova:bun:3" : "infrangere:2", arta!.tabel); for k in 0..<5400 where !q.r.plecat { q.cadru(k) }; q.r.semnale.removeAll(keepingCapacity: true); scena?.regie = q.r
             rezultat = Rezultat(victorie: d == "victorie", stele: d == "victorie" ? 3 : 0, monede: d == "victorie" ? 186 : 41, scor: 3420, timp: 41.2, faraLovitura: d == "victorie", distruse: 31, serie: 31); record = d == "victorie"; progres.adauga(rezultat, nivel: 3); mergi(.rezultat)
-        case "pauza": mergi(.acasa); joaca(1); Task { try? await Task.sleep(for: .seconds(3)); pauza() }
+        case "pauza": mergi(.acasa); joaca(1); Task { try? await Task.sleep(for: .seconds(1.5)); pauza() }
         case "lupta": mergi(.acasa); joaca(2)
         default:
             // „cadru:joc:5:nova:bun:3@41,5”: scena se joacă repede până la secunda cerută și rămâne pe acel cadru

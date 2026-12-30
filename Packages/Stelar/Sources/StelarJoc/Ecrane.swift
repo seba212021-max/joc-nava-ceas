@@ -98,7 +98,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
         let n = min(j.ales + 1, j.niveluri), v = Catalog.comun.nivel(n), liber = j.progres.deschis(n)
         return ZStack {
             Umbra(sus: 0.6, jos: 0.75); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
-            VStack(spacing: 1) { Text(Zone.nume(n)).font(Stil.litera(11.5, .bold)).foregroundStyle(Stil.cian); Text("\((n - 1) / 25 * 25 + 1)–\(min(j.niveluri, (n - 1) / 25 * 25 + 25))").font(.system(size: 9.5, weight: .medium)).monospacedDigit().foregroundStyle(Stil.stins) }.position(x: 112, y: 46)
+            Text(Zone.nume(n)).font(Stil.litera(11.5, .bold)).foregroundStyle(Stil.cian).position(x: 104, y: 45)
             Path { p in p.move(to: loc(-2.6)); for k in -25...26 { p.addLine(to: loc(Double(k) / 10)) } }.stroke(LinearGradient(colors: [Stil.cian.opacity(0.15), Stil.cian.opacity(0.7), Stil.cian.opacity(0.15)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.2)
             ForEach(Array(max(0, j.ales - 3)...min(j.niveluri - 1, j.ales + 3)), id: \.self) { i in let ales = i == j.ales, d = j.progres.deschis(i + 1), sef = Catalog.comun.nivel(i + 1).boss != nil
                 Button { if ales, d { j.joaca(i + 1) } else { j.alege(i, din: j.niveluri) } } label: {
@@ -111,7 +111,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
             }.buttonStyle(Apasat()).disabled(!liber).position(x: lat / 2, y: 200).id(n).transition(.opacity).accessibilityIdentifier("joaca")
         }.contentShape(Rectangle()).simultaneousGesture(gest(j.niveluri))
     }
-    private func loc(_ i: Double) -> CGPoint { let u = i / 4; return CGPoint(x: 104 + u * 158, y: 72 + u * u * 74) }
+    private func loc(_ i: Double) -> CGPoint { let u = i / 4; return CGPoint(x: 104 + u * 158, y: 76 + u * u * 74) }
 
     // MARK: Hangarul
     private func numeObiect(_ o: Obiect) -> (String, String) {
