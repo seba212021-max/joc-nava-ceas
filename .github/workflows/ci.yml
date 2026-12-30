@@ -71,13 +71,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: sim }
       - name: Teste de interfață
+        timeout-minutes: 28   # de obicei 7; o blocare se oprește aici, ca jurnalul și capturile să rămână
         run: |
           set -o pipefail; tar -xzf sim.tgz; T=$(ls build/sim/Build/Products/*.xctestrun | head -1); W=$(bash scripts/simulator.sh)
-          xcrun simctl boot "$W" || true; xcrun simctl bootstatus "$W" -b >/dev/null
-          xcodebuild -xctestrun "$T" -destination "platform=watchOS Simulator,id=$W" -resultBundlePath build/proba.xcresult test-without-building 2>&1 | tee proba.log | grep -E "error:|Test Case|\*\*" || { tail -40 proba.log; exit 1; }
+          xcrun simctl boot "$W" || true; xcrun simctl bootstatus "$W" -b >/dev/null; echo "simulator pornit $(date +%T)"
+          xcodebuild -xctestrun "$T" -destination "platform=watchOS Simulator,id=$W" -resultBundlePath build/proba.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 300 test-without-building 2>&1 | tee proba.log | grep --line-buffered -E "error:|Test Case|\*\*" || { tail -40 proba.log; exit 1; }
       - name: Capturile din teste
         if: always()
         run: |
+          mkdir -p capturi; tail -400 proba.log > capturi/jurnal.txt || true
           [ -d build/proba.xcresult ] || exit 0
           mkdir -p capturi; xcrun xcresulttool export attachments --path build/proba.xcresult --output-path build/atasate && python3 scripts/capturi-teste.py build/atasate capturi || true
           python3 scripts/caderi.py capturi || true
