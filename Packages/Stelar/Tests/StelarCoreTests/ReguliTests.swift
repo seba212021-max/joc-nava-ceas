@@ -107,6 +107,19 @@ private func gol(_ l: Lupta) -> Lupta { var l = l; for i in l.inamici.indices { 
 /// Economia pe toate cele 500 de niveluri, simulată pentru trei stiluri de joc.
 @Suite struct EconomieTests {
     @Test(arguments: Simulare.Stil.allCases) func nuObligaLaRepetare(_ s: Simulare.Stil) { let R = (1...20).map { Simulare.ruleaza(s, seed: UInt64($0)) }; #expect(R.map(\.repetare).reduce(0, +) / 20 < 0.15); #expect(R.allSatisfy { $0.incercari < 1000 }) }
+    /// Formula de mai sus nu ajunge: aici robotul joacă pe bune, cu ce are fiecare stil, până câștigă. Fiecare al 7-lea nivel, plus ultimul.
+    @Test(arguments: Simulare.Stil.allCases) func fiecareStilTerminaCariera(_ s: Simulare.Stil) {
+        let N = Array(stride(from: 4, through: 500, by: 7)) + [500], E = (1...2).map { Simulare.echipamente(s, seed: UInt64($0), la: 500) }; var incercari = 0, jucate = 0
+        for n in N { for k in 0..<2 { let r = Robot.panaCastiga(nivel: n, .mediu, seed: UInt64(k + 1), echipare: E[k][n - 1]); #expect(r.gata && r.timp < 240, "nivelul \(n)"); incercari += r.incercari; jucate += 1 } }
+        #expect(1 - Double(jucate) / Double(incercari) < 0.15)
+    }
+    /// O navă rămasă în urmă este ajutată, dar una mai bună rămâne mai bună; navele cumpărate la timp și Endless nu primesc nimic.
+    @Test func navaVecheTinePasul() {
+        let c = Catalog.comun, v = c.nava("scanteia"), b = c.nava("eclipsa"); #expect(Economie.tinePasul(v, nivel: 60) == 1 && Economie.tinePasul(b, nivel: 500) == 1)
+        for n in [100, 250, 400, 500] { let a = Economie.tinePasul(v, nivel: n); #expect(a > 1 && a * v.damage * v.atac * 1.25 < b.damage * b.atac * Economie.tinePasul(b, nivel: n)) }
+        var e = Echipare(); e.damage = 20; e.viata = 20; let t = Lupta(nivel: 500, echipare: e).nava.viataMax; #expect(t == 10 && Lupta(nivel: 1, echipare: e).nava.viataMax == 7)
+        #expect(Lupta(runda: Runda(samanta: 1, echipare: e, nivel: 500)).nava.viataMax == 7)
+    }
     @Test func primeleLucruriVinRepede() { let R = (1...20).map { Simulare.ruleaza(.cumparaTot, seed: UInt64($0)) }; func m(_ k: String) -> Int { R.map { $0.primul[k] ?? 999 }.reduce(0, +) / 20 }; #expect((5...11).contains(m("ultimata")) && (9...18).contains(m("arma")) && (13...24).contains(m("nava"))) }
     @Test func endlessNuEsteMinaDeBani() { func b(_ s: Simulare.Stil) -> Double { (1...20).map { let r = Simulare.ruleaza(s, seed: UInt64($0)); return Double(r.castigat) / r.minute }.reduce(0, +) / 20 }; #expect(b(.multEndless) < b(.cumparaTot) * 1.5) }
 }

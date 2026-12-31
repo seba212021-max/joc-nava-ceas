@@ -1,0 +1,29 @@
+name: Descarcă și verifică
+description: Un artefact mare poate ajunge trunchiat pe mașina de test. Se descarcă, se verifică și, dacă este stricat, se ia din nou, de cel mult 3 ori.
+inputs:
+  name: { required: true, description: Numele artefactului }
+  path: { default: ., description: Unde se pune }
+  verifica: { required: true, description: Comanda care spune dacă fișierul este întreg, rulată în dosarul de mai sus }
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v4
+      continue-on-error: true
+      with: { name: '${{ inputs.name }}', path: '${{ inputs.path }}' }
+    - id: unu
+      shell: bash
+      run: if (cd "${{ inputs.path }}" && ${{ inputs.verifica }}); then echo "bun=da" >> "$GITHUB_OUTPUT"; else echo "::warning::${{ inputs.name }} a ajuns stricat; se descarcă din nou"; sleep 20; fi
+    - uses: actions/download-artifact@v4
+      if: steps.unu.outputs.bun != 'da'
+      continue-on-error: true
+      with: { name: '${{ inputs.name }}', path: '${{ inputs.path }}' }
+    - id: doi
+      if: steps.unu.outputs.bun != 'da'
+      shell: bash
+      run: if (cd "${{ inputs.path }}" && ${{ inputs.verifica }}); then echo "bun=da" >> "$GITHUB_OUTPUT"; else echo "::warning::${{ inputs.name }} este stricat și a doua oară"; sleep 60; fi
+    - uses: actions/download-artifact@v4
+      if: steps.unu.outputs.bun != 'da' && steps.doi.outputs.bun != 'da'
+      with: { name: '${{ inputs.name }}', path: '${{ inputs.path }}' }
+    - if: steps.unu.outputs.bun != 'da' && steps.doi.outputs.bun != 'da'
+      shell: bash
+      run: cd "${{ inputs.path }}" && ${{ inputs.verifica }}

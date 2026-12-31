@@ -54,8 +54,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: sim }
+      - uses: ./.github/actions/descarca
+        with: { name: sim, verifica: gzip -t sim.tgz }
       - run: tar -xzf sim.tgz && bash scripts/ci-capturi.sh build/sim capturi "$(cat scripts/scene.txt | tr '\n' ' ')"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -68,8 +68,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: sim }
+      - uses: ./.github/actions/descarca
+        with: { name: sim, verifica: gzip -t sim.tgz }
       - name: Teste de interfață
         timeout-minutes: 28   # de obicei 7; o blocare se oprește aici, ca jurnalul și capturile să rămână
         run: |
@@ -94,8 +94,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: sim }
+      - uses: ./.github/actions/descarca
+        with: { name: sim, verifica: gzip -t sim.tgz }
       - timeout-minutes: 25   # un simulator blocat se vede în jurnal, nu ține jobul până la limită
         run: tar -xzf sim.tgz; R=0; ASTEAPTA=420 bash scripts/ci-capturi.sh build/sim capturi haos || R=$?; cat capturi/*.txt; exit $R
       - run: bash scripts/pune-capturi.sh capturi haos jpg
@@ -135,8 +135,8 @@ jobs:
     needs: ipa
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: ipa, path: ipa }
+      - uses: ./.github/actions/descarca
+        with: { name: ipa, path: ipa, verifica: sha256sum -c CoroanaStelara.ipa.sha256 }
       - name: Scriptul de reînnoire, fără telefon
         shell: powershell
         run: |
@@ -159,8 +159,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: ipa }
+      - uses: ./.github/actions/descarca
+        with: { name: ipa, verifica: sha256sum -c CoroanaStelara.ipa.sha256 }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           sha256sum -c CoroanaStelara.ipa.sha256

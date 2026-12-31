@@ -127,3 +127,15 @@ Note date pe capturile SpriteKit de pe Mac, la mărimea reală (416 × 496) și 
 | Coroana de la final | 8 | 9 | 9 | 9 | 9 | prima variantă era un contur plat (5): acum este în spațiu și se rotește |
 
 „Mișcare” este judecată pe cadre luate una câte una, nu pe ceas.
+
+## O singură navă toată Cariera (31 decembrie 2026)
+
+Proba de 30 de minute trecea, dar jurnalul ei arăta lupte cu boși de 4–5 minute. Cauza: nava de început, chiar cu toate treptele, nu mai ținea pasul. Simularea economiei nu vedea asta, fiindcă socotește șansa cu o formulă, nu joacă.
+
+| Decizie | De ce |
+|---|---|
+| În Carieră, o navă mai slabă decât cea obișnuită la acel nivel lovește mai tare și primește cel mult 3 inimi | Înainte, robotul câștiga sub jumătate din nivelurile din lumea 4 cu o singură navă, iar unele deloc. SPEC.md cere cel mult 10–15% repetări și pentru acest stil |
+| Se recuperează doar o parte din distanță | O navă nouă trebuie să rămână clar mai bună |
+| Nimic pentru navele cumpărate la timp și nimic în Endless | Nivelurile și trofeele au fost reglate fără ajutor și rămân la fel |
+| `stelar-tool stiluri` și un test joacă pe bune fiecare stil, până la victorie | Formula singură ne-a spus că totul e bine când nu era |
+| Artefactele mari se verifică după descărcare și se iau din nou dacă sunt stricate | De două ori, arhiva cu aplicația a ajuns trunchiată pe mașina de test și ar fi putut opri publicarea |

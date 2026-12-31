@@ -16,7 +16,7 @@
 | Etapa 2, ecrane: Hangar, îmbunătățiri, camera trofeului, alegerea puterii, finalul rundei | se compilează; văzute în simulator |
 | Testul de haos (apăsări la întâmplare) | a trecut și cu lumea 1 întreagă: 1700 de pași în simulator, fără cădere, 39–51 MB |
 | Testele de interfață, inclusiv cumpărarea unei nave și a unei îmbunătățiri | trec în simulator; o rulare dinainte s-a blocat, cauza nu este aflată |
-| Jocul automat de 30 de minute, în simulator (`cf1c920`) | trecut: 1799 s, memorie 36 → 37 MB, maxim 40 MB, fără cădere, niciun desen sărit |
+| Jocul automat de 30 de minute, în simulator (`ee720e2`, 14 niveluri din toate lumile) | trecut: 1796 s, memorie 42 → 43 MB, maxim 47 MB, fără cădere, niciun desen sărit |
 | Versiunea v0.1.0 | toate verificările trec pe `cf1c920`; așteaptă să fie creată din pagina GitHub |
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
@@ -45,7 +45,7 @@
 | Etapa 5: 24 de realizări cu cristale și ecranul „Awards” | gata; ecranul a fost văzut în simulator |
 | Etapa 5: trei efecte de distrugere pe cristale (Stardust, Bloom, Ripple) și sfârșitul Carierei, cu coroana de lumină | gata în previzualizare |
 | Robotul pe toate cele 500 de niveluri, după ultimele schimbări | trecut: 0 niveluri în afara țintelor |
-| Economia pe 500 de niveluri, 3 stiluri de joc | trecută: cel mult 5,8% niveluri repetate; niciun stil nu câștigă mai repede decât jocul normal |
+| Cele 3 stiluri de joc, 500 de niveluri **jucate** de robotul mediu (`stelar-tool stiluri`) | trecut după o reparație: 4,2%, 9,3% și 0,8% repetări; niciun stil nu câștigă bani mai repede decât jocul normal |
 | Etapa 5: testul de performanță pe cele mai grele patru lupte cu boss | scris; rezultatul de pe ceas lipsește: **60 FPS nedovedit** |
 
 ## Lista „Gata înseamnă” (SPEC.md, secțiunea 15)

@@ -2,6 +2,7 @@
 # Pune capturile pe ramură, ca să poată fi privite: pune-capturi.sh <dosar> <nume> <jpg|png>
 set -uo pipefail
 D="capturi/ci/$2"; T=$(mktemp -d); cp "$1"/*.png "$1"/*.txt "$T/" 2>/dev/null
+ls "$T"/*.png >/dev/null 2>&1 || { echo "Nicio captură nouă: rămân cele dinainte"; exit 0; }
 git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 for k in 1 2 3 4 5; do
   git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD; rm -rf "$D"; mkdir -p "$D"

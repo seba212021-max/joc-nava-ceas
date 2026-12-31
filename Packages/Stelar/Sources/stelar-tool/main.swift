@@ -75,5 +75,17 @@ case "echipamente":
 case "verifica":
     // stelar-tool verifica [de la] [până la] [partide]: toate nivelurile, jucate de robot cu echipamentul potrivit
     if !Niveluri.raport(a.count > 1 ? Int(a[1])! : 1, a.count > 2 ? Int(a[2])! : 200, a.count > 3 ? Int(a[3])! : 24) { exit(1) }
+case "stiluri":
+    // stelar-tool stiluri: toată Cariera jucată de robotul mediu, cu ce are de fapt fiecare stil de joc; `economie` socotește doar pe hârtie
+    var bine = true
+    for st in Simulare.Stil.allCases {
+        let E = (1...4).map { Simulare.echipamente(st, seed: UInt64($0), la: 500) }, lock = NSLock(); nonisolated(unsafe) var T = [[(incercari: Int, timp: Double, gata: Bool)]](repeating: [], count: 500)
+        DispatchQueue.concurrentPerform(iterations: 500) { i in let r = (0..<4).map { Robot.panaCastiga(nivel: i + 1, .mediu, seed: UInt64($0 + 1), echipare: E[$0][i]) }; lock.lock(); T[i] = r; lock.unlock() }
+        func repetat(_ q: [(incercari: Int, timp: Double, gata: Bool)]) -> Double { 100 * (1 - Double(q.count) / Double(q.reduce(0) { $0 + $1.incercari })) }
+        let tot = T.flatMap { $0 }, sefi = stride(from: 4, to: 500, by: 5).flatMap { T[$0] }, lung = sefi.map(\.timp).max()!, blocate = T.indices.filter { T[$0].contains { !$0.gata } }.map { $0 + 1 }
+        print(st.rawValue, String(format: "repetate %.1f%%, boși în medie %.0f s, cel mai lung %.0f s", repetat(tot), sefi.map(\.timp).reduce(0, +) / Double(sefi.count), lung), "netrecute", blocate)
+        print("   pe lumi:", (0..<5).map { l in String(format: "%.1f%%", repetat(T[(l * 100)..<(l * 100 + 100)].flatMap { $0 })) }.joined(separator: " ")); if repetat(tot) > 15 || !blocate.isEmpty { bine = false }
+    }
+    print(bine ? "TRECUT" : "PICAT"); if !bine { exit(1) }
 default: print("comenzi: robot [partide]")
 }

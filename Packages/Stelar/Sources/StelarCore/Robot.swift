@@ -68,6 +68,10 @@ public struct Robot: Sendable {
         var l = Lupta(runda: Runda(samanta: s, echipare: e, nivel: n)), r = Robot(f, seed: s), z = Zar(s &+ 9)
         while l.faza != .infrangere, l.timp < 2400 { let a = r.pas(l); l.muta(a.dx); if a.atinge { l.atinge() }; if l.faza == .alegere { l.alege(z.below(3)) }; l.pas(); l.evenimente.removeAll(keepingCapacity: true) }; return l
     }
+    /// Un nivel jucat până este câștigat, cu inima în plus pe care jocul o oferă după trei înfrângeri la rând: câte încercări și cât a durat victoria. După 12 încercări renunță.
+    public static func panaCastiga(nivel n: Int, _ f: Fel, seed: UInt64, echipare e: Echipare) -> (incercari: Int, timp: Double, gata: Bool) {
+        var e = e; for k in 1...12 { e.ajutor = k > 3; let r = joaca(nivel: n, f, seed: seed &* 50 &+ UInt64(k), echipare: e, limita: 600); if r.victorie { return (k, r.timp, true) } }; return (12, 600, false)
+    }
     public static func joaca(nivel: Int, _ f: Fel, seed: UInt64 = 1, echipare: Echipare = Echipare(), limita: Double = 200, cat: Catalog = .comun, fiecare: ((Lupta) -> Void)? = nil) -> Rezultat {
         var l = Lupta(nivel: nivel, echipare: echipare, cat: cat, seed: seed &* 131 &+ UInt64(nivel)), r = Robot(f, seed: seed)
         while l.timp < limita {

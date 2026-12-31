@@ -356,7 +356,7 @@ import WatchKit
         boxa.amesteca(d, intensitate: r.intensitate, lupta: r.fel == .lupta && ecran != .rezultat && ecran != .incheiere, sef: r.lupta.bossPrezent, stins: ecran == .pauza || ecran == .revenire)
         if evenimentLa > 0 { let t = (ProcessInfo.processInfo.systemUptime - evenimentLa) * 1000; evenimentLa = 0; if ecran == .coroana { masurate.append(t); if masurate.count % 6 == 0 { let u = masurate.suffix(300); intarziere = String(format: "average %.1f ms\nmax %.1f ms\n%d readings", u.reduce(0, +) / Double(u.count), u.max()!, masurate.count) } } }
         guard scenariu == nil else { return }
-        if ecran == .lupta { if r.plecat { if demo == "auto" { automat() } else if r.lupta.runda != nil { gataRunda() } else { gata() } } else if r.lupta.runda != nil { runda(r, d) } else { lectie(r, d) } }
+        if ecran == .lupta { if r.plecat { if demo == "auto" { if !s.inTrecere { automat() } } else if r.lupta.runda != nil { gataRunda() } else { gata() } } else if r.lupta.runda != nil { runda(r, d) } else { lectie(r, d) } }
         if ecran == .proba { teste -= d; if r.lupta.timp > 44 || r.plecat { nouProba() }; if teste <= 0 { gataProba() } }
         if demo == "auto" { jurnalLa -= d; if jurnalLa <= 0 { jurnalLa = 20; scrie(String(format: "%.0f s  %.0f MB  %.0f FPS  nivel %d  desene %d  grupuri %d  sărite %d", ceas, memorie(), s.masura.fps, nivel, s.masura.desene, s.masura.grupuri, s.sarite)) } }
     }
@@ -449,9 +449,9 @@ import WatchKit
         progres.stele = [3, 2, 3, 3, 2]; progres.monede = 5200; progres.cristale = 12; progres.trofee = d == "trofee" ? 1 : 0; progres.recordTimp = 168; progres.recordDistruse = 214; progres.nave["scanteia"] = Detinuta(trepte: [6, 4, 2, 1]); if d == "trofee" { progres.cozi = ["jar"] }
         for (v, w) in [(168, 9), (131, 7), (96, 6), (74, 5)] { progres.rundeTimp.append(RundaGata(v, val: w, zi: 20261230 - w, nava: "scanteia")) }
     }
-    /// Sare câte 13 niveluri, ca în 30 de minute să treacă prin toate lumile și prin mulți boși, cu trepte potrivite nivelului.
+    /// Sare câte 37 de niveluri, ca în 30 de minute să treacă prin toate lumile și prin mulți boși, cu trepte potrivite nivelului.
     private func automat() {
-        nivel = (nivel + 12) % niveluri + 1; robot = Robot(.bun, seed: UInt64(ceas) + 3); var e = progres.gataDeLupta; let k = min(20, nivel / 16); e.damage = k; e.atac = k; e.viata = k; e.ultimata = nivel % 2 == 0 ? "nova" : "singularitate"; let r = regie(.lupta, nivel: nivel, cu: e); scena?.schimba(r); ecran = .lupta; sfat = nil
+        nivel = (nivel + 36) % niveluri + 1; robot = Robot(.bun, seed: UInt64(ceas) + 3); var e = progres.gataDeLupta; let k = min(20, nivel / 16); e.damage = k; e.atac = k; e.viata = k; e.ultimata = nivel % 2 == 0 ? "nova" : "singularitate"; let r = regie(.lupta, nivel: nivel, cu: e); scena?.schimba(r); ecran = .lupta; sfat = nil
     }
     /// Apasă, rotește și schimbă ecrane la întâmplare, foarte repede, până este oprit. Aplicația nu are voie să cadă orice ar face degetele.
     private func haos() async {
@@ -469,7 +469,7 @@ import WatchKit
             case .hangar: if f < 6 { let n = obiecte(sectiune).count; alege(z.below(n), din: n) } else if f == 6 { sectiunea(z.below(4)) } else if f == 7 { deschideObiectul() } else { mergi(.acasa); if f == 9 { mergi(.hangar) } }
             case .obiect: switch f { case 5: progres.monede += 40_000; cumpara(); cumpara(); case 6: echipeaza(); case 7: if case .nava(let s)? = obiectul, progres.nave[s] != nil { mergi(.trepte) } else { treapta(nil) }; default: mergi(.hangar) }
             case .trepte: if f < 8 { treapta(Economie.Ramura.allCases[z.below(4)]) } else if f == 8 { vinde(); vinde() } else { mergi(.obiect) }
-            case .trofee: switch f { case 5: priveste(z.below(3)); case 6: numara(z.unit() < 0.5 ? .timp : .distruse); case 7: pornesteRunda(zilnica: z.unit() < 0.3, noua: z.unit() < 0.5); case 8: mergi(.clasament); default: mergi(.acasa) }
+            case .trofee: switch f { case 5: priveste(z.below(trofee.count)); case 6: numara(z.unit() < 0.5 ? .timp : .distruse); case 7: pornesteRunda(zilnica: z.unit() < 0.3, noua: z.unit() < 0.5); case 8: mergi(.clasament); default: mergi(.acasa) }
             case .alegere: alegePuterea(z.below(3))
             case .incheiere: if f < 8 { pornesteRunda(noua: true) } else { mergi(.acasa) }
             case .realizari: if f < 9 { alege(z.below(24), din: 24) } else { mergi(.acasa) }

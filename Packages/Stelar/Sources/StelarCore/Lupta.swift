@@ -160,8 +160,8 @@ public struct Lupta: Sendable {
     public init(nivel n: Int, echipare: Echipare = Echipare(), cat: Catalog = .comun, seed: UInt64? = nil, reluat: Bool = false) {
         nivel = cat.nivel(n); self.echipare = echipare; self.cat = cat; ult = cat.ultimata(echipare.ultimata); arma = Arma(rawValue: echipare.arma) ?? .impuls; fel = Ult(rawValue: cat.ultimata(echipare.ultimata).id) ?? .nova; corp = Corp(rawValue: cat.nava(echipare.nava).id) ?? .scanteia; zar = Zar(seed ?? UInt64(n) &* 7919 &+ 11)
         let s = cat.nava(echipare.nava), e = Economie.self
-        nava.damage = s.damage * e.efect(echipare.damage, .damage); nava.pauzaFoc = max(0.05, 0.115 / (s.atac * e.efect(echipare.atac, .atac)))
-        nava.putereArma = e.putereArma(echipare.armaTreapta); nava.viataMax = s.viata + e.vieti(echipare.viata) + (echipare.ajutor ? 1 : 0); nava.viata = nava.viataMax
+        nava.damage = s.damage * e.efect(echipare.damage, .damage) * e.tinePasul(s, nivel: n); nava.pauzaFoc = max(0.05, 0.115 / (s.atac * e.efect(echipare.atac, .atac)))
+        nava.putereArma = e.putereArma(echipare.armaTreapta); let inimi = s.viata + e.vieti(echipare.viata); nava.viataMax = max(inimi, min(10, inimi + e.inimiInUrma(s, nivel: n))) + (echipare.ajutor ? 1 : 0); nava.viata = nava.viataMax
         recompensa = e.recompensa(nivel: n) * (reluat ? e.reluare : 1) * (nivel.prada ?? 1)
         greutateTotala = max(1, nivel.valuri.reduce(0) { $0 + Double($1.nr) * cat.inamici[cat.tip($1.tip)].greutate } + (nivel.boss != nil ? 14 : 0))
         ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64); if echipare.extra.contains("companie") { pip = Pip() }; punCristale(); punNori(); mareeSens = n % 2 == 0 ? 1 : -1; mareeDe = 6

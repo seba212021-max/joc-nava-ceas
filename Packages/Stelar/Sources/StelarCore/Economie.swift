@@ -20,6 +20,15 @@ public enum Economie {
     public static func putereArma(_ k: Int) -> Double { 1 + 0.035 * Double(min(trepteArma, k)) }
     /// O navă nouă pornește cu jumătate din treptele celei mai îmbunătățite, gratuit: nu este niciodată mai slabă decât cea veche la jumătate din drum.
     public static func mostenire(_ t: Int) -> Int { min(trepte, max(0, t)) / 2 }
+    /// Puterea navei (damage × atac) cu care ajunge de obicei cineva la nivelul `n`, din simularea economiei. Puțin sub ea, ca o navă cumpărată la timp să nu primească nimic.
+    static func navaObisnuita(_ n: Int) -> Double {
+        let p: [(Double, Double)] = [(60, 1), (100, 1.36), (200, 1.76), (317, 2.2), (390, 2.75), (420, 3), (500, 4)], x = Double(n); guard x > p[0].0 else { return 1 }
+        for k in 1..<p.count where x <= p[k].0 { return p[k - 1].1 + (p[k].1 - p[k - 1].1) * (x - p[k - 1].0) / (p[k].0 - p[k - 1].0) }; return p.last!.1
+    }
+    /// O navă rămasă în urmă lovește mai tare în Carieră: recuperează o parte din distanță, niciodată toată, deci o navă mai bună rămâne mai bună.
+    public static func tinePasul(_ s: TipNava, nivel n: Int) -> Double { pow(max(1, navaObisnuita(n) / (s.damage * s.atac)), 0.75) }
+    /// Și câteva inimi, după aceeași distanță: cel mult 3 și niciodată peste 10 în total, cât are și Bastionul.
+    static func inimiInUrma(_ s: TipNava, nivel n: Int) -> Int { Int(1.5 * log2(max(1, navaObisnuita(n) / (s.damage * s.atac)))) }
     /// Inimi în plus: la treptele 5, 10, 15 și 20.
     public static func vieti(_ k: Int) -> Int { k / 5 }
 }
