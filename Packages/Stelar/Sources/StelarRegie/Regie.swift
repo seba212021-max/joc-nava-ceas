@@ -44,7 +44,7 @@ public final class Regie {
     var viraj = Arc(hz: 3.6, z: 0.62), deschis = Arc(hz: 5.2, z: 0.9), viteza = 0.0, xVechi = Ecran.w / 2, urma = ContiguousArray(repeating: Ecran.w / 2, count: 32), jos = Arc(hz: 5, z: 0.7), acceleratie = Arc(1, hz: 3)
     var scutArata = Arc(hz: 4), scutLovit = 9.0, scutDir = V2(0, 1), albire = 0.0, vazuta = 1.0, inelArata = Arc(hz: 5), inelClipa = 9.0, inelNu = 9.0, razantLa = 9.0, plecare = 0.0, sosire = 0.0, grosime = Arc(hz: 7, z: 0.9)
     // camera și lumina generală
-    var cx = Arc(hz: 7, z: 0.42), cy = Arc(hz: 7, z: 0.42), lum = Arc(1, hz: 5), flash = 0.0, flashuri = 0.0, gauraArata = Arc(hz: 5)
+    var cx = Arc(hz: 7, z: 0.42), cy = Arc(hz: 7, z: 0.42), lum = Arc(1, hz: 5), flash = 0.0, flashuri = 0.0, gauraArata = Arc(hz: 5), mareaArata = Arc(hz: 1.6), mareaDuce = 0.0
     var undeT = [9.0, 9.0], undeP = [V2.zero, V2.zero], undeK = [0.0, 0.0]
     // inamici
     struct Chip { var bank = Arc(hz: 4, z: 0.8), rot = Arc(hz: 4.5, z: 0.85), foc = Arc(hz: 7), val = -1, varsta = -1.0 }
@@ -188,6 +188,11 @@ public final class Regie {
         case .nor(let p): for k in 0..<5 { let a = Double(k) * 1.257 + 0.4; pune(Efect(strat: .jos, cadru: haloMic, p: p, v: V2(cos(a) * 60, sin(a) * 38), dur: 0.6, s0: 0.8, s1: 2.0, c: F4(0.40, 0.42, 0.9, 1), alfa: 0.5)) }; undaFundal(p, 4); suna("nor", 0.55, ton: Float(zar.range(-1, 1)))
         case .risipit(let p, let i): let n = lupta.nori[i]; for k in 0..<7 { let a = Double(k) * 0.9; pune(Efect(strat: .jos, cadru: haloMic, p: p + V2(cos(a) * n.rx * 0.5, sin(a) * n.ry * 0.5), v: V2(cos(a) * 70, sin(a) * 40), dur: 0.5, s0: 1.3, s1: 0.5, c: F4(0.35, 0.8, 0.95, 1), alfa: 0.45)) }; scantei(p, 5, SIMD3(0.5, 0.95, 1), 110); suna("risipit", 0.5, ton: Float(zar.range(-1, 1)))
         case .porneste(let p): pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.16, s0: 1.0, s1: 0.3, c: F4(1, 0.6, 0.35, 1))); suna("foc_inamic", 0.25, ton: 4)
+        case .maree(let s, let trage):
+            if trage { suna("maree_trage", 0.75, .boss); loveste(s * 1.4, 0) } else { suna("maree", 0.8, ton: s > 0 ? 1 : 0) }
+        case .scapa(let p): pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.28, s0: 1.2, s1: 0.4, c: Self.f4(Self.roz))); scantei(p, 4, SIMD3(1, 0.6, 0.7), 150); suna("arc", 0.4, ton: -4)
+        case .ecou(let p): pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.32, s0: 0.3, s1: 1.4, c: F4(1, 0.45, 0.62, 1), alfa: 0.8)); pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("ecou_inamic", 0.4, ton: Float(zar.range(-1, 1)))
+        case .strange(let p): pune(Efect(strat: .sus, cadru: unda, p: p, dur: 0.75, s0: 0.75, s1: 0.06, c: F4(1, 0.45, 0.5, 1), alfa: 0.7)); undaFundal(p, -8); suna("vartej", 0.5, ton: -5)
         case .legatura(let p): scantei(p, 2, SIMD3(1, 0.6, 0.75), 120); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.8, s1: 0.4, c: Self.f4(Self.roz))); suna("arc", 0.22, ton: Float(zar.range(2, 5)))
         case .focInamic(let p): pune(Efect(strat: .sus, cadru: glontH, p: p, dur: 0.16, s0: 1.1, s1: 0.5)); suna("foc_inamic", 0.4, ton: Float(zar.range(-1, 1)))
         case .lovit(let p):
@@ -257,6 +262,7 @@ public final class Regie {
         cx.step(0, d); cy.step(0, d); flash = max(0, flash - d * 4.2); flashuri = max(0, flashuri - d * 2)
         if l.meteori.contains(where: { $0.viu }) { ploaie = 0 } else { ploaie += d }; ger.step(l.fel == .timp && ult.pas == .descarca && ult.t < Ult.timp.tine - 0.3 ? 1 : 0, d); copie.step(l.copieActiva ? 1 : 0, d); if l.copieActiva { copieP += (l.copieX - copieP) * min(1, d * (copie.x < 0.05 ? 99 : 16)) }
         lum.step(ult.activa && ult.pas != .stinge && (l.fel.intuneca || ult.pas != .descarca) ? (l.fel == .nova ? 0.50 : 0.42) : fel == .trofeu ? 0.30 : fel == .hangar ? 0.42 : l.boss?.intuneric == true ? 0.46 : l.bossPrezent ? 0.80 : aproape ? 1.12 + 0.05 * sin(ceas * 5) : 1, d)
+        mareaArata.step(l.maree.trage, d)
         gauraArata.step(ult.pas == .descarca && l.ult.id == "singularitate" && ult.t > 0.22 ? 1 : 0, d); undeT[0] += d; undeT[1] += d
         for i in fx.indices where fx[i].viu {
             fx[i].t += d; if fx[i].t >= fx[i].dur { fx[i].viu = false; continue }
@@ -298,6 +304,10 @@ public final class Regie {
         let g = ult.tinta; fundal.gaura = calitate < 2 && gauraArata.x > 0.01 ? F4(Float(g.x), Float(g.y), 17, Float(gauraArata.x)) : F4(0, 0, 1, 0)
         let am = Float(0.86 + 0.14 * lum.x) - Float(p) * 0.10; fundal.ambient = zn.ambient * am; fundal.ambient.w = 1; fundal.culoare = zn.culoare - F4(0, 0.08, 0.22, 0) * Float(p)
         if zn.lume == 3 { let q = 1 + Float(0.10 * sin((e == nil ? l.timp : l.timpRunda) * 1.576)); fundal.ambient *= F4(q, q, q, 1); fundal.culoare *= 0.5 + 0.5 * q }   // aceeași bătaie ca în fundal
+        if zn.lume == 4 {   // gaura crește încet pe parcurs și se mută puțin invers față de navă; mareea duce praful
+            fundal.ton.z *= Float(1 + 0.14 * p); fundal.ton.x += Float((l.nava.x - 104) * -0.05 + 5 * sin(nr * 1.1)); fundal.ton.y -= Float(6 * p)
+            mareaDuce += Double(mareaArata.x) * d * 0.42; mareaDuce -= mareaDuce.rounded(.down); fundal.aer.w = Float(mareaDuce); fundal.nori.w = Float(mareaArata.x)
+        }
         if ger.x > 0.01 { let k = Float(ger.x); fundal.culoare += (F4(0.42, 0.80, 1.15, 0) - fundal.culoare) * (k * 0.7); fundal.ambient += (F4(0.42, 0.72, 1.0, 1) - fundal.ambient) * (k * 0.6) }
         if let v = dela, v.soare.w != fundal.soare.w { dela = nil; lumeDe = 0 }   // altă lume: nu alunecă, se luminează din întuneric
         if let v = dela {

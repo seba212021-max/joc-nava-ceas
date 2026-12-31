@@ -10,6 +10,7 @@ enum Niveluri {
         func O(_ k: Double = 1) -> Int { n(3, 6, k) }; func P(_ k: Double = 1) -> Int { n(4, 8, k) }; func X(_ k: Double = 1) -> Int { n(2, 5, k) }; func L(_ k: Double = 1) -> Int { n(4, 8, k) / 2 * 2 }
         func C(_ k: Double = 1) -> Int { n(3, 6, k) }; func J(_ k: Double = 1) -> Int { n(4, 8, k) }; func Z(_ k: Double = 1) -> Int { n(3, 6, k) }; func U(_ k: Double = 1) -> Int { n(3, 6, k) }
         func Y(_ k: Double = 1) -> Int { n(4, 8, k) }; func F(_ k: Double = 1) -> Int { n(3, 6, k) }; func Q(_ k: Double = 1) -> Int { n(3, 6, k) }; func W(_ k: Double = 1) -> Int { n(6, 12, k) }
+        func H(_ k: Double = 1) -> Int { n(4, 8, k) }; func N(_ k: Double = 1) -> Int { n(2, 5, k) }; func A(_ k: Double = 1) -> Int { n(3, 6, k) }
         switch id {
         case "roi": return [("roi", R(), "arc", "sus")]
         case "val": return [("roi", R(), "unda", "stanga")]
@@ -86,6 +87,25 @@ enum Niveluri {
         case "furisare": return [("pandar", Q(0.6), "linie", "nor"), ("teleportat", B(0.6), "v", "sus"), ("roi", R(0.6), "doua", "stanga")]
         case "migratie": return [("tipar", W(0.6), "linie", "stanga"), ("meduza", Y(0.7), "arc", "nor"), ("roi", R(0.6), "v", "dreapta")]
         case "infestare": return [("balon", F(0.6), "arc", "sus"), ("pandar", Q(0.6), "linie", "nor"), ("kamikaze", K(0.6), "v", "nor")]
+        // lumea 5
+        case "perechi": return [("pereche", L(), "linie", "sus")]
+        case "dans": return [("pereche", L(0.8), "arc", "sus"), ("roi", R(0.7), "v", "stanga")]
+        case "orbite": return [("pereche", L(0.8), "unda", "dreapta"), ("tunar", T(0.6), "linie", "sus")]
+        case "ecouri": return [("rasunet", H(), "arc", "sus")]
+        case "dublura": return [("rasunet", H(0.8), "linie", "sus"), ("roi", R(0.8), "doua", "dreapta")]
+        case "deja": return [("rasunet", H(0.7), "v", "stanga"), ("pereche", L(0.7), "linie", "sus")]
+        case "palnii": return [("palnie", N(), "linie", "sus")]
+        case "scurgere": return [("palnie", N(0.8), "arc", "sus"), ("roi", R(0.8), "unda", "stanga")]
+        case "lentile": return [("palnie", N(0.7), "linie", "sus"), ("rasunet", H(0.7), "arc", "dreapta")]
+        case "seceri": return [("secera", A(), "linie", "sus")]
+        case "cosasi": return [("secera", A(0.8), "arc", "sus"), ("roi", R(0.7), "cerc", "stanga")]
+        case "recolta": return [("secera", A(0.7), "v", "sus"), ("pereche", L(0.6), "linie", "dreapta")]
+        case "epave": return [("scutier", S(0.7), "linie", "sus"), ("mina", M(0.6), "arc", "sus"), ("pereche", L(0.6), "unda", "stanga")]
+        case "paza": return [("secera", A(0.6), "linie", "sus"), ("tunar", T(0.7), "arc", "sus"), ("rasunet", H(0.5), "v", "dreapta")]
+        case "ruina": return [("palnie", N(0.6), "linie", "sus"), ("scutier", S(0.6), "arc", "stanga"), ("kamikaze", K(0.7), "v", "sus")]
+        case "bucla": return [("rasunet", H(0.6), "arc", "sus"), ("teleportat", B(0.6), "v", "sus"), ("roi", R(0.6), "doua", "stanga")]
+        case "prabusire": return [("palnie", N(0.6), "linie", "sus"), ("pereche", L(0.6), "arc", "sus"), ("secera", A(0.5), "v", "dreapta")]
+        case "zbor": return [("secera", A(0.6), "linie", "sus"), ("rasunet", H(0.6), "unda", "stanga"), ("kamikaze", K(0.6), "v", "sus")]
         default: fatalError("Lipsește șablonul \(id)")
         }
     }
@@ -487,11 +507,113 @@ enum Niveluri {
         398 Every Tentacle|simbioza adanc gradina lanci
         399 The Nebula Wakes|infestare furisare migratie asalt
         400 !The Living Nebula|recif noduri momeli
+        401 Out of the Cloud|roi val roata coloane
+        402 Something Pulls|cleste val lanci coloane
+        403 Ship Graveyard|mine testudo val lanci
+        404 Leaning Stars|asalt escorta celule baterie
+        405 !Salvager|cleste roi lanci
+        406 Two by Two|perechi roi perechi val
+        407 Slow Waltz|dans perechi coloane cleste
+        408 Counterweight|orbite dans lanci roata
+        409 Ghost Fleet|epave ambuscada dans asalt
+        410 !Magnetic Salvager|orbite val perechi
+        411 Heard That Before|ecouri roi ecouri val
+        412 Double Take|dublura perechi ecouri coloane
+        413 Second Voice|deja dublura lanci ecouri
+        414 Same Sky Twice|bucla deja epave asalt
+        415 !Hauling Salvager|ecouri dans cleste
+        416 Mind the Gap|palnii roi palnii val
+        417 Drain|scurgere ecouri palnii cleste
+        418 Bent Light|lentile scurgere perechi lanci
+        419 Broken Hulls|ruina epave lentile asalt
+        420 !Master Salvager|scurgere deja dans
+        421 First Harvest|seceri roi seceri val
+        422 Swinging Low|cosasi perechi seceri coloane
+        423 Long Handle|recolta cosasi palnii ecouri
+        424 No Survivors|prabusire paza zbor asalt
+        425 !Dead Admiral|seceri lentile orbite
+        426 Thin Bright Line|val coloane perechi roi
+        427 Ring Road|dans cosasi ecouri cleste
+        428 Grain of Dust|scurgere roire deja lanci
+        429 Ten Thousand Miles|paza recolta bucla asalt
+        430 !Mourner|dublura seceri roi
+        431 Easy Orbit|roata val perechi roi
+        432 Off Balance|orbite palnii cosasi coloane
+        433 Whispers|deja fantome dublura ecouri
+        434 Shear|prabusire ruina zbor asalt
+        435 !Lantern Mourner|recolta scurgere cleste
+        436 Quiet Lanterns|roi ecouri val coloane
+        437 Falling Sideways|scurgere dans mine lentile
+        438 Silver Dust|cosasi zid perechi cleste
+        439 Old Debts|epave paza bucla asalt
+        440 !Veiled Mourner|lentile recolta dublura
+        441 Glide|val roata seceri roi
+        442 Paired Knives|recolta dans lanci cosasi
+        443 Hollow Bells|deja lentile spital palnii
+        444 The Narrow Orbit|zbor prabusire ruina asalt
+        445 !Pale Mourner|dublura orbite cosasi
+        446 Ember Trail|coloane perechi val ecouri
+        447 Tidal Lock|scurgere seceri deja celule
+        448 All Hands Lost|epave dublura recolta palnii
+        449 Inner Edge|paza zbor prabusire asalt
+        450 !The Devourer|lentile cosasi dans
+        451 First Gate|roi val seceri roata
+        452 Arch and Echo|dublura perechi cleste ecouri
+        453 Fallen Keystone|ruina cosasi dans lanci
+        454 Nobody Built This|bucla prabusire paza asalt
+        455 !Astrolabe|orbite palnii dublura
+        456 Open Door|val coloane ecouri roi
+        457 Wrong Turn|deja ambuscada scurgere cleste
+        458 Stone and Shadow|testudo recolta lentile perechi
+        459 Clockwork|zbor epave ruina asalt
+        460 !Pointing Astrolabe|cosasi dans deja
+        461 Still Hour|roata perechi roi val
+        462 Second Hand|seceri orbite dublura coloane
+        463 Measured Fall|scurgere zid recolta lanci
+        464 Yesterday Again|bucla zbor prabusire asalt
+        465 !Dialed Astrolabe|lentile cosasi orbite
+        466 Long Corridor|coloane val palnii ecouri
+        467 Pillars|testudo dans cosasi scurgere
+        468 Bridge to Nowhere|recolta deja mine lentile
+        469 The Toll|paza ruina haos asalt
+        470 !Grand Astrolabe|prabusire dublura seceri
+        471 Loose Stones|roi perechi val roata
+        472 Borrowed Time|deja palnii seceri coloane
+        473 Backwards|dublura recolta fantome scurgere
+        474 The Last Arch|zbor bucla epave asalt
+        475 !Time Keeper|lentile orbite cosasi
+        476 Dark Shore|val roi ecouri coloane
+        477 Slope|scurgere dans seceri cleste
+        478 Everything Leans|recolta lentile lanci perechi
+        479 Red Thread|prabusire paza bucla asalt
+        480 !Obelisk|cosasi deja palnii
+        481 Weightless|roi perechi roata val
+        482 Light Runs Late|dublura scurgere orbite coloane
+        483 Black Glass|recolta zid lentile ecouri
+        484 Closer|zbor ruina prabusire asalt
+        485 !Capped Obelisk|dans seceri deja
+        486 Holding the Line|coloane ecouri val cleste
+        487 Stretched Thin|orbite palnii cosasi lanci
+        488 No Horizon|lentile recolta fantome dublura
+        489 Hunger|paza epave zbor asalt
+        490 !Runed Obelisk|scurgere dans bucla
+        491 Last Starlight|val roi seceri perechi
+        492 One Heartbeat|cosasi deja palnii coloane
+        493 All the Lost Ships|epave recolta testudo ecouri
+        494 Do Not Look Back|bucla prabusire paza asalt
+        495 !Eternal Obelisk|lentile orbite zbor
+        496 Silence|roi perechi val ecouri
+        497 The Final Slope|scurgere cosasi deja cleste
+        498 Every Wing|recolta zbor lentile dans
+        499 Where Light Ends|prabusire bucla paza asalt
+        500 !The Hollow Crown|deja seceri palnii
         """
         var r: [Int: (String, String)] = [:]; for l in t.split(separator: "\n") { let q = l.split(separator: "|"), s = q[0].firstIndex(of: " ")!; r[Int(q[0][..<s])!] = (String(q[0][q[0].index(after: s)...]), String(q[1])) }; return r
     }()
     static let bosi = ["straja", "titan", "matca", "leviatan", "secera", "gemenii", "furtuna", "neagra"], bosi2 = ["fateta", "spargator", "carabus", "candelabru", "tesatoare", "idol", "manta", "inima"]
-    static let bosi3 = ["topitor", "rafinarie", "balaur", "caldera", "turbina", "urias", "pasare", "tiran"], bosi4 = ["clopot", "recif", "undita", "calmar", "polip", "inimi", "molie", "nebuloasa"], lumi = [bosi, bosi2, bosi3, bosi4]
+    static let bosi3 = ["topitor", "rafinarie", "balaur", "caldera", "turbina", "urias", "pasare", "tiran"], bosi4 = ["clopot", "recif", "undita", "calmar", "polip", "inimi", "molie", "nebuloasa"], bosi5 = ["salvator", "amiral", "bocitor", "devorator", "astrolab", "ceasornic", "obelisc", "goala"], lumi = [bosi, bosi2, bosi3, bosi4, bosi5]
+    /// Lumea 5: la câte secunde vine o maree. Primul nivel după boss este liniștit, apoi atracția se întețește spre următorul.
+    static func maree(_ n: Int) -> Double? { guard n > 400, n <= 500 else { return nil }; let l = n - 400; if l % 5 == 0 { return l % 10 == 0 ? 13 : nil }; let k = l == 1 ? 0 : [14.0, 12, l % 25 < 12 && l > 5 ? 0 : 11, 9][(l - 1) % 5]; return k > 0 ? k : nil }
     /// Lumea 4: câți nori de gaz plutesc. Aer curat după boss și din când în când pe parcurs; ceață deasă înaintea lui.
     static func nori(_ n: Int) -> Int? { guard n > 300, n <= 400 else { return nil }; let l = n - 300, k = n % 5 == 0 ? l / 10 % 2 : l == 1 ? 0 : [1, 2, l % 25 < 12 && l > 5 ? 1 : 2, 3][(l - 1) % 5]; return k > 0 ? k : nil }
     /// Lumea 3: la câte secunde vine un val de căldură. După boss rar, apoi tot mai des; uneori deloc, ca să se vadă inamicii.
@@ -501,14 +623,14 @@ enum Niveluri {
 
     /// Ciorna: șabloanele pe rând, iar dacă e nevoie de mai multe grupuri, încă o dată, dinspre cealaltă parte și ceva mai pline.
     static func ciorna(_ n: Int, grupuri G: Int) -> Nivel {
-        let (nume, s) = lista[n]!, g = n <= 100 ? pow(Double(n - 6) / 94, 0.7) : min(0.72, 0.45 + 0.1 * Double((n - 1) / 100)) + 0.45 * pow(Double((n - 1) % 100) / 99, 0.8) * (n > 200 ? 0.9 : 1), sef = n % 5 == 0, k = (n - 1) % 100 / 25, B = lumi[(n - 1) / 100], treapta = (n - 1) % 25 / 5; var V: [Val] = [], z = Zar(UInt64(n) &* 104729 &+ 7)
+        let (nume, s) = lista[n]!, g = n <= 100 ? pow(Double(n - 6) / 94, 0.7) : min(n > 400 ? 0.76 : 0.72, 0.45 + 0.1 * Double((n - 1) / 100)) + 0.45 * pow(Double((n - 1) % 100) / 99, 0.8) * (n > 200 ? 0.9 : 1), sef = n % 5 == 0, k = (n - 1) % 100 / 25, B = lumi[(n - 1) / 100], treapta = (n - 1) % 25 / 5; var V: [Val] = [], z = Zar(UInt64(n) &* 104729 &+ 7)
         let ids = s.split(separator: " ").map(String.init)
         for i in 0..<30 { if i >= (sef ? 3 : 4) && V.count >= G { break }; let id = ids[(i + i / ids.count) % ids.count]; for (j, q) in sablon(id, g).enumerated() {
             let c = V.count, inv = z.below(2) == 0; let intrare = !inv ? q.3 : q.3 == "stanga" ? "dreapta" : q.3 == "dreapta" ? "stanga" : q.3
-            V.append(Val(tip: q.0, nr: min(26, Int((Double(q.1) * (i >= ids.count ? 1.12 : 1)).rounded())), forma: q.2, intrare: intrare, y: ["tunar", "scutier", "reparator", "prisma", "cuptor", "cazan"].contains(q.0) ? 204 : q.0 == "mina" ? 178 : [186.0, 192, 198][z.below(3)], plonjeu: (((n > 200 ? 2.0 : 2.3) - 0.9 * g - 0.08 * Double(min(i, 7))) * 100).rounded() / 100, pana: c == 0 ? 0 :  j > 0 ? 10 + Int(8 * g) : 4 + min(i, 5) + Int(6 * g)))
+            V.append(Val(tip: q.0, nr: min(26, Int((Double(q.1) * (i >= ids.count ? 1.12 : 1)).rounded())), forma: q.2, intrare: intrare, y: ["tunar", "scutier", "reparator", "prisma", "cuptor", "cazan", "palnie", "secera"].contains(q.0) ? 204 : q.0 == "mina" ? 178 : [186.0, 192, 198][z.below(3)], plonjeu: (((n > 200 ? 2.0 : 2.3) - 0.9 * g - 0.08 * Double(min(i, 7))) * 100).rounded() / 100, pana: c == 0 ? 0 :  j > 0 ? 10 + Int(8 * g) : 4 + min(i, 5) + Int(6 * g)))
         } }
         let id = !sef ? nil : treapta == 4 ? B[k * 2 + 1] : B[k * 2] + (treapta == 0 ? "" : "\(treapta + 1)")
-        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n), caldura: caldura(n), nori: nori(n))
+        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n), caldura: caldura(n), nori: nori(n), maree: maree(n))
     }
     struct Masurat { var reusit = 0.0, timp = 0.0, stele = 0.0, curat = 0.0 }
     /// Joacă nivelul de `m` ori, cu echipamentul pe care îl are de obicei un jucător ajuns acolo.
@@ -526,21 +648,23 @@ enum Niveluri {
         var G = sef ? 5 : 8, v = ciorna(n, grupuri: G); v.viata = nominal; v.foc = 1.1
         if !sef { for _ in 0..<7 { let m = proba(v, .mediu, 10, E), q = t.timp / m.timp, nou = max(5, min(16, G + Int(((q - 1) * Double(G)).rounded()))); if nou == G { break }; G = nou; v = ciorna(n, grupuri: G); v.viata = nominal; v.foc = 1.1 } }
         var bun = v, cost = 1e9; let jos = nominal * (sef ? 0.5 : 0.7), sus = nominal * (sef ? 2.4 : n > 100 ? 3.2 : 1.6)
-        for k in 0..<16 {
+        for k in 0..<(n > 200 ? 24 : 16) {
             let m = proba(v, .mediu, 20, E, k * 7), c = abs(log(m.timp / t.timp)) * 2 + abs(m.reusit - t.reusit) * 1.5
             if c < cost { cost = c; bun = v }; if c < 0.16 { break }
             // întâi durata, din viață; apoi greutatea, din ritmul focului. Un nivel prea greu nu are voie să fie și lung.
             v.viata = min(sus, max(jos, v.viata * pow(max(0.6, min(1.7, t.timp / m.timp)), m.reusit < 0.4 ? 1.4 : 1.1) * (m.reusit < t.reusit - 0.2 ? 0.92 : 1))); v.foc = min(n > 200 ? 3.2 : 2.3, max(0.7, v.foc * (1 + (m.reusit - t.reusit) * (n > 100 ? 1.1 : 0.45))))
+            // de la un punct focul mai des nu mai înseamnă mai greu: proiectilele devin mai iuți, pe aceleași drumuri
+            if n > 200, m.reusit > t.reusit + 0.05, v.foc > 2.2 { v.iute = min(1.7, (v.iute ?? 1) + 0.08) } else if m.reusit < t.reusit - 0.1, let q = v.iute { v.iute = q > 1.1 ? q - 0.06 : nil }
         }
         // proba finală este cea din raport, cu alte semințe; cât timp nu o trece, nivelul se mai înmoaie
-        for _ in 0..<8 { let (ok, m) = proba2(bun, E); if ok { break }; if m.timp < (sef ? 58 : 34) { bun.viata *= 1.06 } else { bun.viata *= 0.94 }; bun.foc = max(0.7, bun.foc * 0.93) }
-        bun.viata = (bun.viata * 100).rounded() / 100; bun.foc = (bun.foc * 100).rounded() / 100; bun.timp = (proba(bun, .bun, 15, E).timp * 1.25).rounded(); return bun
+        for _ in 0..<8 { let (ok, m) = proba2(bun, E); if ok { break }; if m.timp < (sef ? 58 : 34) { bun.viata *= 1.06 } else { bun.viata *= 0.94 }; bun.foc = max(0.7, bun.foc * 0.93); if let q = bun.iute { bun.iute = q > 1.1 ? q - 0.05 : nil } }
+        if let q = bun.iute { bun.iute = (q * 100).rounded() / 100 }; bun.viata = (bun.viata * 100).rounded() / 100; bun.foc = (bun.foc * 100).rounded() / 100; bun.timp = (proba(bun, .bun, 15, E).timp * 1.25).rounded(); return bun
     }
     /// Un nivel este bun dacă poate fi terminat de oricine cu răbdare, nu este nici imposibil, nici gratuit.
     static func verifica(_ v: Nivel, _ E: [[Echipare]], _ m: Int = 24) -> (String, Bool) {
         let a = proba(v, .incepator, m, E, 100), b = proba(v, .mediu, m, E, 200), c = proba(v, .bun, m, E, 300), s = proba(v, .bun, m, E, 400, slab: true), sef = v.boss != nil, major = v.nr % 25 == 0
         let ok = b.reusit >= (major ? 0.45 : sef ? 0.55 : 0.70) && c.reusit >= (major ? 0.6 : 0.75) && a.reusit >= (major ? 0.04 : sef ? 0.12 : 0.35) && s.reusit > 0.04 && (v.nr <= 5 || b.timp >= (sef ? 55 : 32) && b.timp <= (sef ? 125 : 62)) && (v.nr <= 5 || c.curat < 0.95)
-        return (String(format: "%3d %@ grupuri %2d viață %5.2f foc %4.2f  începător %3.0f%%  mediu %3.0f%% %3.0f s  bun %3.0f%% %3.0f s  jumătate din trepte %3.0f%%  stele %.1f %@", v.nr, v.nume.padding(toLength: 18, withPad: " ", startingAt: 0), v.valuri.count, v.viata, v.foc, a.reusit * 100, b.reusit * 100, b.timp, c.reusit * 100, c.timp, s.reusit * 100, b.stele, ok ? "" : "  <<<"), ok)
+        return (String(format: "%3d %@ grupuri %2d viață %5.2f foc %4.2f iute %4.2f  începător %3.0f%%  mediu %3.0f%% %3.0f s  bun %3.0f%% %3.0f s  jumătate din trepte %3.0f%%  stele %.1f %@", v.nr, v.nume.padding(toLength: 18, withPad: " ", startingAt: 0), v.valuri.count, v.viata, v.foc, v.iute ?? 1, a.reusit * 100, b.reusit * 100, b.timp, c.reusit * 100, c.timp, s.reusit * 100, b.stele, ok ? "" : "  <<<"), ok)
     }
     private static func proba2(_ v: Nivel, _ E: [[Echipare]]) -> (Bool, Masurat) { var q = v; q.viata = (v.viata * 100).rounded() / 100; q.foc = (v.foc * 100).rounded() / 100; return (verifica(q, E).1, proba(q, .mediu, 24, E, 200)) }
     static func echipamente() -> [[Echipare]] { (1...5).map { Simulare.echipamente(seed: UInt64($0), la: 500) } }

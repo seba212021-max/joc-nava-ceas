@@ -16,6 +16,10 @@ public struct Boss: Sendable {
     var amestec: [Int] = [], sens = 1.0
     /// Tiranul solar a desprins steaua: de acum, între atacuri vine mereu câte un val de căldură, cu o zonă sigură care alunecă.
     public var soare = false; var valDat = false
+    /// Coroana Goală a deschis orizontul: mareea nu mai încetează, doar își schimbă direcția între atacuri.
+    public var orizont = false
+    /// Umbra de pe locul din care a tras mai devreme și cât s-a stins, 0…1.
+    public var umbra = V2.zero, umbraT = 1.0
     /// Cât din viață a pierdut de curând. O ultimată îl rănește serios, dar nu poate încheia singură lupta.
     var soc = 0.0
     init(_ t: TipBoss, viata k: Double) { tip = t; viata = t.viata * k; viataMax = viata; pieseMax = t.piese.map { $0.viata * k }; piese = pieseMax; pieseLovit = t.piese.map { _ in 99 } }
@@ -52,11 +56,11 @@ extension Lupta {
         let prag = runda == nil ? 0.15 : 0.4, parte = min(d / boss!.viataMax, runda == nil ? 0.25 : 1) / (1 + (boss!.soc / prag) * (boss!.soc / prag)); boss!.soc += parte
         boss!.viata -= parte * boss!.viataMax; boss!.lovit = 0; evenimente.append(.lovit(at)); let n = boss!.tip.faze.count
         if boss!.viata <= 0 {
-            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; boss!.semne = []; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); caldura.stinge(); for i in coloane.indices { coloane[i].viu = false }
+            boss!.viata = 0; boss!.pas = .mort; boss!.t = 0; boss!.semne = []; inghet = max(inghet, 4); distruse += 1; adaugaScor(3000 * multiplicator); plateste(9, la: boss!.p, bucati: 12); curataGloante(); caldura.stinge(); maree.stinge(); for i in coloane.indices { coloane[i].viu = false }
             for i in inamici.indices where inamici[i].viu { inamici[i].stare = .pleaca; inamici[i].t = 0; inamici[i].drum.0 = inamici[i].p }
             evenimente.append(.bossDistrus(boss!.p))
         } else if boss!.faza < n - 1, boss!.viata < boss!.viataMax * (1 - Double(boss!.faza + 1) / Double(n)) {
-            boss!.faza += 1; boss!.indice = 0; boss!.atac = ""; boss!.semne = []; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); caldura.stinge(); for i in coloane.indices { coloane[i].viu = false }; evenimente.append(.bossFaza(boss!.faza))
+            boss!.faza += 1; boss!.indice = 0; boss!.atac = ""; boss!.semne = []; boss!.incarca = 0; boss!.pauza = 1.5; curataGloante(); caldura.stinge(); maree.stinge(); for i in coloane.indices { coloane[i].viu = false }; evenimente.append(.bossFaza(boss!.faza))
         }
     }
     /// Ajutoare chemate de boss: intră din părți și își găsesc un loc liber.
@@ -71,7 +75,7 @@ extension Lupta {
     private mutating func coloana(_ x: Double, brat: Int, latime: Double = 26, anunt: Double = 0.95, tine: Double = 0.55, vx: Double = 0, jos: Bool = false) { for q in coloane.indices where !coloane[q].viu { coloane[q] = Coloana(viu: true, x: x, latime: latime, anunt: anunt, tine: tine, brat: brat, vx: vx, jos: jos); return } }
 
     mutating func pasBoss(_ dt: Double) {
-        guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.ceas += dt; b.lovit += dt; b.soc *= exp(-dt / 2); for i in b.pieseLovit.indices { b.pieseLovit[i] += dt }; let sus = 174.0
+        guard var b = boss else { return }; b.pp = b.p; b.t += dt; b.ceas += dt; b.lovit += dt; b.umbraT = min(1, b.umbraT + dt / 0.9); b.soc *= exp(-dt / 2); for i in b.pieseLovit.indices { b.pieseLovit[i] += dt }; let sus = 174.0
         switch b.pas {
         case .intra:
             let u = Curba.iesire(b.t / 1.5)
@@ -99,6 +103,7 @@ extension Lupta {
             if b.soare, !b.valDat, !caldura.viu { b.valDat = true; b.pauza = Caldura.anunt + Caldura.arde + 0.5; pornesteCaldura(1, aluneca: 24); return }; b.valDat = false
             let l = b.tip.faze[fz]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0; b.semne = []; b.semn = 0; b.sens = nava.x > Ecran.w / 2 ? 1 : -1
             if b.atac == "soare", b.soare { b.atac = "flux" }
+            if b.orizont { if b.atac == "orizont" { b.atac = "inele" }; if !maree.viu { boss = b; pornesteMaree(mareeSens, tine: 7); b = boss! } }
             // atacul unei piese rupte este înlocuit cu cel mai simplu
             let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
             if b.atac == "ceata", nori.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }
@@ -249,6 +254,51 @@ extension Lupta {
         case "pui": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("geoda", 2 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         case "roiuri": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("roi", 4 + fz * 2, b.p); evenimente.append(.focInamic(gura)) }; if t > 1.7 { gata() }
         case "mine": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("mina", 3 + min(1, fz), b.p); evenimente.append(.focInamic(gura)) }; if t > 1.6 { gata() }
+        case "maree":
+            // mareea trage într-o parte, iar rândurile au poarta tot mai mult în partea cealaltă: ține-te contra ei
+            let n = 3 + min(1, fz), pas = 1.35
+            if b.salva == 0, b.semne.isEmpty { b.gol = clamp(nava.x, 60, Ecran.w - 60); if !maree.viu { boss = b; pornesteMaree(b.gol < Ecran.w / 2 ? -1 : 1, tine: Double(n) * pas - 0.6); b = boss! } }
+            let u = (t - 0.5 - Double(b.salva) * pas) / 0.9; b.semn = clamp(u, 0, 1)
+            if b.salva < n, u > 0, b.semne.isEmpty { if b.salva > 0 { b.gol = clamp(b.gol - maree.sens * 34, 40, Ecran.w - 40) }; var x = 9.0; while x < Ecran.w { if abs(x - b.gol) > 28 { b.semne.append(V2(x, 158 + cos((x - b.gol) * 0.03) * 7)) }; x += 21 } }
+            if b.salva < n, u >= 1 { for q in b.semne { trageInamic(q, V2(0, -78)) }; b.semne = []; b.salva += 1; foc = true }
+            if t > 1.6 + Double(n) * pas { gata() }
+        case "inele":
+            // roata de materie: proiectilele înconjoară bossul și se desprind pe rând, măturând ecranul dintr-o parte în alta
+            let n = 16 + min(1, fz) * 6, pas = 0.17
+            if b.salva < n, t >= 0.7 + Double(b.salva) * pas { let u = Double(b.salva % 11) / 10, s = b.salva / 11 % 2 == 0 ? b.sens : -b.sens; if b.salva % 11 != 5 { trageOrbita(b.p, b.tip.raza + 17, iese: -.pi / 2 + s * mix(-0.80, 0.80, u), sens: s, 104) }; b.salva += 1; foc = b.salva % 3 == 1 }
+            if t > 1.5 + Double(n) * pas { gata() }
+        case "curbura":
+            // lumina îndoită: cinci raze se strâng într-un punct și se desfac dincolo de el; punctul este arătat din timp
+            let n = 4 + min(1, fz), pas = 0.95, u = (t - 0.1 - Double(b.salva) * pas) / 0.75
+            if b.salva < n, u > 0, b.semne.isEmpty { b.gol = clamp(nava.x + [0.0, 26, -26, 0, 14][b.salva] * b.sens, 40, Ecran.w - 40); b.semne = (-2...2).map { V2(b.gol + Double($0) * 34, 164 - abs(Double($0)) * 3) } }
+            b.semn = clamp(u, 0, 1)
+            if b.salva < n, u >= 1 { let f = V2(b.gol, 82); for q in b.semne { trageInamic(q, (f - q).unit * ((f - q).length / 1.05)) }; b.semne = []; b.salva += 1; foc = true }
+            if t > 1.3 + Double(n) * pas { gata() }
+        case "ecouri":
+            // trage, se mută, iar umbra rămasă repetă salva prin golurile celei dintâi
+            let n = 3 + min(1, fz), pas = 1.45
+            if b.salva < n * 2, t >= 0.8 + Double(b.salva / 2) * pas + Double(b.salva % 2) * 0.72 {
+                let ecou = b.salva % 2 == 1, o = ecou ? b.umbra : gura, m = ecou ? 4 : 5; if !ecou { b.umbra = gura; b.umbraT = 0; b.gol = atan2(Ecran.navaY - o.y, clamp(nava.x, 40, Ecran.w - 40) - o.x) }
+                for k in 0..<m { let a = b.gol + (Double(k) - Double(m - 1) / 2) * 0.31; trageInamic(o, V2(cos(a), sin(a)) * 82) }; if ecou { evenimente.append(.ecou(o)) }; b.salva += 1; foc = true
+            }
+            if t > 1.0 + Double(n) * pas { gata() }
+        case "prabusire":
+            // proiectilele se strâng într-un punct, stau o clipă, apoi izbucnesc rar în toate părțile
+            let n = 2 + min(1, fz), pas = 1.75
+            if b.salva < n, t >= 0.6 + Double(b.salva) * pas {
+                let c = V2(clamp(nava.x + [0.0, 48, -48][b.salva % 3] * b.sens, 40, Ecran.w - 40), 132 - Double(b.salva % 2) * 10), o = Double(b.salva) * 0.16 + b.sens * 0.05; evenimente.append(.strange(c))
+                for k in 0..<10 { let a = o + Double(k) / 10 * 2 * .pi, w = V2(cos(a), sin(a)); trageInamic(c + w * 48, w * (-42 * 1.78), sta: 1.3, apoi: w * 66) }; b.salva += 1; foc = true
+            }
+            if t > 1.6 + Double(n) * pas { gata() }
+        case "epave":
+            // bucăți de navă grele și lente; dintre cinci culoare, două alăturate rămân mereu libere
+            let n = 4 + min(1, fz), pas = 0.98, lat = Ecran.w / 5, u = (t - 0.1 - Double(b.salva) * pas) / 0.8
+            if b.salva < n, u > 0, b.semne.isEmpty { let q = Int(b.gol), liber = b.salva == 0 ? zar.below(4) : q <= 0 ? 1 : q >= 3 ? 2 : q + (zar.unit() < 0.5 ? -1 : 1); b.gol = Double(liber); let L = (0..<5).filter { $0 != liber && $0 != liber + 1 }, sar = b.salva % 3; for (k, c) in L.enumerated() where k != sar || b.salva % 2 == 1 { b.semne.append(V2(lat * (Double(c) + 0.5), 172)) } }
+            b.semn = clamp(u, 0, 1)
+            if b.salva < n, u >= 1 { for q in b.semne { for w in [V2(-7, 2), V2(7, -1), V2(0, 10)] { trageInamic(q + w, V2(0, -68), greu: true) } }; b.semne = []; b.salva += 1; foc = true }
+            if t > 1.3 + Double(n) * pas { gata() }
+        case "orizont": if b.salva == 0, t > 0.8 { b.salva = 1; b.orizont = true; boss = b; pornesteMaree(mareeSens, tine: 7); undaSoare(b.p); b = boss! }; if t > 2.2 { gata() }
+        case "gemeni": if b.salva == 0, t > 0.75 { b.salva = 1; boss = b; cheama("pereche", 2 + min(1, fz) * 2, b.p); leagaPerechi(90, cat.tip("pereche")); evenimente.append(.focInamic(gura)) }; if t > 1.8 { gata() }
         default:
             let n = 3 + min(1, fz)
             if b.salva < n, t >= 0.75 + Double(b.salva) * 0.62 {

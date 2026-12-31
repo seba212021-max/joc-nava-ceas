@@ -75,6 +75,15 @@ def nebula_mediu(out):
     Image.fromarray(srgb8(gaussian_filter(col, (1.0, 1.0, 0)), 4)).save(f"{out}/nebula_mediu.png")
 
 
+def orizont_mediu(out):
+    """Orizontul Negru în metal: întuneric aproape complet, un arc alb subțire al inelului și o margine rece; contrast maxim."""
+    n = 128; y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; y = -y; w = fbm((n, n), 4, 113, 4); col = np.ones((n, n, 3)) * np.array([.010, .012, .022]); col += step(-.2, .6, w)[..., None] * np.array([.05, .06, .11])
+    r = np.hypot(x - .10, (y - .34) * 1.0); e = np.hypot(x - .10, (y - .34) / .24); col += np.exp(-((r - .30) / .030) ** 2)[..., None] * np.array([1.9, 1.85, 1.75]); col += (np.exp(-((e - .72) / .20) ** 2) * (1 - .45 * x))[..., None] * np.array([1.25, 1.12, .98]); col *= np.where(r < .27, .03, 1)[..., None]
+    def blob(cx, cy, sx, sy, a=0): c, s = np.cos(a), np.sin(a); u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c; return np.exp(-(u / sx) ** 2 - (v / sy) ** 2)
+    col += blob(-.46, .56, .10, .30, .7)[..., None] * np.array([1.5, 1.55, 1.7]) + blob(.55, -.45, .42, .04, .5)[..., None] * np.array([.30, .42, .75])
+    Image.fromarray(srgb8(gaussian_filter(col, (.9, .9, 0)), 4)).save(f"{out}/orizont_mediu.png")
+
+
 def zgomot(out):
     n = 256; a = fbm((n, n), 4, 11, 6, .55); b = fbm((n, n), 4, 23, 5, .55, True); c = fbm((n, n), 16, 37, 4, .6); q = lambda v: (np.clip((v - np.quantile(v, .01)) / (np.quantile(v, .99) - np.quantile(v, .01)), 0, 1) * 255).astype(np.uint8)
     Image.fromarray(np.dstack([q(a), q(b), q(c)])).save(f"{out}/zgomot.png")
@@ -82,4 +91,4 @@ def zgomot(out):
 
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, forja_mediu, nebula_mediu, zgomot): f(o)
+    for f in [globals()[n] for n in sys.argv[2:]] or (planeta, cer, mediu, centura_mediu, forja_mediu, nebula_mediu, orizont_mediu, zgomot): f(o)

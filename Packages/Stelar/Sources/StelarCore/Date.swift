@@ -4,7 +4,7 @@ public struct TipInamic: Codable, Sendable {
     public let id, nume: String, viata, raza, scor, greutate: Double
     /// Tiparul de foc: `nimic`, `tinta`, `trei`, `prisma` (se desface în trei), `arunca`, `unduit`, `spor`. `pauza` = secunde între salve, `viteza` = puncte pe secundă.
     public let foc: String, pauza, viteza: Double
-    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`, `mina`, `reparator`, `teleportat`, `divizor`; lumea 2: `oglinda`, `geoda`, `prisma`, `legat`; lumea 3: `cenusa`, `jaratic`, `cazan`, `cuptor`; lumea 4: `meduza`, `balon`, `pandar`, `tipar`. `dela` = nivelul de la care apare.
+    /// Comportament: `formatie`, `plonjor`, `kamikaze`, `scut`, `mina`, `reparator`, `teleportat`, `divizor`; lumea 2: `oglinda`, `geoda`, `prisma`, `legat`; lumea 3: `cenusa`, `jaratic`, `cazan`, `cuptor`; lumea 4: `meduza`, `balon`, `pandar`, `tipar`; lumea 5: `pereche`, `rasunet`, `palnie`, `secera`. `dela` = nivelul de la care apare.
     public let fel: String
     public let scut: Double, dela: Int
 }
@@ -26,7 +26,11 @@ public struct Nivel: Codable, Sendable { public let nr: Int, nume: String; publi
     public var caldura: Double?
     /// Lumea 4: câte bancuri de ceață plutesc în partea de sus, cel mult 3.
     public var nori: Int?
-    public init(nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double, prada: Double? = nil, cristale: Int? = nil, caldura: Double? = nil, nori: Int? = nil) { self.nori = nori; self.cristale = cristale; self.caldura = caldura; self.nr = nr; self.nume = nume; self.valuri = valuri; self.boss = boss; self.viata = viata; self.foc = foc; self.timp = timp; self.prada = prada }
+    /// Lumea 5: la câte secunde vine o maree.
+    public var maree: Double?
+    /// De câte ori mai iuți sunt proiectilele inamice, din lumea 3 încolo; fără valoare = 1.
+    public var iute: Double?
+    public init(nr: Int, nume: String, valuri: [Val], boss: String?, viata: Double, foc: Double, timp: Double, prada: Double? = nil, cristale: Int? = nil, caldura: Double? = nil, nori: Int? = nil, maree: Double? = nil) { self.maree = maree; self.nori = nori; self.cristale = cristale; self.caldura = caldura; self.nr = nr; self.nume = nume; self.valuri = valuri; self.boss = boss; self.viata = viata; self.foc = foc; self.timp = timp; self.prada = prada }
 }
 /// O piesă de boss: locul față de corp, jumătățile zonei de lovire, viața și atacul pe care îl duce. `orbita` = raza, unghiul de pornire, viteza.
 public struct TipPiesa: Codable, Sendable { public let cadru: String, x, y, w, h, viata: Double, atac: String?, orbita: [Double]?, dy, dyRupt: Double? }
@@ -54,7 +58,7 @@ public struct Catalog: Sendable {
             guard let u = Bundle.module.url(forResource: n, withExtension: "json", subdirectory: "date"), let d = try? Data(contentsOf: u) else { fatalError("Lipsește \(n).json") }
             do { return try JSONDecoder().decode(T.self, from: d) } catch { fatalError("\(n).json: \(error)") }
         }
-        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]) + (load("lumea3") as [Nivel]) + (load("lumea4") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi")
+        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]) + (load("lumea3") as [Nivel]) + (load("lumea4") as [Nivel]) + (load("lumea5") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi")
     }
     public func tip(_ id: String) -> Int { inamici.firstIndex { $0.id == id } ?? 0 }
     public func nivel(_ n: Int) -> Nivel { niveluri.first { $0.nr == n } ?? niveluri[0] }

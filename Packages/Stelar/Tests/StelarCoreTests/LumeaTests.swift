@@ -7,7 +7,7 @@ import Testing
     static let c = Catalog.comun, sefi = c.niveluri.filter { $0.boss != nil }.map(\.nr)
 
     @Test func nivelurileSuntIntregi() {
-        let L = Self.c.niveluri; #expect(L.map(\.nr) == Array(1...400)); #expect(Set(L.map(\.nume)).count == 400)
+        let L = Self.c.niveluri; #expect(L.map(\.nr) == Array(1...500)); #expect(Set(L.map(\.nume)).count == 500)
         for n in L {
             #expect((n.boss != nil) == (n.nr % 5 == 0)); #expect(n.boss != nil ? n.valuri.count >= 3 : n.valuri.count >= 5, "nivelul \(n.nr)"); #expect(n.viata > 0 && n.foc >= 0.7 && n.foc <= 3.2 && n.timp > 20)
             for v in n.valuri { let t = Self.c.inamici.first { $0.id == v.tip }; #expect(t != nil && t!.dela <= n.nr, "\(v.tip) apare prea devreme, la nivelul \(n.nr)"); #expect(["arc", "v", "unda", "cerc", "doua", "linie"].contains(v.forma) && ["sus", "stanga", "dreapta", "nor"].contains(v.intrare) && v.nr >= 2 && v.nr <= 28) }
@@ -15,15 +15,15 @@ import Testing
     }
     @Test func douazeciDeBosiDiferiti() {
         // câte 20 pe lume, niciunul de două ori
-        let id = Self.c.niveluri.compactMap(\.boss), B = Self.c.bosi; #expect(id.count == 80 && Set(id) == Set(B.map(\.id)) && Set(B.map(\.nume)).count == 80)
-        #expect((1...16).allSatisfy { n in B.first { $0.id == Self.c.nivel(n * 25).boss }!.major }); #expect(Set(B.map(\.familie)).count == 32)
+        let id = Self.c.niveluri.compactMap(\.boss), B = Self.c.bosi; #expect(id.count == 100 && Set(id) == Set(B.map(\.id)) && Set(B.map(\.nume)).count == 100)
+        #expect((1...20).allSatisfy { n in B.first { $0.id == Self.c.nivel(n * 25).boss }!.major }); #expect(Set(B.map(\.familie)).count == 40)
         for b in B {
             #expect(b.faze.count == (b.major ? 3 : 2) && b.pauze.count == b.faze.count && !b.piese.isEmpty, "\(b.id)")
             // orice piesă are un atac folosit în luptă: ruperea ei se simte
             for p in b.piese { if let a = p.atac { #expect(b.faze.contains { $0.contains(a) }, "\(b.id): \(p.cadru) nu face nimic") } }
         }
         // fiecare evoluție aduce o piesă nouă și un atac nou, nu doar viață
-        for f in ["straja", "matca", "secera", "furtuna", "fateta", "carabus", "tesatoare", "manta", "topitor", "balaur", "turbina", "pasare", "clopot", "undita", "polip", "molie"] { let L = B.filter { $0.familie == f }; #expect(L.count == 4); for (a, b) in zip(L, L.dropFirst()) { #expect(b.piese.count > a.piese.count && !Set(b.faze.joined()).subtracting(a.faze.joined()).isEmpty, "\(b.id)") } }
+        for f in ["straja", "matca", "secera", "furtuna", "fateta", "carabus", "tesatoare", "manta", "topitor", "balaur", "turbina", "pasare", "clopot", "undita", "polip", "molie", "salvator", "bocitor", "astrolab", "obelisc"] { let L = B.filter { $0.familie == f }; #expect(L.count == 4); for (a, b) in zip(L, L.dropFirst()) { #expect(b.piese.count > a.piese.count && !Set(b.faze.joined()).subtracting(a.faze.joined()).isEmpty, "\(b.id)") } }
     }
     @Test func cevaNouLaCelMultCinciNiveluri() {
         var vazute = Set<String>(), ultim = 0
@@ -32,11 +32,11 @@ import Testing
     @Test func dupaBossUrmeazaUnRespiro() { for n in Self.c.niveluri where n.nr > 5 { #expect((n.prada ?? 1 > 1) == (n.nr % 5 == 1), "nivelul \(n.nr)") } }
 
     /// Fiecare nivel, jucat cu echipamentul pe care îl are de obicei cineva ajuns acolo.
-    @Test(arguments: 1...400) func robotulTermina(_ n: Int) {
+    @Test(arguments: 1...500) func robotulTermina(_ n: Int) {
         var v = 0, T: [Double] = []; for s in 1...8 { let e = Self.E[s % Self.E.count][n - 1], r = Robot.joaca(nivel: n, .bun, seed: UInt64(s + 40), echipare: e); if r.victorie { v += 1; T.append(r.timp) } }
         #expect(v >= 4, "nivelul \(n): \(v) din 8"); guard !T.isEmpty else { return }; let t = T.sorted()[T.count / 2], sef = n % 5 == 0; #expect(t > (sef ? 45 : 24) && t < (sef ? 135 : 70), "nivelul \(n): \(T) s")
     }
-    static let E = (1...3).map { Simulare.echipamente(seed: UInt64($0), la: 400) }
+    static let E = (1...3).map { Simulare.echipamente(seed: UInt64($0), la: 500) }
 
     /// Drumul navei prin foc: din toate locurile în care ar putea fi, cu o mână obișnuită, rămâne mereu măcar unul neatins.
     struct Drum {
@@ -90,7 +90,7 @@ import Testing
         lupta(1, 25); #expect(p.cristale == 1); lupta(3, 25); #expect(p.cristale == 3); lupta(3, 25); lupta(3, 30); lupta(3, 24); #expect(p.cristale == 3); lupta(2, 100); #expect(p.cristale == 5)
     }
     @Test func endlessAduceBosiiIntalniti() {
-        for nv in [11, 40, 100, 160, 200, 240, 300, 340, 400] { for s in 1...4 { var ult = ""; for k in 0..<12 { let b = Endless.sector(k, samanta: UInt64(s), putere: 1, nivel: nv).0.boss!; #expect(b != ult || nv < 25); ult = b; #expect(Self.c.niveluri.first { $0.boss == b }!.nr <= max(10, nv)) } } }
+        for nv in [11, 40, 100, 160, 200, 240, 300, 340, 400, 450, 500] { for s in 1...4 { var ult = ""; for k in 0..<12 { let b = Endless.sector(k, samanta: UInt64(s), putere: 1, nivel: nv).0.boss!; #expect(b != ult || nv < 25); ult = b; #expect(Self.c.niveluri.first { $0.boss == b }!.nr <= max(10, nv)) } } }
         #expect(Set((0..<12).map { Endless.sector($0, samanta: 3, putere: 1, nivel: 100).0.boss! }).count >= 7)
     }
 }

@@ -278,5 +278,61 @@
   "fel": "tipar",
   "scut": 0,
   "dela": 321
+ },
+ {
+  "id": "pereche",
+  "nume": "Binary",
+  "viata": 5,
+  "raza": 7.6,
+  "scor": 200,
+  "greutate": 2.3,
+  "foc": "tinta",
+  "pauza": 5.2,
+  "viteza": 78,
+  "fel": "pereche",
+  "scut": 0,
+  "dela": 406
+ },
+ {
+  "id": "rasunet",
+  "nume": "Echo",
+  "viata": 6,
+  "raza": 8.2,
+  "scor": 240,
+  "greutate": 2.8,
+  "foc": "tinta",
+  "pauza": 4.6,
+  "viteza": 84,
+  "fel": "rasunet",
+  "scut": 0,
+  "dela": 411
+ },
+ {
+  "id": "palnie",
+  "nume": "Sinkhole",
+  "viata": 11,
+  "raza": 8.8,
+  "scor": 280,
+  "greutate": 3.4,
+  "foc": "tinta",
+  "pauza": 5.6,
+  "viteza": 60,
+  "fel": "palnie",
+  "scut": 0,
+  "dela": 416
+ },
+ {
+  "id": "secera",
+  "nume": "Reaver",
+  "viata": 7,
+  "raza": 8.6,
+  "scor": 260,
+  "greutate": 3.0,
+  "foc": "trei",
+  "pauza": 3.6,
+  "viteza": 82,
+  "fel": "secera",
+  "scut": 0,
+  "dela": 421
  }
 ]

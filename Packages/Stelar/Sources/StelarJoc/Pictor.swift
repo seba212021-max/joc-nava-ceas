@@ -23,7 +23,7 @@ import StelarRegie
     fileprivate let vedere = Arta.u4("u_vedere"), nori = Arta.u4("u_nori"), unda1 = Arta.u4("u_unda1"), unda2 = Arta.u4("u_unda2"), gaura = Arta.u4("u_gaura")
     fileprivate let shadere: [Mat: SKShader], shFundal: SKShader, shLumi: [SKShader]
     /// Foaia de decor a lumii curente (2–5). Prima lume rămâne mereu, pentru ecranul de pornire; din celelalte stă în memorie cel mult una.
-    private static let numeLumi = ["", "centura", "forja", "nebula"]
+    private static let numeLumi = ["", "centura", "forja", "nebula", "orizont"]
     private let uFoaie: SKUniform, uCerLume: SKUniform
     /// Ce se oglindește în metal: fiecare lume are harta ei mică.
     private let uMediu: SKUniform, mediuAcasa: SKTexture; private var mediuLume: SKTexture?

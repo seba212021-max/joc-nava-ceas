@@ -62,14 +62,14 @@ extension Regie {
         if vazuta > 0 { nava(np, an, idx, foc) }
         efecte(.sus, kx, ky, nx, ny)
         // ---- pericole: mereu deasupra exploziilor
-        caldura(kx, ky); coloane(kx, ky)
+        caldura(kx, ky); mareea(nx, ny); coloane(kx, ky)
         // unde va cădea un jar aruncat în arc; încotro va porni o scânteie agățată
         for q in l.gloante where q.viu {
             if q.cade > 0 { let t = (q.v.y + (q.v.y * q.v.y + 2 * q.cade * max(0, q.p.y - Ecran.navaY)).squareRoot()) / q.cade; if t > 0.05 { let u = clamp(1 - t / 2.2, 0, 1); pun(.lumina, haloMic, q.p.x + q.v.x * t + kx, Ecran.navaY, 0.85 - 0.35 * u, 0.24, F4(1, 0.34, 0.16, 1) * Float(0.25 + 0.6 * u)) } }
             if q.sta > 0, q.varsta > q.sta - 0.65 { let u = Curba.lin((q.varsta - q.sta + 0.65) / 0.65), d = q.apoi.unit, m = q.p + d * (16 * u); pun(.lumina, linie, m.x + kx, m.y + ky, 0.26, u, rot: atan2(-d.x, d.y), F4(1, 0.4, 0.3, 1) * Float(0.7 * u)) }
         }
-        for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = Curba.iesire(q.varsta / 0.12), r = q.greu ? 1.35 : 1; pun(.lumina, glontH, p.x + kx, p.y + ky, 0.78 * r * s, gri(0.75 + 0.15 * sin(ceas * 16 + p.x))) }
-        for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa)), s = 0.5 + 0.5 * Curba.iesire(q.varsta / 0.10); pun(.fx, q.greu ? glontG : glont, p.x + kx, p.y + ky, s, gri(1)) }
+        for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa) * (l.nivel.iute ?? 1)), s = Curba.iesire(q.varsta / 0.12), r = q.greu ? 1.35 : 1; pun(.lumina, glontH, p.x + kx, p.y + ky, 0.78 * r * s, gri(0.75 + 0.15 * sin(ceas * 16 + p.x))) }
+        for q in l.gloante where q.viu { let p = q.p - q.v * (Lupta.dt * (1 - alfa) * (l.nivel.iute ?? 1)), s = 0.5 + 0.5 * Curba.iesire(q.varsta / 0.10); pun(.fx, q.greu ? glontG : glont, p.x + kx, p.y + ky, s, gri(1)) }
         if fel == .lupta { hud() }
     }
 
@@ -198,6 +198,12 @@ extension Regie {
             if f == "cuptor" { let u = Curba.lin(e.usi); if e.usi > 0.5 { cadru = cuUsi[k] }; em += 0.8 * sin(u * .pi) + 0.35 * u; s *= 1 - 0.09 * sin(u * .pi) }
             if f == "balon" { let u = e.presiune, b = sin(e.varsta * (2 + 5 * u)) * (0.02 + 0.03 * u); s *= 0.86 + 0.26 * u; sx = 1 + b; sy = 1 - b; em += 0.5 * u }
             if f == "meduza" { let u = (e.varsta * 0.62 + e.faza * 0.4).truncatingRemainder(dividingBy: 1), b = u < 0.25 ? sin(u / 0.25 * .pi) : -0.45 * sin((u - 0.25) / 0.75 * .pi); sx = 1 - 0.13 * b; sy = 1 + 0.12 * b }
+            if f == "secera" { let a = e.inclinare; chip[i].rot.x = a; chip[i].rot.v = 0; if e.dezgolit { em += 1.1 } }
+            if f == "palnie" { em += 0.35 * sin(e.varsta * 5); let w = (e.varsta * 0.8 + e.faza).truncatingRemainder(dividingBy: 1); pun(.lumina, undaMica, p.x, p.y, 1.30 * (1 - 0.72 * w), F4(1, 0.36, 0.48, 1) * Float(0.42 * sin(w * .pi))) }
+            if e.scapat { p.x += sin(ceas * 75) * 0.9 }
+            if e.umbraT >= 0 {   // umbra: aceeași mască, tot mai aprinsă până trage
+                let u = e.umbraT / Lupta.ecouDupa; pun(.lumina, haloMic, e.umbra.x + kx, e.umbra.y + ky, 0.7 + 0.5 * u, F4(1, 0.25, 0.42, 1) * Float(0.25 + 0.5 * u)); metal(.inamici, sir[n / 2], e.umbra + V2(kx, ky), s * (1 + 0.05 * sin(e.umbraT * 24)), emisie: 1.2 + 1.2 * u, lum: 0.5, alfa: 0.30 + 0.30 * u)
+            }
             if f == "cazan" { let u = e.presiune; em += u * (0.6 + 0.6 * sin(e.varsta * (6 + 20 * u))); s *= 1 + 0.10 * u; if u > 0.7 { p.x += sin(ceas * 80) * 1.1 * (u - 0.7) / 0.3 } }
             if f == "oglinda" { let u = Curba.lin(e.oglinda); if e.reflecta { cadru = cuOglinda[k] }; em += 0.9 * sin(u * .pi); s *= 1 - 0.10 * sin(u * .pi) }   // plăcile se închid printr-o strângere scurtă
             metal(.inamici, cadru, p, s, rot: c.rot.x, albire: 0.62 * Curba.stingere(e.lovit / 0.11), emisie: em, luciu: V2((p.x - 104) * 0.0012, 0), alfa: al); if sx != 1 || sy != 1 { desene[desene.count - 1].sx *= sx; desene[desene.count - 1].sy *= sy }
@@ -205,6 +211,10 @@ extension Regie {
         // ochii din ceață: clipesc rar, fiecare în ritmul lui
         for e in l.inamici where e.viu && e.asteapta <= 0 && e.ceata > 0.3 {
             let p = poz(e), w = (e.varsta * 0.45 + e.faza).truncatingRemainder(dividingBy: 1), a = Curba.lin((e.ceata - 0.3) / 0.5) * (w > 0.93 ? 0.15 : 1) * (0.85 + 0.15 * sin(ceas * 4 + e.faza)); for s in [-1.0, 1] { pun(.lumina, haloMic, p.x + s * 3.3, p.y - 2.5, 0.24, 0.24 * (w > 0.93 ? 0.3 : 1), F4(1, 0.42, 0.58, 1) * Float(a)) }
+        }
+        // doi Binary: firul prin care se țin unul de altul, ca o undă între două stele
+        l.perechi { a, b in
+            let p = poz(a), q = poz(b), d = q - p, m = p + d * 0.5; pun(.lumina, linie, m.x, m.y, 0.30, d.length / 36, rot: atan2(-d.x, d.y), F4(1, 0.36, 0.50, 1) * Float(0.34 + 0.12 * sin(ceas * 17 + a.faza))); pun(.lumina, haloMic, m.x, m.y, 0.30, F4(1, 0.75, 0.8, 1) * 0.5)
         }
         // raza dintre doi Linker: un fir gros, cu noduri de lumină care aleargă între capete
         l.legaturi { a, b in
@@ -227,6 +237,17 @@ extension Regie {
             if f == "cazan", e.presiune > 0.25 { let u = (e.presiune - 0.25) / 0.75, sc = Ecran.scaraInamic; for s in [-1.0, 1.0] { let w = (ceas * 2.3 + (s > 0 ? 0.5 : 0) + e.faza).truncatingRemainder(dividingBy: 1); pun(.lumina, haloMic, p.x + s * (8 + 3 * w) * sc, p.y + (10 + 13 * w) * sc, 0.16 + 0.30 * w, F4(1, 0.62, 0.68, 1) * Float((1 - w) * 0.75 * u)) }; pun(.lumina, haloMic, p.x, p.y, 0.6 + 0.5 * u, F4(1, 0.25, 0.4, 1) * Float(0.45 * u)) }
             _ = c
         }
+    }
+
+    /// Mareea: la anunț trec săgeți palide în direcția în care va trage; cât ține, praful curge pe lângă navă.
+    private func mareea(_ nx: Double, _ ny: Double) {
+        let m = lupta.maree; guard m.viu else { return }; let s = m.sens, rece = F4(0.62, 0.76, 1, 1)
+        if m.semn > 0 {
+            let u = m.semn, a = Curba.lin(u / 0.2) * (1 - Curba.lin((u - 0.85) / 0.15))
+            for k in 0..<5 { let w = (m.t * 0.95 + Double(k) * 0.2).truncatingRemainder(dividingBy: 1), x = 104 + s * (w - 0.5) * 168, q = Float(a * sin(w * .pi) * 0.95); for v in [-1.0, 1] { pun(.lumina, linie, x - s * 2.4, 62 + v * 3.2, 0.62, 0.30, rot: s * v * 0.72, rece * q) } }
+        }
+        let k = abs(m.trage); guard k > 0.03 else { return }
+        for i in 0..<9 { let o = Double(i), v = 0.9 + 0.45 * Double((i * 7) % 5) / 4, w = (ceas * v + o * 0.387).truncatingRemainder(dividingBy: 1), y = 8 + Double((i * 31) % 86), x = (s > 0 ? w : 1 - w) * 240 - 16; if abs(x - nx) > 12 || abs(y - ny) > 12 { pun(.lumina, linie, x, y, 0.30, 0.42 + 0.3 * v, rot: .pi / 2, rece * Float(0.42 * k * sin(w * .pi))) } }
     }
 
     /// Valul de căldură. La anunț se văd întâi coloanele răcoroase, în culoarea rece a siguranței; restul ecranului mocnește tot mai tare, apoi urcă focul.
@@ -274,6 +295,7 @@ extension Regie {
         let p = V2(px(mix(b.pp.x, b.p.x, alfa)) + kx, px(mix(b.pp.y, b.p.y, alfa)) + ky), trage = b.pas == .mort ? moartea / 1.04 : 0, vx = (b.p.x - b.pp.x) * 60, rot = clamp(-vx * 0.0022, -0.1, 0.1) + (b.pas == .mort ? 0.16 * Curba.intrare(trage) : 0), co = cos(rot), si = sin(rot)
         let intra = b.pas == .intra ? Curba.lin((b.t - 0.7) / 0.7) : 1.0, furie = Double(b.faza) * 0.35, foc = max(bossFoc.x, trage), luc = V2(p.x * 0.001 - 0.1, 0), dy = b.tip.dy ?? 0
         pun(.lumina, halo, p.x, p.y, (0.72 + 0.35 * foc) * b.tip.raza / 30, F4(1, 0.16, 0.34, 1) * Float((0.34 + 0.5 * foc + furie * 0.4) * intra))
+        if b.umbraT < 1 { let u = b.umbraT, q = b.umbra + V2(kx, ky + b.tip.raza * 0.8); metal(.sef, pg.corp[0], q, emisie: 1.6 + 1.2 * u, lum: 0.45, alfa: 0.34 * Curba.varf(u, 0.6), dy: dy); pun(.lumina, haloMic, b.umbra.x + kx, b.umbra.y + ky, 0.6 + 0.8 * u, F4(1, 0.4, 0.5, 1) * Float(u)) }
         func loc(_ i: Int) -> V2 { let q = b.loc(i); return V2(q.x * co - q.y * si, q.x * si + q.y * co) + p }
         // piesele din margine sunt ținute de corp printr-un fir de energie, ca să nu pară că plutesc când s-a rupt ce era între ele
         for i in b.piese.indices where b.piese[i] > 0 && b.tip.piese[i].orbita == nil && abs(b.tip.piese[i].x) > 70 { let r = loc(i), d = r - p; pun(.lumina, linie, p.x + d.x * 0.62, p.y + d.y * 0.62, 0.34 + 0.05 * sin(ceas * 7), d.length * 0.62 / 32, rot: atan2(-d.x, d.y), F4(1, 0.35, 0.5, 1) * Float(0.55 * intra)) }

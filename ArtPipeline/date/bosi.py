@@ -152,4 +152,37 @@ major("inimi","Twin Hearts","inimi",22,30,"sus",[P("inima",0,0,16,16,110,"puls",
  [["puls","evantai","petale"],["fulgere","puls","icre"],["petale","puls","fulgere","solzi"]],500)
 major("nebuloasa","The Living Nebula","nebuloasa",33,18,"arc",doi("voal",71,0,15,20,85,"solzi")+doi("nerv",30,-34,8,15,70,"tentacule")+[P("tepusa",0,-43,10,17,90,"lance"),P("celula",0,6,12,12,52,"petale",[88,0,1]),P("celula",0,6,12,12,52,"petale",[88,3.1416,1])],
  [["lance","solzi","evantai"],["tentacule","petale","puls","momeala"],["ceata","petale","solzi","puls","tentacule"]],570)
+# ---------- lumea 5 ----------
+familie("salvator",["Salvager","Magnetic Salvager","Hauling Salvager","Master Salvager"],"salvator",29,[42,38,32,26],["dreapta","sus","stanga","arc"],
+ [doi("carlig",50,-7,13,20,62,"epave"),[P("magnet",0,-40,12,12,55,"prabusire")],[P("container",0,2,12,10,42,"mine",[72,0,1.05]),P("container",0,2,12,10,42,"mine",[72,3.1416,1.05])],doi("fierastrau",76,2,14,15,54,"matura")],
+ [[["epave","evantai","perdea"],["evantai","epave","inel"]],
+  [["prabusire","epave","evantai"],["epave","prabusire","ploaie"]],
+  [["mine","epave","prabusire"],["epave","mine","evantai","prabusire"]],
+  [["matura","prabusire","epave"],["mine","matura","epave","prabusire"]]])
+familie("bocitor",["Mourner","Lantern Mourner","Veiled Mourner","Pale Mourner"],"bocitor",27,[46,42,38,30],["arc","dreapta","sus","stanga"],
+ [doi("coasa",50,-4,12,21,62,"ecouri"),[P("felinar",0,-41,9,14,55,"curbura")],doi("mantie",76,2,14,19,54,"solzi"),[P("suflet",0,2,11,12,42,"sateliti",[70,0,1.2]),P("suflet",0,2,11,12,42,"sateliti",[70,3.1416,1.2])]],
+ [[["ecouri","evantai","spirala"],["evantai","ecouri","perdea"]],
+  [["curbura","ecouri","evantai"],["ecouri","curbura","spirala"]],
+  [["solzi","curbura","ecouri"],["ecouri","solzi","evantai","curbura"]],
+  [["sateliti","ecouri","curbura"],["solzi","sateliti","ecouri","curbura"]]])
+familie("astrolab",["Astrolabe","Pointing Astrolabe","Dialed Astrolabe","Grand Astrolabe"],"astrolab",29,[40,36,30,26],["sus","stanga","arc","dreapta"],
+ [[P("sfera",0,2,12,12,58,"inele",[64,0,1.1]),P("sfera",0,2,12,12,58,"inele",[64,3.1416,1.1])],[P("ac",0,-40,9,15,55,"lance")],doi("cadran",78,-2,14,15,56,"curbura"),doi("luna",27,-35,9,13,46,"gemeni")],
+ [[["inele","evantai","culoar"],["evantai","inele","ploaie"]],
+  [["lance","inele","evantai"],["inele","lance","caleidoscop"]],
+  [["curbura","inele","lance"],["inele","curbura","evantai","lance"]],
+  [["gemeni","curbura","inele"],["lance","gemeni","inele","curbura"]]])
+familie("obelisc",["Obelisk","Capped Obelisk","Runed Obelisk","Eternal Obelisk"],"obelisc",26,[38,34,30,24],["stanga","arc","dreapta","sus"],
+ [doi("stela",49,-4,11,21,62,"poarta"),[P("piramida",0,-41,11,13,55,"maree")],[P("runa",0,2,11,11,42,"prabusire",[72,0,1.0]),P("runa",0,2,11,11,42,"prabusire",[72,3.1416,1.0])],doi("aripa",78,1,14,19,56,"fulgere")],
+ [[["poarta","evantai","curbura"],["evantai","poarta","inel"]],
+  [["maree","poarta","evantai"],["poarta","maree","perdea"]],
+  [["prabusire","maree","poarta"],["maree","prabusire","evantai","poarta"]],
+  [["fulgere","maree","prabusire"],["poarta","fulgere","maree","prabusire"]]])
+major("amiral","Dead Admiral","amiral",33,20,"sus",doi("turela",71,-3,14,17,80,"epave")+[P("prora",0,-42,11,15,90,"lance")]+doi("ancora",31,-32,9,16,65,"matura"),
+ [["epave","evantai","lance"],["matura","epave","rachete"],["maree","lance","epave","rachete","matura"]],470)
+major("devorator","The Devourer","devorator",33,20,"arc",doi("falca",68,-3,14,20,82,"cleste")+[P("colt",0,-42,10,14,90,"prabusire"),P("rest",0,2,12,12,55,"inele",[86,0,.95]),P("rest",0,2,12,12,55,"inele",[86,3.1416,.95])],
+ [["prabusire","evantai","cleste"],["inele","prabusire","maree"],["cleste","maree","inele","prabusire","epave"]],500)
+major("ceasornic","Time Keeper","ceasornic",32,20,"sus",doi("rotita",70,0,15,16,82,"inele")+doi("greutate",30,-34,8,15,65,"ecouri")+[P("aratator",0,-43,9,16,90,"lance")],
+ [["ecouri","evantai","lance"],["inele","ecouri","curbura"],["lance","inele","maree","ecouri","gemeni"]],510)
+major("goala","The Hollow Crown","goala",33,18,"arc",doi("varf",71,0,15,19,86,"curbura")+doi("raza",30,-35,8,15,72,"ecouri")+[P("nucleu",0,-44,11,16,92,"prabusire"),P("stea",0,6,12,12,54,"inele",[88,0,1]),P("stea",0,6,12,12,54,"inele",[88,3.1416,1])],
+ [["curbura","ecouri","evantai"],["prabusire","inele","gemeni","maree"],["orizont","inele","curbura","prabusire","ecouri"]],590)
 json.dump(L,open("Packages/Stelar/Sources/StelarCore/Resources/date/bosi.json","w"),indent=1,ensure_ascii=False); print(len(L))

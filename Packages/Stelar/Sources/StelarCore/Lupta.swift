@@ -19,7 +19,7 @@ public struct Nava: Sendable {
     public var elan = 0.0, xInainte = Ecran.w / 2, xDrone = Ecran.w / 2, racireDrone = 0.0, dronaLa = 0, transformare = 0.0, lovituri = 0, lant = 0, absoarbe = 0.0
     public static let raza = 3.8, razaRazant = 12.5
 }
-public enum StareInamic: Sendable { case liber, intra, tine, plonjeaza, tinteste, atac, pleaca, dispare, apare }
+public enum StareInamic: Sendable { case liber, intra, tine, plonjeaza, tinteste, atac, pleaca, dispare, apare, muta }
 public struct Inamic: Sendable {
     public var stare = StareInamic.liber, tip = 0, p = V2.zero, pp = V2.zero, viata = 0.0, viataMax = 1.0, scut = 0.0, scutMax = 0.0
     public var t = 0.0, asteapta = 0.0, durata = 1.0, loc = V2.zero, val = 0, foc = 0.0
@@ -35,6 +35,8 @@ public struct Inamic: Sendable {
     public var usi = 0.0, jar = 0.0, presiune = 0.0, renascut = false
     /// Lumea 4: cât îl ascunde ceața și cât a ieșit din ea un Lurker, amândouă 0…1.
     public var ceata = 0.0, iese = 0.0
+    /// Lumea 5: umbra unui Echo (locul, ce va trage, de când; −1 = niciuna) și dacă și-a pierdut perechea și încă nu a plonjat.
+    public var umbra = V2.zero, umbraT = -1.0, scapat = false; var umbraV = V2.zero
     public var viu: Bool { stare != .liber }
     /// Vizibil pe ecran și deci atacabil.
     public var expus: Bool { viu && p.y < Ecran.h + 4 && p.y > -10 && asteapta <= 0 }
@@ -76,6 +78,8 @@ public enum Ev: Sendable, Equatable {
     case caldura(Bool), ars(V2), jar(V2, Bool), usi(V2), porneste(V2)
     /// Lumea 4: un nor nou și unul risipit.
     case nor(V2), risipit(V2, Int)
+    /// Lumea 5: mareea (direcția; întâi anunț, apoi trage), un Binary rămas singur, umbra unui Echo a tras, bossul strânge proiectile într-un punct.
+    case maree(Double, Bool), scapa(V2), ecou(V2), strange(V2)
     case implozie(V2), victorie, infrangere
     case valEndless(Int), valCurat, alegere, putere(Putere), critic(V2), trofeu(Int)
 }
@@ -123,6 +127,7 @@ public struct Lupta: Sendable {
     public var coloane = ContiguousArray(repeating: Coloana(), count: maxColoane)
     public var cristale = ContiguousArray(repeating: Cristal(), count: maxCristale)
     public var caldura = Caldura()
+    public var maree = Maree(); var mareeDe = 0.0, mareeSens = 1.0, palnii: [Int] = []
     public var nori = ContiguousArray(repeating: Nor(), count: maxNori)
     public var laser = Laser(), vartejuri = [Vartej(), Vartej()], meteori = ContiguousArray(repeating: Meteor(), count: 6)
     public var boss: Boss?
@@ -149,7 +154,7 @@ public struct Lupta: Sendable {
         nava.putereArma = e.putereArma(echipare.armaTreapta); nava.viataMax = s.viata + e.vieti(echipare.viata) + (echipare.ajutor ? 1 : 0); nava.viata = nava.viataMax
         recompensa = e.recompensa(nivel: n) * (reluat ? e.reluare : 1) * (nivel.prada ?? 1)
         greutateTotala = max(1, nivel.valuri.reduce(0) { $0 + Double($1.nr) * cat.inamici[cat.tip($1.tip)].greutate } + (nivel.boss != nil ? 14 : 0))
-        ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64); punCristale(); punNori()
+        ultimata.folosiri = folosiriMax ?? 0; ultimata.incarcare = ult.reincarcare == nil ? 1 : 0.55; evenimente.reserveCapacity(64); punCristale(); punNori(); mareeSens = n % 2 == 0 ? 1 : -1; mareeDe = 6
     }
 
     func ritmFoc() -> Double { (runda == nil ? nivel.foc : 1.1 + 0.19 * greu) * (echipare.ajutor ? 0.72 : 1) }
@@ -195,7 +200,7 @@ public struct Lupta: Sendable {
         case .victorie: sfarsit += dt
         case .infrangere: sfarsit += dt
         }
-        pasUltimata(dt); let di = dt * ritmInamici; pasInamici(di); if boss != nil { pasBoss(di) }; pasCristale(dt); pasCaldura(di); pasNori(dt); pasTrageri(dt); pasGloante(di * ritmGloante); pasPrada(dt)
+        pasUltimata(dt); let di = dt * ritmInamici; pasInamici(di); if boss != nil { pasBoss(di) }; pasCristale(dt); pasCaldura(di); pasMaree(dt); pasNori(dt); pasTrageri(dt); pasGloante(di * ritmGloante); pasPrada(dt)
     }
     mutating func incarca(_ d: Double) { let v = ultimata.incarcare; ultimata.incarcare = min(1, v + d); if v < 1, ultimata.incarcare >= 1, ult.folosiri == nil || ultimata.folosiri > 0 { evenimente.append(.ultimataGata) } }
 
@@ -274,7 +279,7 @@ public struct Lupta: Sendable {
             e.p = e.drum.0; e.pp = e.p; e.foc = d.pauza * (0.45 + 0.75 * zar.unit()) / ritmFoc()
             inamici[i] = e; k += 1
         }
-        if d.fel == "legat" { leagaPerechi(valUrmator, t) }
+        if d.fel == "legat" || d.fel == "pereche" { leagaPerechi(valUrmator, t) }
     }
 
     // MARK: inamici
@@ -284,10 +289,12 @@ public struct Lupta: Sendable {
         switch d.fel {
         case "meduza": let u = (e.varsta * 0.62 + e.faza * 0.4).truncatingRemainder(dividingBy: 1); return leagan(e) + V2(0, 9 * (u < 0.25 ? Curba.iesire(u / 0.25) : 1 - Curba.lin((u - 0.25) / 0.75)) - 4)
         case "pandar": return leagan(e) * 0.5 + V2(0, -26 * Curba.lin(e.iese))
-        case "tipar": return .zero
+        case "tipar", "secera", "pereche": return .zero
         default: return leagan(e)
         }
     }
+    private func pendul(_ e: Inamic) -> V2 { let a = e.unghi; return V2(sin(a) * Inamic.brat, Inamic.brat * (1 - cos(a))) }
+    private func locOrizont(_ e: Inamic, _ i: Int, _ d: TipInamic) -> V2 { d.fel == "pereche" ? dansPereche(i) : d.fel == "secera" ? e.loc + pendul(e) : e.loc }
     /// Norul din care iese valul `k`, dacă nivelul are măcar unul des.
     private func ascunzis(_ k: Int) -> V2? { let L = (0..<3).filter { nori[$0].viu && nori[$0].pleaca <= 0 && nori[$0].t > 0 }; return L.isEmpty || boss != nil ? nil : nori[L[k % L.count]].p }
     private mutating func pasInamici(_ dt: Double) {
@@ -304,6 +311,7 @@ public struct Lupta: Sendable {
                 }
             }
         }
+        palnii.removeAll(keepingCapacity: true)
         for i in inamici.indices where inamici[i].viu {
             var e = inamici[i]; let d = cat.inamici[e.tip]; e.pp = e.p; e.lovit += dt; e.scutLovit += dt
             if e.asteapta > 0 { e.asteapta -= dt; inamici[i] = e; continue }
@@ -312,15 +320,17 @@ public struct Lupta: Sendable {
             if e.jar > 0 { e.jar -= dt; if e.jar <= 0 { e.jar = 0; e.viataMax /= 0.55; e.viata = e.viataMax * 0.8; e.foc = max(e.foc, 1.2); evenimente.append(.jar(e.p, true)) } }
             if d.fel == "pandar" { e.iese = clamp(e.iese + (e.stare == .tinteste ? dt : -dt) / 0.4, 0, 1); if e.stare == .tine { cautaNor(&e, i, dt) } }
             if d.fel == "tipar", e.stare != .pleaca { e.loc = drumTipar(e); e.drum.3 = e.loc }
+            if d.fel == "palnie" { palnii.append(i) } else if d.fel == "rasunet" { pasEcou(&e, d, dt) }
             if d.fel == "balon", faza == .lupta, e.stare != .intra { e.presiune = min(1, e.presiune + dt / Inamic.umflare) }
             if d.fel == "oglinda" { e.oglinda = clamp(e.oglinda + (e.vreaOglinda ? dt : -dt) / 0.22, 0, 1) }
             switch e.stare {
             case .intra:
                 let u = Curba.lin(e.t / e.durata) * 0.35 + clamp(e.t / e.durata, 0, 1) * 0.65, s = leganat(e, d), k = Curba.lin((e.t / e.durata - 0.6) / 0.4)
                 p = traseu([e.drum.0, e.drum.1, e.drum.2, e.drum.3], u) + s * k
+                if d.fel == "pereche" { p = p + (dansPereche(i) - e.loc) * k } else if d.fel == "secera" { p = p + pendul(e) * k }
                 if e.t >= e.durata { e.stare = .tine; e.t = 0 }
             case .tine:
-                p = e.loc + leganat(e, d); if d.fel == "tipar", !capDeSir(i) { e.foc = max(e.foc, 0.9) }
+                p = locOrizont(e, i, d) + leganat(e, d); if d.fel == "tipar", !capDeSir(i) { e.foc = max(e.foc, 0.9) }
                 if faza == .lupta, !hold, !focOprit, e.jar <= 0 { e.foc -= dt }
                 if d.fel == "cazan", faza == .lupta, !hold { e.presiune = min(1, e.presiune + dt / Inamic.fierbere); if e.presiune >= 1, !focOprit { e.stare = .tinteste; e.t = 0; e.foc = d.pauza } }
                 if d.fel == "cuptor", e.foc <= 0, e.usi < 0.9 { e.foc = 0.01 }
@@ -330,6 +340,7 @@ public struct Lupta: Sendable {
                 else if d.fel == "teleportat", e.t > 2.6, !hold { e.stare = .dispare; e.t = 0 }
                 if e.foc <= 0, e.stare == .tine, e.jar <= 0 {
                     if d.fel == "kamikaze" { e.stare = .tinteste; e.t = 0; e.foc = d.pauza }
+                    else if d.fel == "secera", !e.trece(dt) { }      // se încarcă doar pornind de jos, ca să tragă tot de jos
                     else if d.foc != "nimic" { e.stare = .tinteste; e.t = 0; e.foc = d.pauza * zar.range(0.85, 1.25) / ritmFoc() * (1 - 0.5 * e.presiune) }
                 }
             case .tinteste where d.fel == "mina":
@@ -340,15 +351,20 @@ public struct Lupta: Sendable {
                 p = e.loc + leagan(e); if e.t >= 0.4 { e.stare = .tinteste; e.t = 0 }
             case .tinteste:
                 // anunț de 0,65 s: se încarcă vizibil înainte să tragă sau să plonjeze
-                p = e.loc + leganat(e, d)
-                if d.fel == "kamikaze" {
+                p = locOrizont(e, i, d) + leganat(e, d)
+                if e.scapat { if e.t >= 0.65 { e.scapat = false; e.foc = d.pauza; inamici[i] = e; plonjeaza(i); e = inamici[i] } }
+                else if d.fel == "kamikaze" {
                     // se aliniază după navă, apoi rămâne pe direcția aleasă
                     let u = e.t / 0.7; e.loc.x += clamp(nava.x - e.loc.x, -95 * dt, 95 * dt) * (u < 0.72 ? 1 : 0); p = e.loc + leagan(e) * (1 - Curba.lin(u)); p.y += 7 * Curba.lin(u)
                     if u >= 1 { e.stare = .atac; e.t = 0; e.drum.0 = p }
-                } else if e.t >= 0.65 {
+                } else if e.t >= 0.65, d.fel != "secera" || e.trece(dt) {
                     e.stare = .tine; e.t = 0; let o = V2(e.p.x, e.p.y - d.raza), to = (V2(nava.x, Ecran.navaY) - o).unit
                     if d.fel == "cazan", e.presiune >= 1 { inamici[i] = e; varsa(i); e.presiune = 0 }
                     else if d.foc == "arunca" { trageCenusa(e) }
+                    else if d.fel == "rasunet", o.y > 95 {
+                        // trage, lasă umbra pe loc și alunecă mai departe
+                        trageInamic(o, to * d.viteza); evenimente.append(.focInamic(o)); e.umbra = e.p; e.umbraV = to * d.viteza; e.umbraT = 0; e.drum.0 = e.loc; e.loc = liber(V2(clamp(e.loc.x + (e.loc.x < 60 ? 1 : e.loc.x > 148 ? -1 : zar.unit() < 0.5 ? -1 : 1) * 40, 22, 186), e.loc.y)); e.stare = .muta
+                    }
                     else if d.foc == "unduit" { if o.y > 95 { trageUnduit(o, d.viteza); evenimente.append(.focInamic(o)) } }
                     else if d.foc == "spor" { trageSpor(o, d.viteza); evenimente.append(.focInamic(o)) }
                     else if o.y > 95 {
@@ -356,6 +372,8 @@ public struct Lupta: Sendable {
                         evenimente.append(.focInamic(o))
                     }
                 }
+            case .muta:
+                p = V2(mix(e.drum.0.x, e.loc.x, Curba.lin(e.t / 0.7)), mix(e.drum.0.y, e.loc.y, Curba.lin(e.t / 0.7))) + leagan(e); if e.t >= 0.7 { e.stare = .tine; e.t = 0 }
             case .atac where d.fel == "mina":
                 // coboară legănat; jos clipește 0,7 s, apoi aruncă patru schije în jos; drept sub ea rămâne loc de trecut
                 p = V2(e.drum.0.x + sin(e.varsta * 1.6 + e.faza) * 7, e.drum.0.y - d.viteza * e.t)
@@ -374,7 +392,7 @@ public struct Lupta: Sendable {
             case .liber: break
             }
             if hold, (ultimata.tinta - p).length < 86 { let c = ultimata.tinta - p, k = Curba.lin((ultimata.t - 0.25) / 1.1); let want = c * (0.86 * k) + V2(-c.y, c.x) * (0.35 * k * (1 - k)); e.tras = e.tras + (want - e.tras) * min(1, dt * 9) }
-            else if arma == .gravitatie, case let a = atractie(p), a != .zero { e.tras = e.tras + (a - e.tras) * min(1, dt * 11) }
+            else if arma == .gravitatie || vartejuri[0].viu || vartejuri[1].viu, case let a = atractie(p), a != .zero { e.tras = e.tras + (a - e.tras) * min(1, dt * 11) }
             else if e.tras != .zero { e.tras = e.tras * max(0, 1 - dt * 4); if e.tras.length < 0.2 { e.tras = .zero } }
             e.p = p + e.tras; inamici[i] = e
             if e.viu, faza == .lupta, nava.invulnerabil <= 0, abs(e.p.x - nava.x) < d.raza + 4, abs(e.p.y - Ecran.navaY) < d.raza + 6 { loveste(V2((e.p.x + nava.x) / 2, Ecran.navaY + 5)); raneste(i, 6, e.p) }
@@ -389,6 +407,7 @@ public struct Lupta: Sendable {
     private mutating func dupaDistrugere(_ e: Inamic, _ d: TipInamic) {
         if d.fel == "mina" { adancime += 1; evenimente.append(.mina(e.p)); if adancime < 5 { for k in inamici.indices where inamici[k].expus && (inamici[k].p - e.p).length < 36 { raneste(k, 3.5 * nivel.viata, inamici[k].p) } }; adancime -= 1 }
         if d.fel == "cazan" { explodeaza(e) }
+        if d.fel == "palnie" { prabuseste(e) }
         if d.fel == "balon" { lasaNor(e.p, e.presiune) }
         guard d.fel == "divizor" else { return }; let t = cat.tip("roi"); var k = 0
         for i in inamici.indices where !inamici[i].viu && k < 2 {
@@ -405,11 +424,12 @@ public struct Lupta: Sendable {
         if inamici[i].scut > 0 { inamici[i].scut -= dmg; inamici[i].scutLovit = 0; evenimente.append(.scutLovit(at, i)); if inamici[i].scut > 0 { return }; inamici[i].scut = 0; if cat.inamici[inamici[i].tip].fel == "geoda" { sparge(i) }; return }
         var dmg = dmg; if cat.inamici[inamici[i].tip].fel == "cuptor", inamici[i].usi < 0.5 { dmg *= Self.prinUsi; if inamici[i].viata > dmg { inamici[i].viata -= dmg; inamici[i].scutLovit = 0; evenimente.append(.usi(at)); return } }
         if cat.inamici[inamici[i].tip].fel == "pandar" { if inamici[i].ascuns { dmg *= Self.scufundat } else if acoperire(inamici[i].p + V2(0, 20 * inamici[i].iese)) < 0.25 { dmg *= Self.dezgolit } }
+        if cat.inamici[inamici[i].tip].fel == "secera", inamici[i].dezgolit { dmg *= Self.dezgolitJos }
         inamici[i].viata -= dmg; inamici[i].lovit = 0
         if inamici[i].viata <= 0 { if !devineJar(i) { distruge(i) } } else { evenimente.append(.lovit(at)) }
     }
     private mutating func distruge(_ i: Int) {
-        let e = inamici[i], d = cat.inamici[e.tip]; inamici[i].stare = .liber; laDistrugere(i); dupaDistrugere(e, d); distruse += 1; serie += 1; serieMax = max(serie, serieMax)
+        let e = inamici[i], d = cat.inamici[e.tip]; if d.fel == "pereche" { rupePereche(i) }; inamici[i].stare = .liber; laDistrugere(i); dupaDistrugere(e, d); distruse += 1; serie += 1; serieMax = max(serie, serieMax)
         adaugaScor(d.scor * multiplicator); evenimente.append(.distrus(tip: e.tip, e.p, (e.p - e.pp) * 60)); inghet = max(inghet, d.greutate > 2 ? 2 : 0)
         plateste(d.greutate, la: e.p)
         if deLaBonus >= 12, e.p.y > 90 { deLaBonus = 0; let b = Bonus.allCases[zar.below(nava.scut ? 4 : 3) % 4]; arunca(Prada(viu: true, p: e.p, v: V2(0, 26), bonus: b)) }
@@ -433,7 +453,7 @@ public struct Lupta: Sendable {
     }
 
     private mutating func pasGloante(_ dt: Double) {
-        let c = V2(nava.x, Ecran.navaY + 1), raza = ultimata.pas == .descarca && ult.id == "nova"
+        let c = V2(nava.x, Ecran.navaY + 1), raza = ultimata.pas == .descarca && ult.id == "nova", sec = dt, dt = dt * (nivel.iute ?? 1)   // mai iute, dar pe același drum: tiparele nu se schimbă
         for i in gloante.indices where gloante[i].viu {
             if gloante[i].ghid > 0 {   // racheta se întoarce încet spre navă, cât timp mai are până la ea
                 gloante[i].ghid -= dt; let v = gloante[i].v, to = c - gloante[i].p; if to.y < -40 { let a = atan2(v.y, v.x); var d = atan2(to.y, to.x) - a; d = atan2(sin(d), cos(d)); let n = a + clamp(d, -1.5 * dt, 1.5 * dt), l = min(86, v.length + 14 * dt); gloante[i].v = V2(cos(n), sin(n)) * l }
@@ -450,14 +470,14 @@ public struct Lupta: Sendable {
             if p.y < -10 || p.y > Ecran.h + (gloante[i].cade > 0 ? 90 : 14) || p.x < -10 || p.x > Ecran.w + 10 { gloante[i].viu = false; continue }
             if raza, p.y > Ecran.navaY, abs(p.x - nava.x) < 21 { gloante[i].viu = false; continue }
             if ultimata.pas == .descarca, ult.id == "singularitate", ultimata.t > 0.25 {
-                let d = ultimata.tinta - p, l = d.length; if l < 8 { gloante[i].viu = false; continue }; if l < 95 { gloante[i].p = p + d.unit * (150 * dt * (1.25 - l / 95)) }
+                let d = ultimata.tinta - p, l = d.length; if l < 8 { gloante[i].viu = false; continue }; if l < 95 { gloante[i].p = p + d.unit * (150 * sec * (1.25 - l / 95)) }
             }
             guard faza == .lupta else { continue }; if inghite(i) { continue }; let l = (gloante[i].p - c).length, r = gloante[i].greu ? 4.5 : 3.0
             if l < Nava.raza + r { if nava.invulnerabil <= 0 { gloante[i].viu = false; loveste(p) } }
             else if l < Nava.razaRazant * (are(.razant) > 0 ? 1.45 : 1), !gloante[i].razant, nava.invulnerabil <= 0, p.y < c.y + 5 { gloante[i].razant = true; adaugaScor(25 * multiplicator * (are(.tezaur) > 0 ? 3 : 1)); if ult.reincarcare != nil, !ultimata.activa { incarca(corp == .umbra ? 0.07 : 0.035) }; evenimente.append(.razant(p)) }
         }
         for i in coloane.indices where coloane[i].viu {
-            coloane[i].t += dt; if coloane[i].activa { coloane[i].x += coloane[i].vx * dt }; let q = coloane[i]; if q.t >= q.anunt, q.t - dt < q.anunt { evenimente.append(.bossRaza(q.x)) }
+            coloane[i].t += sec; if coloane[i].activa { coloane[i].x += coloane[i].vx * sec }; let q = coloane[i]; if q.t >= q.anunt, q.t - sec < q.anunt { evenimente.append(.bossRaza(q.x)) }
             if q.activa, abs(q.x - nava.x) < q.latime / 2 + Nava.raza - 1 { loveste(V2(nava.x + (q.x - nava.x) * 0.4, Ecran.navaY + 9)) }
             if q.t > q.anunt + q.tine + 0.3 { coloane[i].viu = false }
         }

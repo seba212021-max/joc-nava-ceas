@@ -112,6 +112,7 @@ extension Lupta {
             if arma != .rachete, arma != .bumerang, arma != .gravitatie, let v = reflexie(p, g.v, 1) { g.v = v; g.reflectat = true }
             trageri[i] = g
             if p.y > Ecran.h + 8 || p.y < -20 || p.x < -14 || p.x > Ecran.w + 14 { trageri[i].viu = false; continue }
+            if !palnii.isEmpty, arma != .rachete, arma != .bumerang { curbeaza(&g, dt); trageri[i].v = g.v }
             if g.lovite & (1 << 63) == 0, let b = boss, b.atins(p) {
                 if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.9, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 3.6 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }
                 dupaBoss(g, p); if !trece { continue }
@@ -137,7 +138,7 @@ extension Lupta {
         }
         for i in vartejuri.indices where vartejuri[i].viu { vartejuri[i].t += dt; if vartejuri[i].t > Vartej.durata { vartejuri[i].viu = false } }
     }
-    private mutating func vartej(_ p: V2, _ d: Double) {
+    mutating func vartej(_ p: V2, _ d: Double) {
         let k = vartejuri.firstIndex { !$0.viu } ?? 0; vartejuri[k] = Vartej(viu: true, p: V2(p.x, max(95, p.y)), t: 0); evenimente.append(.vartej(p))
         for i in inamici.indices where inamici[i].expus && (inamici[i].p - p).length < Vartej.raza { raneste(i, d * 1.15, inamici[i].p) }
     }

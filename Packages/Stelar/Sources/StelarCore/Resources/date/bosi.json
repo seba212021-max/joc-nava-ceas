@@ -5990,5 +5990,1526 @@
    1.1,
    0.85
   ]
+ },
+ {
+  "id": "salvator",
+  "nume": "Salvager",
+  "familie": "salvator",
+  "major": false,
+  "viata": 310,
+  "raza": 29,
+  "leagan": 42,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "carlig_st",
+    "x": -50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "carlig_dr",
+    "x": 50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   }
+  ],
+  "faze": [
+   [
+    "epave",
+    "evantai",
+    "perdea"
+   ],
+   [
+    "evantai",
+    "epave",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "salvator2",
+  "nume": "Magnetic Salvager",
+  "familie": "salvator",
+  "major": false,
+  "viata": 335,
+  "raza": 29,
+  "leagan": 38,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "carlig_st",
+    "x": -50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "carlig_dr",
+    "x": 50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "magnet",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "prabusire"
+   }
+  ],
+  "faze": [
+   [
+    "prabusire",
+    "epave",
+    "evantai"
+   ],
+   [
+    "epave",
+    "prabusire",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "salvator3",
+  "nume": "Hauling Salvager",
+  "familie": "salvator",
+  "major": false,
+  "viata": 360,
+  "raza": 29,
+  "leagan": 32,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "carlig_st",
+    "x": -50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "carlig_dr",
+    "x": 50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "magnet",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "prabusire"
+   },
+   {
+    "cadru": "container",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 10,
+    "viata": 42,
+    "atac": "mine",
+    "orbita": [
+     72,
+     0,
+     1.05
+    ]
+   },
+   {
+    "cadru": "container",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 10,
+    "viata": 42,
+    "atac": "mine",
+    "orbita": [
+     72,
+     3.1416,
+     1.05
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "mine",
+    "epave",
+    "prabusire"
+   ],
+   [
+    "epave",
+    "mine",
+    "evantai",
+    "prabusire"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "salvator4",
+  "nume": "Master Salvager",
+  "familie": "salvator",
+  "major": false,
+  "viata": 385,
+  "raza": 29,
+  "leagan": 26,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "carlig_st",
+    "x": -50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "carlig_dr",
+    "x": 50,
+    "y": -7,
+    "w": 13,
+    "h": 20,
+    "viata": 62,
+    "atac": "epave"
+   },
+   {
+    "cadru": "magnet",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "prabusire"
+   },
+   {
+    "cadru": "container",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 10,
+    "viata": 42,
+    "atac": "mine",
+    "orbita": [
+     72,
+     0,
+     1.05
+    ]
+   },
+   {
+    "cadru": "container",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 10,
+    "viata": 42,
+    "atac": "mine",
+    "orbita": [
+     72,
+     3.1416,
+     1.05
+    ]
+   },
+   {
+    "cadru": "fierastrau_st",
+    "x": -76,
+    "y": 2,
+    "w": 14,
+    "h": 15,
+    "viata": 54,
+    "atac": "matura"
+   },
+   {
+    "cadru": "fierastrau_dr",
+    "x": 76,
+    "y": 2,
+    "w": 14,
+    "h": 15,
+    "viata": 54,
+    "atac": "matura"
+   }
+  ],
+  "faze": [
+   [
+    "matura",
+    "prabusire",
+    "epave"
+   ],
+   [
+    "mine",
+    "matura",
+    "epave",
+    "prabusire"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "bocitor",
+  "nume": "Mourner",
+  "familie": "bocitor",
+  "major": false,
+  "viata": 310,
+  "raza": 27,
+  "leagan": 46,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "coasa_st",
+    "x": -50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "coasa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   }
+  ],
+  "faze": [
+   [
+    "ecouri",
+    "evantai",
+    "spirala"
+   ],
+   [
+    "evantai",
+    "ecouri",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "bocitor2",
+  "nume": "Lantern Mourner",
+  "familie": "bocitor",
+  "major": false,
+  "viata": 335,
+  "raza": 27,
+  "leagan": 42,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "coasa_st",
+    "x": -50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "coasa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "felinar",
+    "x": 0,
+    "y": -41,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "curbura"
+   }
+  ],
+  "faze": [
+   [
+    "curbura",
+    "ecouri",
+    "evantai"
+   ],
+   [
+    "ecouri",
+    "curbura",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "bocitor3",
+  "nume": "Veiled Mourner",
+  "familie": "bocitor",
+  "major": false,
+  "viata": 360,
+  "raza": 27,
+  "leagan": 38,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "coasa_st",
+    "x": -50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "coasa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "felinar",
+    "x": 0,
+    "y": -41,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "mantie_st",
+    "x": -76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "mantie_dr",
+    "x": 76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "solzi"
+   }
+  ],
+  "faze": [
+   [
+    "solzi",
+    "curbura",
+    "ecouri"
+   ],
+   [
+    "ecouri",
+    "solzi",
+    "evantai",
+    "curbura"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "bocitor4",
+  "nume": "Pale Mourner",
+  "familie": "bocitor",
+  "major": false,
+  "viata": 385,
+  "raza": 27,
+  "leagan": 30,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "coasa_st",
+    "x": -50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "coasa_dr",
+    "x": 50,
+    "y": -4,
+    "w": 12,
+    "h": 21,
+    "viata": 62,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "felinar",
+    "x": 0,
+    "y": -41,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "mantie_st",
+    "x": -76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "mantie_dr",
+    "x": 76,
+    "y": 2,
+    "w": 14,
+    "h": 19,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "suflet",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     0,
+     1.2
+    ]
+   },
+   {
+    "cadru": "suflet",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     70,
+     3.1416,
+     1.2
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "sateliti",
+    "ecouri",
+    "curbura"
+   ],
+   [
+    "solzi",
+    "sateliti",
+    "ecouri",
+    "curbura"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "astrolab",
+  "nume": "Astrolabe",
+  "familie": "astrolab",
+  "major": false,
+  "viata": 310,
+  "raza": 29,
+  "leagan": 40,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     3.1416,
+     1.1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "inele",
+    "evantai",
+    "culoar"
+   ],
+   [
+    "evantai",
+    "inele",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "astrolab2",
+  "nume": "Pointing Astrolabe",
+  "familie": "astrolab",
+  "major": false,
+  "viata": 335,
+  "raza": 29,
+  "leagan": 36,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "ac",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "inele",
+    "evantai"
+   ],
+   [
+    "inele",
+    "lance",
+    "caleidoscop"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "astrolab3",
+  "nume": "Dialed Astrolabe",
+  "familie": "astrolab",
+  "major": false,
+  "viata": 360,
+  "raza": 29,
+  "leagan": 30,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "ac",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "cadran_st",
+    "x": -78,
+    "y": -2,
+    "w": 14,
+    "h": 15,
+    "viata": 56,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "cadran_dr",
+    "x": 78,
+    "y": -2,
+    "w": 14,
+    "h": 15,
+    "viata": 56,
+    "atac": "curbura"
+   }
+  ],
+  "faze": [
+   [
+    "curbura",
+    "inele",
+    "lance"
+   ],
+   [
+    "inele",
+    "curbura",
+    "evantai",
+    "lance"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "astrolab4",
+  "nume": "Grand Astrolabe",
+  "familie": "astrolab",
+  "major": false,
+  "viata": 385,
+  "raza": 29,
+  "leagan": 26,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "sfera",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 58,
+    "atac": "inele",
+    "orbita": [
+     64,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "ac",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 15,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "cadran_st",
+    "x": -78,
+    "y": -2,
+    "w": 14,
+    "h": 15,
+    "viata": 56,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "cadran_dr",
+    "x": 78,
+    "y": -2,
+    "w": 14,
+    "h": 15,
+    "viata": 56,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "luna_st",
+    "x": -27,
+    "y": -35,
+    "w": 9,
+    "h": 13,
+    "viata": 46,
+    "atac": "gemeni"
+   },
+   {
+    "cadru": "luna_dr",
+    "x": 27,
+    "y": -35,
+    "w": 9,
+    "h": 13,
+    "viata": 46,
+    "atac": "gemeni"
+   }
+  ],
+  "faze": [
+   [
+    "gemeni",
+    "curbura",
+    "inele"
+   ],
+   [
+    "lance",
+    "gemeni",
+    "inele",
+    "curbura"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "obelisc",
+  "nume": "Obelisk",
+  "familie": "obelisc",
+  "major": false,
+  "viata": 310,
+  "raza": 26,
+  "leagan": 38,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "stela_st",
+    "x": -49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "stela_dr",
+    "x": 49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   }
+  ],
+  "faze": [
+   [
+    "poarta",
+    "evantai",
+    "curbura"
+   ],
+   [
+    "evantai",
+    "poarta",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "obelisc2",
+  "nume": "Capped Obelisk",
+  "familie": "obelisc",
+  "major": false,
+  "viata": 335,
+  "raza": 26,
+  "leagan": 34,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "stela_st",
+    "x": -49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "stela_dr",
+    "x": 49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "piramida",
+    "x": 0,
+    "y": -41,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "maree"
+   }
+  ],
+  "faze": [
+   [
+    "maree",
+    "poarta",
+    "evantai"
+   ],
+   [
+    "poarta",
+    "maree",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "obelisc3",
+  "nume": "Runed Obelisk",
+  "familie": "obelisc",
+  "major": false,
+  "viata": 360,
+  "raza": 26,
+  "leagan": 30,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "stela_st",
+    "x": -49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "stela_dr",
+    "x": 49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "piramida",
+    "x": 0,
+    "y": -41,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "maree"
+   },
+   {
+    "cadru": "runa",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "prabusire",
+    "orbita": [
+     72,
+     0,
+     1.0
+    ]
+   },
+   {
+    "cadru": "runa",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "prabusire",
+    "orbita": [
+     72,
+     3.1416,
+     1.0
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "prabusire",
+    "maree",
+    "poarta"
+   ],
+   [
+    "maree",
+    "prabusire",
+    "evantai",
+    "poarta"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "obelisc4",
+  "nume": "Eternal Obelisk",
+  "familie": "obelisc",
+  "major": false,
+  "viata": 385,
+  "raza": 26,
+  "leagan": 24,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "stela_st",
+    "x": -49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "stela_dr",
+    "x": 49,
+    "y": -4,
+    "w": 11,
+    "h": 21,
+    "viata": 62,
+    "atac": "poarta"
+   },
+   {
+    "cadru": "piramida",
+    "x": 0,
+    "y": -41,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "maree"
+   },
+   {
+    "cadru": "runa",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "prabusire",
+    "orbita": [
+     72,
+     0,
+     1.0
+    ]
+   },
+   {
+    "cadru": "runa",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "prabusire",
+    "orbita": [
+     72,
+     3.1416,
+     1.0
+    ]
+   },
+   {
+    "cadru": "aripa_st",
+    "x": -78,
+    "y": 1,
+    "w": 14,
+    "h": 19,
+    "viata": 56,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 78,
+    "y": 1,
+    "w": 14,
+    "h": 19,
+    "viata": 56,
+    "atac": "fulgere"
+   }
+  ],
+  "faze": [
+   [
+    "fulgere",
+    "maree",
+    "prabusire"
+   ],
+   [
+    "poarta",
+    "fulgere",
+    "maree",
+    "prabusire"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "amiral",
+  "nume": "Dead Admiral",
+  "familie": "amiral",
+  "major": true,
+  "viata": 470,
+  "raza": 33,
+  "leagan": 20,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "turela_st",
+    "x": -71,
+    "y": -3,
+    "w": 14,
+    "h": 17,
+    "viata": 80,
+    "atac": "epave"
+   },
+   {
+    "cadru": "turela_dr",
+    "x": 71,
+    "y": -3,
+    "w": 14,
+    "h": 17,
+    "viata": 80,
+    "atac": "epave"
+   },
+   {
+    "cadru": "prora",
+    "x": 0,
+    "y": -42,
+    "w": 11,
+    "h": 15,
+    "viata": 90,
+    "atac": "lance"
+   },
+   {
+    "cadru": "ancora_st",
+    "x": -31,
+    "y": -32,
+    "w": 9,
+    "h": 16,
+    "viata": 65,
+    "atac": "matura"
+   },
+   {
+    "cadru": "ancora_dr",
+    "x": 31,
+    "y": -32,
+    "w": 9,
+    "h": 16,
+    "viata": 65,
+    "atac": "matura"
+   }
+  ],
+  "faze": [
+   [
+    "epave",
+    "evantai",
+    "lance"
+   ],
+   [
+    "matura",
+    "epave",
+    "rachete"
+   ],
+   [
+    "maree",
+    "lance",
+    "epave",
+    "rachete",
+    "matura"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "devorator",
+  "nume": "The Devourer",
+  "familie": "devorator",
+  "major": true,
+  "viata": 500,
+  "raza": 33,
+  "leagan": 20,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "falca_st",
+    "x": -68,
+    "y": -3,
+    "w": 14,
+    "h": 20,
+    "viata": 82,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "falca_dr",
+    "x": 68,
+    "y": -3,
+    "w": 14,
+    "h": 20,
+    "viata": 82,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "colt",
+    "x": 0,
+    "y": -42,
+    "w": 10,
+    "h": 14,
+    "viata": 90,
+    "atac": "prabusire"
+   },
+   {
+    "cadru": "rest",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "inele",
+    "orbita": [
+     86,
+     0,
+     0.95
+    ]
+   },
+   {
+    "cadru": "rest",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "inele",
+    "orbita": [
+     86,
+     3.1416,
+     0.95
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "prabusire",
+    "evantai",
+    "cleste"
+   ],
+   [
+    "inele",
+    "prabusire",
+    "maree"
+   ],
+   [
+    "cleste",
+    "maree",
+    "inele",
+    "prabusire",
+    "epave"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "ceasornic",
+  "nume": "Time Keeper",
+  "familie": "ceasornic",
+  "major": true,
+  "viata": 510,
+  "raza": 32,
+  "leagan": 20,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "rotita_st",
+    "x": -70,
+    "y": 0,
+    "w": 15,
+    "h": 16,
+    "viata": 82,
+    "atac": "inele"
+   },
+   {
+    "cadru": "rotita_dr",
+    "x": 70,
+    "y": 0,
+    "w": 15,
+    "h": 16,
+    "viata": 82,
+    "atac": "inele"
+   },
+   {
+    "cadru": "greutate_st",
+    "x": -30,
+    "y": -34,
+    "w": 8,
+    "h": 15,
+    "viata": 65,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "greutate_dr",
+    "x": 30,
+    "y": -34,
+    "w": 8,
+    "h": 15,
+    "viata": 65,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "aratator",
+    "x": 0,
+    "y": -43,
+    "w": 9,
+    "h": 16,
+    "viata": 90,
+    "atac": "lance"
+   }
+  ],
+  "faze": [
+   [
+    "ecouri",
+    "evantai",
+    "lance"
+   ],
+   [
+    "inele",
+    "ecouri",
+    "curbura"
+   ],
+   [
+    "lance",
+    "inele",
+    "maree",
+    "ecouri",
+    "gemeni"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "goala",
+  "nume": "The Hollow Crown",
+  "familie": "goala",
+  "major": true,
+  "viata": 590,
+  "raza": 33,
+  "leagan": 18,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "varf_st",
+    "x": -71,
+    "y": 0,
+    "w": 15,
+    "h": 19,
+    "viata": 86,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "varf_dr",
+    "x": 71,
+    "y": 0,
+    "w": 15,
+    "h": 19,
+    "viata": 86,
+    "atac": "curbura"
+   },
+   {
+    "cadru": "raza_st",
+    "x": -30,
+    "y": -35,
+    "w": 8,
+    "h": 15,
+    "viata": 72,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "raza_dr",
+    "x": 30,
+    "y": -35,
+    "w": 8,
+    "h": 15,
+    "viata": 72,
+    "atac": "ecouri"
+   },
+   {
+    "cadru": "nucleu",
+    "x": 0,
+    "y": -44,
+    "w": 11,
+    "h": 16,
+    "viata": 92,
+    "atac": "prabusire"
+   },
+   {
+    "cadru": "stea",
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 12,
+    "viata": 54,
+    "atac": "inele",
+    "orbita": [
+     88,
+     0,
+     1
+    ]
+   },
+   {
+    "cadru": "stea",
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 12,
+    "viata": 54,
+    "atac": "inele",
+    "orbita": [
+     88,
+     3.1416,
+     1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "curbura",
+    "ecouri",
+    "evantai"
+   ],
+   [
+    "prabusire",
+    "inele",
+    "gemeni",
+    "maree"
+   ],
+   [
+    "orizont",
+    "inele",
+    "curbura",
+    "prabusire",
+    "ecouri"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
  }
 ]

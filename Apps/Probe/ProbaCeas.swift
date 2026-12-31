@@ -11,6 +11,12 @@ import XCTest
     private func apasa(_ n: String, _ l: UInt = #line) { let b = buton(n); XCTAssertTrue(b.waitForExistence(timeout: 12), "Lipsește butonul „\(n)”", line: l); b.tap() }
     /// O carte de pe margine vine întâi în mijloc; abia a doua atingere o deschide.
     private func deschide(_ n: String, _ s: String, _ l: UInt = #line) { apasa(n, l); usleep(500_000); if stare.hasPrefix("acasa") { apasa(n, l) }; astept(s, 12, l) }
+    /// Înapoi. Simulatorul fără placă video pierde uneori o atingere trimisă de test; a doua este permisă o singură dată și rămâne scrisă în capturi.
+    private var pierdute = 0
+    private func inapoi(_ s: String, _ l: UInt = #line) {
+        apasa("Back", l); let e = expectation(for: NSPredicate { [weak self] _, _ in MainActor.assumeIsolated { self?.stare.hasPrefix(s) ?? false } }, evaluatedWith: nil); if XCTWaiter().wait(for: [e], timeout: 8) == .completed { return }
+        pierdute += 1; text("atingere pierduta \(name.filter(\.isLetter).suffix(14))", "Back spre \(s), din \(stare)"); XCTAssertEqual(pierdute, 1, "a doua atingere pierdută", line: l); apasa("Back", l); astept(s, 12, l)
+    }
     /// Rotește meniul principal până când cartea cerută ajunge în mijloc.
     private func laCartea(_ n: String) { for _ in 0..<6 where !buton(n).exists || abs(buton(n).frame.midX - a.frame.midX) > 20 { XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); usleep(400_000) } }
     private func astept(_ s: String, _ t: Double = 12, _ l: UInt = #line) { let e = expectation(for: NSPredicate { [weak self] _, _ in MainActor.assumeIsolated { self?.stare.hasPrefix(s) ?? false } }, evaluatedWith: nil); XCTAssertEqual(XCTWaiter().wait(for: [e], timeout: t), .completed, "Aștept „\(s)”, este „\(stare)”", line: l) }
@@ -36,7 +42,7 @@ import XCTest
         for (k, n) in ["Hangar", "Levels", "Settings"].enumerated() {
             laCartea(n)
             deschide(n, ["hangar", "niveluri", "setari"][k]); poza("meniu " + n); if n == "Hangar" { sleep(1); poza("hangar 1"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(2); poza("hangar 2"); for s in ["Weapons", "Ultimates", "Looks"] { apasa(s); sleep(2); poza("hangar " + s) } }
-            if n == "Settings" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; apasa("Back"); astept("acasa")
+            if n == "Settings" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; inapoi("acasa")
         }
     }
     /// Cumpără o navă, o echipează, îi pune o treaptă; monedele se văd scăzând.
@@ -45,7 +51,7 @@ import XCTest
         // simulatorul nu dă mereu toată rotirea cerută: se rotește până la nava căutată, înapoi dacă a trecut de ea
         for _ in 0..<10 where a.buttons["obiect"].label != "Wasp" { XCUIDevice.shared.rotateDigitalCrown(delta: a.buttons["obiect"].label == "Spark" ? 0.17 : -0.17, velocity: 0.6); sleep(1) }; sleep(1)
         XCTAssertEqual(a.buttons["obiect"].label, "Wasp"); a.buttons["obiect"].tap(); astept("obiect"); sleep(1); poza("obiect"); apasa("Buy"); usleep(400_000); poza("obiect confirmare"); apasa("Buy"); astept("hangar"); usleep(900_000); poza("cumparat 1"); sleep(2); poza("cumparat 2")
-        a.buttons["obiect"].tap(); sleep(1); a.buttons["obiect"].tap(); astept("obiect"); XCTAssertTrue(buton("Equipped").exists); apasa("Upgrade"); astept("trepte"); sleep(1); apasa("Damage"); sleep(1); poza("trepte"); XCTAssertEqual(buton("Damage").value as? String, "4"); apasa("Back"); astept("obiect"); apasa("Back"); astept("hangar"); apasa("Back"); astept("acasa")
+        a.buttons["obiect"].tap(); sleep(1); a.buttons["obiect"].tap(); astept("obiect"); XCTAssertTrue(buton("Equipped").exists); apasa("Upgrade"); astept("trepte"); sleep(1); apasa("Damage"); sleep(1); poza("trepte"); XCTAssertEqual(buton("Damage").value as? String, "4"); inapoi("obiect"); inapoi("hangar"); inapoi("acasa")
     }
     /// Endless: camera trofeului, ce se numără, o rundă, întreruperea și continuarea ei, alegerea unei puteri.
     func testEndless() {

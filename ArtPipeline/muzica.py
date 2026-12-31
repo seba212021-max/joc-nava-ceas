@@ -107,6 +107,39 @@ def nebula():
             if rep: p.pune("tema", 32 + b, clop(hz(m + 12), 1.2, .35), .13)
     p.gata()
 
-LUMI = dict(centura=centura, forja=forja, nebula=nebula)
+def orizont():
+    """Orizontul Negru: do minor, 132 bpm, cu tobe la jumătate de tempo. Orgă de tuburi, un ceas care bate, bas care cade ca într-un puț și o temă largă, de despărțire."""
+    p = Piesa("orizont", 132); B = p.B; AC = [(36, (60, 63, 67, 72)), (36, (60, 63, 68, 72)), (44, (60, 63, 68, 75)), (43, (59, 62, 67, 74)), (41, (60, 65, 68, 72)), (39, (58, 63, 67, 70)), (38, (60, 65, 68, 74)), (43, (59, 65, 67, 74))]
+    def orga(f, t): return sum(np.sin(2 * np.pi * f * q * t + q) * a for q, a in ((.5, .5), (1, 1), (1.003, .6), (2, .55), (3, .22), (4, .30), (6, .10), (8, .12)))
+    for bar in range(16):
+        r, ch = AC[bar % 8]; b0 = bar * 4; t = T(4 * B + .9); e = np.clip(t / .10, 0, 1) * (1 - np.clip((t - 4 * B) / .9, 0, 1)); u = np.clip(t / (4 * B), 0, 1)
+        x = sum(orga(hz(m), t) for m in ch) / 6 + .10 * filt(zg(len(t)), 1400, 4200) * np.exp(-t / .06); p.pune("baza", b0, filt(x, 180, 3200) * e * (.80 + .20 * np.sin(2 * np.pi * 5.2 * t)), .36)
+        for k in range(16):   # orga rapidă, în șaisprezecimi: urcă și coboară fără oprire
+            m = ch[(0, 1, 2, 3, 2, 1, 2, 3, 0, 2, 1, 3, 2, 3, 1, 2)[k]] + (12 if (k + bar) % 4 == 3 else 0); t = T(.26); p.pune("baza", b0 + k * .25, orga(hz(m), t) * env(t, .003, .07), .095 if k % 4 else .13)
+        for k, l in ((0, 1.4), (1.5, .4), (2, 1.0), (3, .4), (3.5, .4)):   # basul: fiecare notă lungă cade puțin
+            m = r + (12 if k == 3.5 else 7 if k == 3 else 0); t = T(l * B + .1); f = hz(m) * (1 + .35 * np.exp(-t / .02)) * (1 - .04 * np.clip(t / (l * B), 0, 1) ** 3 * (l > .9)); p.pune("baza", b0 + k, sat(np.sin(2 * np.pi * np.cumsum(f) / R) + .55 * np.sin(4 * np.pi * np.cumsum(f) / R) + .30 * filt(saw(hz(m + 12), t, .007), 250, 1400), 1.8) * env(t, .005, .16 + .12 * l), .40)
+        for k in range(8):   # ceasul: tic, tac
+            t = T(.09); f = 2350 if k % 2 == 0 else 1760; p.pune("tobe", b0 + k * .5, (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 2.71 * t)) * env(t, .0004, .012) + .4 * filt(zg(len(t)), 5000) * env(t, .0004, .004), .24 if k % 2 == 0 else .16)
+        for k in (0, 1.75) if bar % 2 == 0 else (0, .75, 3.5): p.pune("tobe", b0 + k, toba(T(.45), 180, 40, .045, .16), .92 if k == 0 else .62)
+        t = T(.75); p.pune("tobe", b0 + 2, sat(filt(zg(len(t)), 500, 6000) * (env(t, .001, .09) + .30 * env(t, .015, .26)) + .7 * np.sin(sweep(t, 230, 120, .03)) * env(t, .001, .10), 1.7), .56)   # o singură lovitură mare pe măsură
+        for k in range(16): t = T(.05); p.pune("tobe", b0 + k * .25, filt(zg(len(t)), 7000) * env(t, .0006, .018 if k % 4 == 2 else .007), .13 if k % 4 == 2 else .06)
+        if bar % 4 == 3: t = T(2 * B); p.pune("tobe", b0 + 2, mov(zg(len(t)), 300, 5200, 1.0) * (t / (2 * B)) ** 2.5, .30)   # aspirat spre măsura următoare
+        for k in range(16):   # luptă: bas ars în șaisprezecimi și un cor de fier
+            if k % 8 in (3, 6): continue
+            m = r + (0, 0, 12, 0, 0, 1, 0, 0, 0, 12, 0, 0, 6, 0, 0, 1)[k]; t = T(.16); p.pune("sef", b0 + k * .25, sat(filt(saw(hz(m), t, .016), 150, 2800), 3.2) * env(t, .002, .055), .34)
+        for q in (0, 1.5, 3): t = T(.55); p.pune("sef", b0 + q, sat(sum(filt(saw(hz(m), t, .010), 300, 2600) for m in (ch[0], ch[1], ch[2], r + 24)) / 2.2, 2.2) * env(t, .008, .15), .32); p.pune("sef", b0 + q, toba(T(.5), 120, 36, .05, .18), .55)
+        if bar % 2 == 0: p.pune("sef", b0, bum(1.2, 900, 60, .25, 1.4, .2), .46)
+        if bar % 4 == 2: t = T(8 * B); u = t / (8 * B); f = hz(r + 36) * 2 ** (-u * 7 / 12); p.pune("sef", b0, filt(sum(np.sin(2 * np.pi * np.cumsum(f * q) / R) for q in (1, 1.006, 1.5)), 300, 3200) * np.sin(np.pi * u) ** 1.2, .11)   # sirenă care cade
+    TEMA = [(0, 79, 3), (3, 77, .5), (3.5, 75, .5), (4, 77, 2), (6, 75, 1), (7, 74, 1), (8, 72, 3), (11, 75, 1), (12, 74, 2.5), (14.5, 71, .5), (15, 67, 1), (16, 80, 3), (19, 79, .5), (19.5, 77, .5), (20, 79, 2), (22, 75, 2), (24, 77, 1.5), (25.5, 75, .5), (26, 74, 1), (27, 77, 1), (28, 74, 1), (29, 71, 1), (30, 72, 2)]
+    for rep in range(2):
+        for b, m, d in TEMA:
+            t = T(d * B + .6); f = hz(m + (12 if rep and b in (0, 16) else 0)); vib = 1 + .005 * np.sin(2 * np.pi * 5.4 * t) * np.clip((t - .22) / .35, 0, 1); a = np.clip(t / .035, 0, 1) * np.exp(-t / (d * B * 2.6)) * (1 - np.clip((t - d * B) / .5, 0, 1)); y = 0
+            for q in (.995, 1.0, 1.005): ph = 2 * np.pi * np.cumsum(f * vib * q) / R; y = y + sum(np.sin(k * ph + 2 * q * k) / k ** 1.25 for k in range(1, 8))   # coarde largi
+            x = filt(y / 3 + .5 * np.sin(np.pi * np.cumsum(f * vib) / R * 1.0), 220, 4200) * a
+            for e, v in ((0, 1), (.75, .30), (1.5, .17), (2.25, .09)): p.pune("tema", rep * 32 + b + e, x if e == 0 else filt(x, 700), .33 * v)
+            if rep: t2 = T(d * B + .3); p.pune("tema", 32 + b, orga(hz(m - 12), t2) * np.clip(t2 / .03, 0, 1) * (1 - np.clip((t2 - d * B) / .3, 0, 1)), .07)
+    p.gata()
+
+LUMI = dict(centura=centura, forja=forja, nebula=nebula, orizont=orizont)
 if __name__ == "__main__":
     for n in sys.argv[2:] or LUMI: LUMI[n]()
