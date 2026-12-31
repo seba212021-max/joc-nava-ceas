@@ -1,6 +1,6 @@
 # Stadiu
 
-**Etapele 0–4 (toate cele 5 lumi) au trecut verificarea pe Mac (simulator) și așteaptă instalarea pe ceas. Lumea 5, toate cele 10 trofee și realizările au trecut și ele toate verificările de pe Mac (31 decembrie 2026, `382ac1a`).** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
+**Etapele 0–4 (toate cele 5 lumi) au trecut verificarea pe Mac (simulator) și așteaptă instalarea pe ceas. Lumea 5, toate cele 10 trofee și realizările au trecut și ele toate verificările de pe Mac (31 decembrie 2026, `4f5b9df`).** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
 
 | Ce | Stare |
 |---|---|
@@ -16,7 +16,7 @@
 | Etapa 2, ecrane: Hangar, îmbunătățiri, camera trofeului, alegerea puterii, finalul rundei | se compilează; văzute în simulator |
 | Testul de haos (apăsări la întâmplare) | a trecut și cu lumea 1 întreagă: 1700 de pași în simulator, fără cădere, 39–51 MB |
 | Testele de interfață, inclusiv cumpărarea unei nave și a unei îmbunătățiri | trec în simulator; o rulare dinainte s-a blocat, cauza nu este aflată |
-| Jocul automat de 30 de minute, în simulator (`ee720e2`, 14 niveluri din toate lumile) | trecut: 1796 s, memorie 42 → 43 MB, maxim 47 MB, fără cădere, niciun desen sărit |
+| Jocul automat de 30 de minute, în simulator (`4f5b9df`, 21 de niveluri din toate lumile) | trecut: 1796 s, memorie 42 → 43 MB, maxim 48 MB, fără cădere, niciun desen sărit |
 | Versiunea v0.1.0 | toate verificările trec pe `cf1c920`; așteaptă să fie creată din pagina GitHub |
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |

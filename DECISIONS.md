@@ -139,3 +139,4 @@ Proba de 30 de minute trecea, dar jurnalul ei arăta lupte cu boși de 4–5 min
 | Nimic pentru navele cumpărate la timp și nimic în Endless | Nivelurile și trofeele au fost reglate fără ajutor și rămân la fel |
 | `stelar-tool stiluri` și un test joacă pe bune fiecare stil, până la victorie | Formula singură ne-a spus că totul e bine când nu era |
 | Artefactele mari se verifică după descărcare și se iau din nou dacă sunt stricate | De două ori, arhiva cu aplicația a ajuns trunchiată pe mașina de test și ar fi putut opri publicarea |
+| Versiunea se creează doar pe un commit fără „[skip ci]” în titlu | GitHub ar sări peste publicare, fără niciun mesaj |
