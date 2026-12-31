@@ -282,7 +282,7 @@ struct Straturi: View {
                             Spacer(minLength: 0); if are { Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(Stil.aur) } else { Cristale(n: r.cristale) } }.padding(.horizontal, 11).frame(height: 62).sticla(16, ales, are ? Stil.aur : Stil.cian)
                     }.buttonStyle(Apasat()).scaleEffect(ales ? 1 : 0.95).opacity(abs(i - j.ales) > 3 ? 0 : ales ? 1 : 0.72).accessibilityLabel(r.nume).accessibilityValue(are ? "earned" : "\(a) of \(r.tinta)")
                 }
-            }.frame(width: 190).offset(y: 14 + (CGFloat(L.count - 1) / 2 - CGFloat(j.ales)) * 68).frame(height: inalt).contentShape(Rectangle()).simultaneousGesture(gest(L.count, vertical: true))
+            }.frame(width: 190).offset(y: 19 + (CGFloat(L.count - 1) / 2 - CGFloat(j.ales)) * 68).frame(height: inalt).contentShape(Rectangle()).simultaneousGesture(gest(L.count, vertical: true))
             LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.96), location: 0.20), .init(color: .clear, location: 0.30)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
             Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32); Text("Awards").font(Stil.litera(14, .bold)).position(x: 92, y: 34); Cristale(n: p.cristale).position(x: 92, y: 49)
         }

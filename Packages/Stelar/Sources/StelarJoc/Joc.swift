@@ -87,6 +87,7 @@ import WatchKit
     init(demo: String?, link: (any StelarLink)?) {
         self.demo = demo; self.link = link
         let baza = demo == nil ? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0] : FileManager.default.temporaryDirectory
+        if demo == "premiu" { try? FileManager.default.removeItem(at: baza.appendingPathComponent("stelar-demo", isDirectory: true)) }   // proba pornește fără nicio salvare veche
         depozit = Depozit(baza.appendingPathComponent(demo == nil ? "stelar" : "stelar-demo", isDirectory: true))
         if demo == nil { progres = depozit.incarca(); progres.recupereaza() }
         if demo == nil, !progres.coroanaStiuta { progres.comenzi.mainStanga = WKInterfaceDevice.current().crownOrientation == .left }
