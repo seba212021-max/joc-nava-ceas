@@ -448,7 +448,10 @@ import WatchKit
         progres.stele = [3, 2, 3, 3, 2]; progres.monede = 5200; progres.cristale = 12; progres.trofee = d == "trofee" ? 1 : 0; progres.recordTimp = 168; progres.recordDistruse = 214; progres.nave["scanteia"] = Detinuta(trepte: [6, 4, 2, 1]); if d == "trofee" { progres.cozi = ["jar"] }
         for (v, w) in [(168, 9), (131, 7), (96, 6), (74, 5)] { progres.rundeTimp.append(RundaGata(v, val: w, zi: 20261230 - w, nava: "scanteia")) }
     }
-    private func automat() { nivel = nivel % niveluri + 1; robot = Robot(.bun, seed: UInt64(ceas) + 3); let r = regie(.lupta, nivel: nivel, ultimata: nivel % 2 == 0 ? "nova" : "singularitate"); scena?.schimba(r); ecran = .lupta; sfat = nil }
+    /// Sare câte 13 niveluri, ca în 30 de minute să treacă prin toate lumile și prin mulți boși, cu trepte potrivite nivelului.
+    private func automat() {
+        nivel = (nivel + 12) % niveluri + 1; robot = Robot(.bun, seed: UInt64(ceas) + 3); var e = progres.gataDeLupta; let k = min(20, nivel / 16); e.damage = k; e.atac = k; e.viata = k; e.ultimata = nivel % 2 == 0 ? "nova" : "singularitate"; let r = regie(.lupta, nivel: nivel, cu: e); scena?.schimba(r); ecran = .lupta; sfat = nil
+    }
     /// Apasă, rotește și schimbă ecrane la întâmplare, foarte repede, până este oprit. Aplicația nu are voie să cadă orice ar face degetele.
     private func haos() async {
         var z = Zar(UInt64(Date().timeIntervalSince1970)), k = 0, urma: [String] = []
