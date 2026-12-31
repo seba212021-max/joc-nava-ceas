@@ -7,5 +7,5 @@ I=$(g "$A" CFBundleIdentifier); [ "$I" = ro.coroanastelara.joc ]; [ "$(g "$W" CF
 [ "$(g "$W" WKCompanionAppBundleIdentifier)" = "$I" ]; [ "$(g "$W" WKApplication)" = true ]
 [ ! -d "$A/PlugIns" ] && [ ! -d "$W/PlugIns" ]
 R=$(lipo -archs "$W/WatchApp"); echo "Arhitecturi ceas: $R; iPhone: $(lipo -archs "$A/PhoneHost")"; grep -q arm64 <<<"$R"
-find "$W" -path '*Arta*' -name '*.png' | grep -q . || { echo "Grafica lipsește din aplicația de ceas"; exit 1; }
+[ -n "$(find "$W" -path '*Arta*' -name '*.png')" ] || { echo "Grafica lipsește din aplicația de ceas"; exit 1; }
 [ "$(g "$A" CFBundleShortVersionString)" = "$(g "$W" CFBundleShortVersionString)" ]; echo "IPA corect: $I, versiunea $(g "$A" CFBundleShortVersionString) ($(g "$A" CFBundleVersion))"; du -sh "$W"

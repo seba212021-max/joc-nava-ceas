@@ -263,6 +263,6 @@ F4_ = {
     "recif": ((recif, 3.7, 3.4, (0, .34)), {**per("coral", lambda M, r, s, x: coral_(M, r, s, x, 11, 1.04), 2.2, 2.2, (0, 0)), **per("cleste", recif_cleste, 1.0, 1.6, (0, -.16)), "limba": (limba, 1.1, 1.6, (0, -.24))}),
     "calmar": ((calmar, 3.8, 3.7, (0, .14)), {**per("brat", calmar_brat, 2.1, 1.9, (0, -.26)), "cioc": (calmar_cioc, 1.1, 1.5, (0, -.18)), "ventuza": (ventuza, 1.2, 1.2, (0, 0))}),
     "inimi": ((inimi, 2.9, 2.9, (0, .06)), {"inima": (inima, 1.6, 2.1, (0, .12)), **per("vena", vena, .8, 1.6, (0, -.18))}),
-    "nebuloasa": ((nebuloasa, 3.9, 3.9, (0, 0)), {**per("voal", voal, 2.4, 2.3, (0, 0)), **per("nerv", nerv, 1.1, 1.5, (0, -.18)), "spin": (neb_spin, 1.1, 1.8, (0, -.26)), "celula": (celula, 1.5, 1.5, (0, 0))}),
+    "nebuloasa": ((nebuloasa, 3.9, 3.9, (0, 0)), {**per("voal", voal, 2.4, 2.3, (0, 0)), **per("nerv", nerv, 1.1, 1.5, (0, -.18)), "tepusa": (neb_spin, 1.1, 1.8, (0, -.26)), "celula": (celula, 1.5, 1.5, (0, 0))}),
 }
 if __name__ == "__main__": randeaza(F4_, pal)

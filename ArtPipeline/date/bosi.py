@@ -150,6 +150,6 @@ major("calmar","The Kraken","calmar",32,20,"arc",doi("brat",67,-3,14,20,82,"cles
  [["cleste","evantai","lance"],["petale","cleste","ploaie"],["momeala","petale","lance","tentacule","cleste"]],490)
 major("inimi","Twin Hearts","inimi",22,30,"sus",[P("inima",0,0,16,16,110,"puls",[58,0,.75]),P("inima",0,0,16,16,110,"puls",[58,3.1416,.75])]+doi("vena",23,-31,7,15,65,"fulgere"),
  [["puls","evantai","petale"],["fulgere","puls","icre"],["petale","puls","fulgere","solzi"]],500)
-major("nebuloasa","The Living Nebula","nebuloasa",33,18,"arc",doi("voal",71,0,15,20,85,"solzi")+doi("nerv",30,-34,8,15,70,"tentacule")+[P("spin",0,-43,10,17,90,"lance"),P("celula",0,6,12,12,52,"petale",[88,0,1]),P("celula",0,6,12,12,52,"petale",[88,3.1416,1])],
+major("nebuloasa","The Living Nebula","nebuloasa",33,18,"arc",doi("voal",71,0,15,20,85,"solzi")+doi("nerv",30,-34,8,15,70,"tentacule")+[P("tepusa",0,-43,10,17,90,"lance"),P("celula",0,6,12,12,52,"petale",[88,0,1]),P("celula",0,6,12,12,52,"petale",[88,3.1416,1])],
  [["lance","solzi","evantai"],["tentacule","petale","puls","momeala"],["ceata","petale","solzi","puls","tentacule"]],570)
 json.dump(L,open("Packages/Stelar/Sources/StelarCore/Resources/date/bosi.json","w"),indent=1,ensure_ascii=False); print(len(L))
