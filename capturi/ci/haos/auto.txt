@@ -1,0 +1,15 @@
+haos 100 pași  79 MB  59 FPS
+haos 200 pași  79 MB  50 FPS
+haos 300 pași  80 MB  51 FPS
+haos 400 pași  90 MB  60 FPS
+haos 500 pași  82 MB  57 FPS
+haos 600 pași  113 MB  54 FPS
+haos 700 pași  82 MB  49 FPS
+haos 800 pași  49 MB  54 FPS
+haos 900 pași  48 MB  53 FPS
+haos 1000 pași  69 MB  60 FPS
+haos 1100 pași  59 MB  60 FPS
+haos 1200 pași  49 MB  58 FPS
+haos 1300 pași  49 MB  55 FPS
+haos 1400 pași  49 MB  51 FPS
+haos 1500 pași  82 MB  22 FPS
