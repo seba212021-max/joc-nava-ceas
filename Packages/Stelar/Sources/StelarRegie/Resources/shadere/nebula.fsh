@@ -35,6 +35,8 @@ void main() {
     float mz = max(0.0, dot(n, normalize(u_soare.xyz + vec3(0.0, 0.0, 1.0))));
     vec3 viu = c.rgb * u_ton.rgb * (0.30 + 0.85 * l) + (u_aer.rgb * 0.5 + alta * 0.5) * (fr * fr * (0.22 + 0.30 * bate) * c.a) + vec3(0.85, 0.92, 1.0) * (pow(mz, 30.0) * 0.13 * c.a);
     viu = mix(viu, c.rgb * (0.40 + 1.05 * bate * u_ton.a), clamp(h.z * 1.2 - 0.06, 0.0, 1.0));
+    float lu = dot(viu, vec3(0.34, 0.33, 0.33)); float al = smoothstep(0.30, 0.85, lu);
+    viu = mix(viu, (alta * 0.9 + u_aer.rgb * 0.7) * lu * 1.35, al * 0.55) * (1.0 - 0.34 * al);
     vec3 o = spate * (1.0 - c.a) + viu;
     float ceata = smoothstep(0.42, 0.95, s1.r) * 0.20 * u_aer.a;
     o = o * (1.0 - ceata) + (u_aer.rgb * 0.36 + alta * (0.10 + 0.16 * puls)) * ceata;

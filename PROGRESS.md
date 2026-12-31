@@ -1,6 +1,6 @@
 # Stadiu
 
-**Etapele 0–3 și lumea 2 au trecut verificarea completă pe Mac (simulator) și așteaptă instalarea pe ceas. Lumea 3 este scrisă și testată pe Linux; urmează verificarea ei pe Mac.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
+**Etapele 0–3 și lumile 2–3 au trecut verificarea completă pe Mac (simulator) și așteaptă instalarea pe ceas. Lumea 4 este scrisă și testată pe Linux; urmează verificarea ei pe Mac.** 60 FPS: **nedovedit**. Totul este **netestat pe ceas**.
 
 | Ce | Stare |
 |---|---|
@@ -26,9 +26,14 @@
 | Etapa 4, lumea 2: 4 inamici noi (Mirrorback, Rockling, Prism, Linker), fiecare cu regula lui | gata; apar în niveluri, câte unul nou la cel puțin 5 niveluri |
 | Etapa 4, lumea 2: nivelurile 101–200 și 20 de boși (Facet, Burrower, Weaver, Ray, câte 4 evoluții; Icebreaker, Chandelier, Stone Idol, Heart of the Belt) cu 6 atacuri noi | gata; robotul termină fiecare nivel cu echipamentul potrivit, fiecare atac lasă un drum; 104 teste trec pe Linux |
 | Etapa 4, lumea 2: muzica ei și reflexiile de cristal din metalul navelor | scrise; muzica este verificată doar pe cifre (volum, frecvențe, cusătura buclei), **neascultată** |
-| Etapa 4, lumea 3, peisajul: 4 zone (Ember Coast, The Refinery, Lavafall Canyon, Star Crown), cu lumină portocalie de jos | gata în previzualizare |
+| Etapa 4, lumea 3, peisajul: 4 zone (Ember Coast, The Refinery, Lavafall Canyon, Star Crown), cu lumină portocalie de jos | gata; se vede și în SpriteKit de pe Mac |
 | Etapa 4, lumea 3: valurile de căldură, anunțate cu 1,8 s, cu zone sigure la care se ajunge fără grabă | gata, testate |
 | Etapa 4, lumea 3: 4 inamici noi (Cinder, Emberling, Boiler, Kiln), fiecare cu regula lui | gata, testați |
-| Etapa 4, lumea 3: nivelurile 201–300 și 20 de boși (Crucible, Drake, Turbine, Cinderwing, câte 4 evoluții; Refinery Core, The Caldera, Forge Giant, Solar Tyrant) cu 6 atacuri noi | gata; robotul termină fiecare nivel, fiecare atac lasă un drum; 115 teste trec pe Linux |
+| Etapa 4, lumea 3: nivelurile 201–300 și 20 de boși (Crucible, Drake, Turbine, Cinderwing, câte 4 evoluții; Refinery Core, The Caldera, Forge Giant, Solar Tyrant) cu 6 atacuri noi | gata; robotul termină fiecare nivel, fiecare atac lasă un drum |
 | Etapa 4, lumea 3: muzica ei | scrisă, **neascultată** |
-| Etapa 4, lumile 4–5, trofeele 4–10 | urmează |
+| Etapa 4, lumea 4, peisajul: 4 zone (Spore Drift, Lantern Reef, The Veins, Heart Nebula), cu lumină care pulsează | gata în previzualizare |
+| Etapa 4, lumea 4: norii de ceață care ascund inamicii, se risipesc când tragi prin ei și cresc la loc | gata, testați; proiectilele rămân mereu deasupra ceții |
+| Etapa 4, lumea 4: 4 inamici noi (Jelly, Puffer, Lurker, Eel), fiecare cu regula lui | gata, testați |
+| Etapa 4, lumea 4: nivelurile 301–400 și 20 de boși (Medusa, Angler, Polyp, Duskmoth, câte 4 evoluții; Reef Mother, The Kraken, Twin Hearts, The Living Nebula) cu 7 atacuri noi | gata; robotul termină fiecare nivel, fiecare atac lasă un drum; 125 de teste trec pe Linux |
+| Etapa 4, lumea 4: muzica ei | scrisă, **neascultată** |
+| Etapa 4, lumea 5, trofeele 4–10 | urmează |

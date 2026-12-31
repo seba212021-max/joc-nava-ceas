@@ -4481,5 +4481,1514 @@
    1.1,
    0.85
   ]
+ },
+ {
+  "id": "clopot",
+  "nume": "Medusa",
+  "familie": "clopot",
+  "major": false,
+  "viata": 310,
+  "raza": 29,
+  "leagan": 42,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   }
+  ],
+  "faze": [
+   [
+    "tentacule",
+    "evantai",
+    "inel"
+   ],
+   [
+    "evantai",
+    "tentacule",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "clopot2",
+  "nume": "Crowned Medusa",
+  "familie": "clopot",
+  "major": false,
+  "viata": 335,
+  "raza": 29,
+  "leagan": 40,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "coroana",
+    "x": 0,
+    "y": -39,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "puls"
+   }
+  ],
+  "faze": [
+   [
+    "puls",
+    "tentacule",
+    "evantai"
+   ],
+   [
+    "tentacule",
+    "puls",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "clopot3",
+  "nume": "Brood Medusa",
+  "familie": "clopot",
+  "major": false,
+  "viata": 360,
+  "raza": 29,
+  "leagan": 32,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "coroana",
+    "x": 0,
+    "y": -39,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "puls"
+   },
+   {
+    "cadru": "icra",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     71,
+     0,
+     1.05
+    ]
+   },
+   {
+    "cadru": "icra",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     71,
+     3.1416,
+     1.05
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "icre",
+    "puls",
+    "tentacule"
+   ],
+   [
+    "tentacule",
+    "icre",
+    "evantai",
+    "puls"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "clopot4",
+  "nume": "Elder Medusa",
+  "familie": "clopot",
+  "major": false,
+  "viata": 385,
+  "raza": 29,
+  "leagan": 26,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 51,
+    "y": -4,
+    "w": 13,
+    "h": 21,
+    "viata": 62,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "coroana",
+    "x": 0,
+    "y": -39,
+    "w": 11,
+    "h": 13,
+    "viata": 55,
+    "atac": "puls"
+   },
+   {
+    "cadru": "icra",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     71,
+     0,
+     1.05
+    ]
+   },
+   {
+    "cadru": "icra",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     71,
+     3.1416,
+     1.05
+    ]
+   },
+   {
+    "cadru": "cirus_st",
+    "x": -25,
+    "y": -36,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "petale"
+   },
+   {
+    "cadru": "cirus_dr",
+    "x": 25,
+    "y": -36,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "petale"
+   }
+  ],
+  "faze": [
+   [
+    "petale",
+    "icre",
+    "tentacule"
+   ],
+   [
+    "puls",
+    "petale",
+    "icre",
+    "tentacule"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "undita",
+  "nume": "Angler",
+  "familie": "undita",
+  "major": false,
+  "viata": 310,
+  "raza": 30,
+  "leagan": 40,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "lampa_st",
+    "x": -50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "lampa_dr",
+    "x": 50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   }
+  ],
+  "faze": [
+   [
+    "momeala",
+    "evantai",
+    "ploaie"
+   ],
+   [
+    "evantai",
+    "momeala",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "undita2",
+  "nume": "Fanged Angler",
+  "familie": "undita",
+  "major": false,
+  "viata": 335,
+  "raza": 30,
+  "leagan": 38,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "lampa_st",
+    "x": -50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "lampa_dr",
+    "x": 50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "dinti",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 11,
+    "viata": 55,
+    "atac": "lance"
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "momeala",
+    "evantai"
+   ],
+   [
+    "momeala",
+    "lance",
+    "ploaie"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "undita3",
+  "nume": "Finned Angler",
+  "familie": "undita",
+  "major": false,
+  "viata": 360,
+  "raza": 30,
+  "leagan": 30,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "lampa_st",
+    "x": -50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "lampa_dr",
+    "x": 50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "dinti",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 11,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "inot_st",
+    "x": -76,
+    "y": 2,
+    "w": 13,
+    "h": 18,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "inot_dr",
+    "x": 76,
+    "y": 2,
+    "w": 13,
+    "h": 18,
+    "viata": 54,
+    "atac": "solzi"
+   }
+  ],
+  "faze": [
+   [
+    "solzi",
+    "lance",
+    "momeala"
+   ],
+   [
+    "momeala",
+    "solzi",
+    "evantai",
+    "lance"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "undita4",
+  "nume": "Abyss Angler",
+  "familie": "undita",
+  "major": false,
+  "viata": 385,
+  "raza": 30,
+  "leagan": 26,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "lampa_st",
+    "x": -50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "lampa_dr",
+    "x": 50,
+    "y": -8,
+    "w": 12,
+    "h": 20,
+    "viata": 62,
+    "atac": "momeala"
+   },
+   {
+    "cadru": "dinti",
+    "x": 0,
+    "y": -40,
+    "w": 12,
+    "h": 11,
+    "viata": 55,
+    "atac": "lance"
+   },
+   {
+    "cadru": "inot_st",
+    "x": -76,
+    "y": 2,
+    "w": 13,
+    "h": 18,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "inot_dr",
+    "x": 76,
+    "y": 2,
+    "w": 13,
+    "h": 18,
+    "viata": 54,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "peste",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     78,
+     0,
+     1.25
+    ]
+   },
+   {
+    "cadru": "peste",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "sateliti",
+    "orbita": [
+     78,
+     3.1416,
+     1.25
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "sateliti",
+    "solzi",
+    "momeala"
+   ],
+   [
+    "lance",
+    "sateliti",
+    "solzi",
+    "momeala"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "polip",
+  "nume": "Polyp",
+  "familie": "polip",
+  "major": false,
+  "viata": 310,
+  "raza": 30,
+  "leagan": 40,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "cap_st",
+    "x": -51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "cap_dr",
+    "x": 51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   }
+  ],
+  "faze": [
+   [
+    "petale",
+    "evantai",
+    "culoar"
+   ],
+   [
+    "evantai",
+    "petale",
+    "inel"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "polip2",
+  "nume": "Budding Polyp",
+  "familie": "polip",
+  "major": false,
+  "viata": 335,
+  "raza": 30,
+  "leagan": 34,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "cap_st",
+    "x": -51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "cap_dr",
+    "x": 51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     3.1416,
+     1.1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "icre",
+    "petale",
+    "evantai"
+   ],
+   [
+    "petale",
+    "icre",
+    "culoar"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "polip3",
+  "nume": "Branching Polyp",
+  "familie": "polip",
+  "major": false,
+  "viata": 360,
+  "raza": 30,
+  "leagan": 30,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "cap_st",
+    "x": -51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "cap_dr",
+    "x": 51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "trompa",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "spirala"
+   }
+  ],
+  "faze": [
+   [
+    "spirala",
+    "icre",
+    "petale"
+   ],
+   [
+    "petale",
+    "spirala",
+    "evantai",
+    "icre"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "polip4",
+  "nume": "Great Polyp",
+  "familie": "polip",
+  "major": false,
+  "viata": 385,
+  "raza": 30,
+  "leagan": 26,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "cap_st",
+    "x": -51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "cap_dr",
+    "x": 51,
+    "y": -7,
+    "w": 13,
+    "h": 19,
+    "viata": 62,
+    "atac": "petale"
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     0,
+     1.1
+    ]
+   },
+   {
+    "cadru": "mugur",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 42,
+    "atac": "icre",
+    "orbita": [
+     70,
+     3.1416,
+     1.1
+    ]
+   },
+   {
+    "cadru": "trompa",
+    "x": 0,
+    "y": -40,
+    "w": 9,
+    "h": 14,
+    "viata": 55,
+    "atac": "spirala"
+   },
+   {
+    "cadru": "coral_st",
+    "x": -76,
+    "y": 1,
+    "w": 13,
+    "h": 18,
+    "viata": 58,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "coral_dr",
+    "x": 76,
+    "y": 1,
+    "w": 13,
+    "h": 18,
+    "viata": 58,
+    "atac": "cleste"
+   }
+  ],
+  "faze": [
+   [
+    "cleste",
+    "spirala",
+    "petale"
+   ],
+   [
+    "icre",
+    "cleste",
+    "petale",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "molie",
+  "nume": "Duskmoth",
+  "familie": "molie",
+  "major": false,
+  "viata": 310,
+  "raza": 26,
+  "leagan": 40,
+  "intrare": "dreapta",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   }
+  ],
+  "faze": [
+   [
+    "solzi",
+    "evantai",
+    "perdea"
+   ],
+   [
+    "evantai",
+    "solzi",
+    "spirala"
+   ]
+  ],
+  "pauze": [
+   1.5,
+   1.05
+  ]
+ },
+ {
+  "id": "molie2",
+  "nume": "Masked Duskmoth",
+  "familie": "molie",
+  "major": false,
+  "viata": 335,
+  "raza": 26,
+  "leagan": 38,
+  "intrare": "stanga",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "masca",
+    "x": 0,
+    "y": -41,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "puls"
+   }
+  ],
+  "faze": [
+   [
+    "puls",
+    "solzi",
+    "evantai"
+   ],
+   [
+    "solzi",
+    "puls",
+    "perdea"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.0
+  ]
+ },
+ {
+  "id": "molie3",
+  "nume": "Tailed Duskmoth",
+  "familie": "molie",
+  "major": false,
+  "viata": 360,
+  "raza": 26,
+  "leagan": 34,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "masca",
+    "x": 0,
+    "y": -41,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "puls"
+   },
+   {
+    "cadru": "trena_st",
+    "x": -25,
+    "y": -34,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "trena_dr",
+    "x": 25,
+    "y": -34,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "zigzag"
+   }
+  ],
+  "faze": [
+   [
+    "zigzag",
+    "puls",
+    "solzi"
+   ],
+   [
+    "puls",
+    "zigzag",
+    "evantai",
+    "solzi"
+   ]
+  ],
+  "pauze": [
+   1.3,
+   0.9500000000000001
+  ]
+ },
+ {
+  "id": "molie4",
+  "nume": "Moon Empress",
+  "familie": "molie",
+  "major": false,
+  "viata": 385,
+  "raza": 26,
+  "leagan": 26,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "aripa_st",
+    "x": -54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "aripa_dr",
+    "x": 54,
+    "y": 0,
+    "w": 17,
+    "h": 22,
+    "viata": 64,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "masca",
+    "x": 0,
+    "y": -41,
+    "w": 10,
+    "h": 12,
+    "viata": 55,
+    "atac": "puls"
+   },
+   {
+    "cadru": "trena_st",
+    "x": -25,
+    "y": -34,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "trena_dr",
+    "x": 25,
+    "y": -34,
+    "w": 7,
+    "h": 15,
+    "viata": 45,
+    "atac": "zigzag"
+   },
+   {
+    "cadru": "cocon",
+    "x": 0,
+    "y": 3,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "petale",
+    "orbita": [
+     80,
+     0,
+     1.2
+    ]
+   },
+   {
+    "cadru": "cocon",
+    "x": 0,
+    "y": 3,
+    "w": 11,
+    "h": 11,
+    "viata": 42,
+    "atac": "petale",
+    "orbita": [
+     80,
+     3.1416,
+     1.2
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "petale",
+    "zigzag",
+    "solzi"
+   ],
+   [
+    "puls",
+    "petale",
+    "solzi",
+    "zigzag"
+   ]
+  ],
+  "pauze": [
+   1.2,
+   0.9
+  ]
+ },
+ {
+  "id": "recif",
+  "nume": "Reef Mother",
+  "familie": "recif",
+  "major": true,
+  "viata": 460,
+  "raza": 33,
+  "leagan": 20,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "coral_st",
+    "x": -69,
+    "y": 0,
+    "w": 14,
+    "h": 18,
+    "viata": 80,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "coral_dr",
+    "x": 69,
+    "y": 0,
+    "w": 14,
+    "h": 18,
+    "viata": 80,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "cleste_st",
+    "x": -31,
+    "y": -31,
+    "w": 9,
+    "h": 15,
+    "viata": 65,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "cleste_dr",
+    "x": 31,
+    "y": -31,
+    "w": 9,
+    "h": 15,
+    "viata": 65,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "limba",
+    "x": 0,
+    "y": -41,
+    "w": 11,
+    "h": 13,
+    "viata": 90,
+    "atac": "momeala"
+   }
+  ],
+  "faze": [
+   [
+    "tentacule",
+    "evantai",
+    "momeala"
+   ],
+   [
+    "cleste",
+    "tentacule",
+    "icre"
+   ],
+   [
+    "momeala",
+    "tentacule",
+    "petale",
+    "cleste"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "calmar",
+  "nume": "The Kraken",
+  "familie": "calmar",
+  "major": true,
+  "viata": 490,
+  "raza": 32,
+  "leagan": 20,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "brat_st",
+    "x": -67,
+    "y": -3,
+    "w": 14,
+    "h": 20,
+    "viata": 82,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "brat_dr",
+    "x": 67,
+    "y": -3,
+    "w": 14,
+    "h": 20,
+    "viata": 82,
+    "atac": "cleste"
+   },
+   {
+    "cadru": "cioc",
+    "x": 0,
+    "y": -41,
+    "w": 11,
+    "h": 14,
+    "viata": 90,
+    "atac": "lance"
+   },
+   {
+    "cadru": "ventuza",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "petale",
+    "orbita": [
+     84,
+     0,
+     0.95
+    ]
+   },
+   {
+    "cadru": "ventuza",
+    "x": 0,
+    "y": 2,
+    "w": 12,
+    "h": 12,
+    "viata": 55,
+    "atac": "petale",
+    "orbita": [
+     84,
+     3.1416,
+     0.95
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "cleste",
+    "evantai",
+    "lance"
+   ],
+   [
+    "petale",
+    "cleste",
+    "ploaie"
+   ],
+   [
+    "momeala",
+    "petale",
+    "lance",
+    "tentacule",
+    "cleste"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "inimi",
+  "nume": "Twin Hearts",
+  "familie": "inimi",
+  "major": true,
+  "viata": 500,
+  "raza": 22,
+  "leagan": 30,
+  "intrare": "sus",
+  "piese": [
+   {
+    "cadru": "inima",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "viata": 110,
+    "atac": "puls",
+    "orbita": [
+     58,
+     0,
+     0.75
+    ]
+   },
+   {
+    "cadru": "inima",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "viata": 110,
+    "atac": "puls",
+    "orbita": [
+     58,
+     3.1416,
+     0.75
+    ]
+   },
+   {
+    "cadru": "vena_st",
+    "x": -23,
+    "y": -31,
+    "w": 7,
+    "h": 15,
+    "viata": 65,
+    "atac": "fulgere"
+   },
+   {
+    "cadru": "vena_dr",
+    "x": 23,
+    "y": -31,
+    "w": 7,
+    "h": 15,
+    "viata": 65,
+    "atac": "fulgere"
+   }
+  ],
+  "faze": [
+   [
+    "puls",
+    "evantai",
+    "petale"
+   ],
+   [
+    "fulgere",
+    "puls",
+    "icre"
+   ],
+   [
+    "petale",
+    "puls",
+    "fulgere",
+    "solzi"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
+ },
+ {
+  "id": "nebuloasa",
+  "nume": "The Living Nebula",
+  "familie": "nebuloasa",
+  "major": true,
+  "viata": 570,
+  "raza": 33,
+  "leagan": 18,
+  "intrare": "arc",
+  "piese": [
+   {
+    "cadru": "voal_st",
+    "x": -71,
+    "y": 0,
+    "w": 15,
+    "h": 20,
+    "viata": 85,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "voal_dr",
+    "x": 71,
+    "y": 0,
+    "w": 15,
+    "h": 20,
+    "viata": 85,
+    "atac": "solzi"
+   },
+   {
+    "cadru": "nerv_st",
+    "x": -30,
+    "y": -34,
+    "w": 8,
+    "h": 15,
+    "viata": 70,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "nerv_dr",
+    "x": 30,
+    "y": -34,
+    "w": 8,
+    "h": 15,
+    "viata": 70,
+    "atac": "tentacule"
+   },
+   {
+    "cadru": "spin",
+    "x": 0,
+    "y": -43,
+    "w": 10,
+    "h": 17,
+    "viata": 90,
+    "atac": "lance"
+   },
+   {
+    "cadru": "celula",
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 12,
+    "viata": 52,
+    "atac": "petale",
+    "orbita": [
+     88,
+     0,
+     1
+    ]
+   },
+   {
+    "cadru": "celula",
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 12,
+    "viata": 52,
+    "atac": "petale",
+    "orbita": [
+     88,
+     3.1416,
+     1
+    ]
+   }
+  ],
+  "faze": [
+   [
+    "lance",
+    "solzi",
+    "evantai"
+   ],
+   [
+    "tentacule",
+    "petale",
+    "puls",
+    "momeala"
+   ],
+   [
+    "ceata",
+    "petale",
+    "solzi",
+    "puls",
+    "tentacule"
+   ]
+  ],
+  "pauze": [
+   1.4,
+   1.1,
+   0.85
+  ]
  }
 ]

@@ -65,3 +65,12 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] Emberling rămas jar pare încă periculos, nu mort. Ușile deschise ale lui Kiln se observă.
 - [ ] La 300, adăpostul care se mișcă poate fi urmărit cu coroana.
 - [ ] La nivelul 201 muzica se schimbă lin.
+
+## Lumea 4
+
+- [ ] Ceața se înțelege din privire: vezi că sunt inamici în ea (ochii aprinși) și că se rărește când tragi.
+- [ ] Niciun proiectil nu ți se pare că apare de nicăieri din ceață. Dacă da, spune-mi la ce nivel.
+- [ ] Jelly, Puffer, Lurker și Eel se deosebesc între ei. Observi că Puffer se umflă?
+- [ ] Meduzele și globurile din decor nu se confundă cu ceva de adunat sau de evitat.
+- [ ] La 400, în ultima fază, se înțelege că trebuie să împrăștii ceața ca să rănești bossul.
+- [ ] La nivelul 301 muzica se schimbă lin.

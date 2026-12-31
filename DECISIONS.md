@@ -67,3 +67,13 @@
 - Atacurile noi: Eruption (coloane de foc de jos, anunțate la sol), Flow (bossul cheamă un val de căldură), Bombs (jari în arc, câte doi), Satellites (scântei agățate sus, care pornesc pe rând), Emberlings (cheamă ajutoare) și Sun: Solar Tyrant își desprinde steaua, iar de atunci între oricare două atacuri vine un val cu adăpostul în mișcare. Aceasta este regula pe care o schimbă bossul de la 300.
 - Ritmul de foc poate urca până la 3,2 (în lumile 1 și 2: 2,3), fiindcă altfel echipamentul de la 200 în sus le făcea prea ușoare.
 - Muzica: mi frigian, 138 bpm, cu nicovale, tobe de topitorie și o temă de alămuri.
+
+## Lumea 4: ceața
+
+- Norii ascund doar inamicii, niciodată proiectilele: tot ce te poate lovi se desenează deasupra ceții. Cine se pregătește să tragă sau să plonjeze iese la vedere înainte. Un test verifică asta pentru fiecare fel de inamic.
+- Ceața este unealta ta: fiecare salvă o rărește, orice ultimată o împrăștie, iar lăsată în pace crește la loc. Armele care își caută singure ținta îi lasă la urmă pe cei ascunși.
+- Aer curat după fiecare boss, un nor sau doi pe parcurs, trei înaintea bossului următor. În timpul luptei cu bossul norii nivelului pleacă.
+- Jelly trage doi stropi care coboară unduind în oglindă. Puffer se umflă și lasă în urmă un nor, cu atât mai mare cu cât îl dobori mai târziu. Lurker se ascunde în cel mai apropiat nor, unde simte puțin; rămas fără nor, simte mai mult decât oricine. Eel înoată în șir, în formă de opt, și trage doar capul șirului.
+- Atacurile noi: Tentacles, Lure, Scales, Pulse, Petals, Spawn (cheamă Jelly) și Fog: în ultima fază, The Living Nebula se învelește în trei nori care înghit cea mai mare parte din lovituri până îi împrăștii. Fiecare lovitură înghițită îi roade. Aceasta este regula pe care o schimbă bossul de la 400.
+- Boșii sunt din carne roz și roșie, os și chitină, ca să se desprindă de decorul violet-turcoaz. Luminile vii ale decorului sunt ținute mai jos decât orice contează în luptă.
+- Muzica: fa diez minor, 126 bpm, pe triolete, cu tobe ca o inimă și o temă fredonată de un cor.

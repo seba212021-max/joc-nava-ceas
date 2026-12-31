@@ -10,7 +10,7 @@ import StelarRegie
     private let motor = AVAudioEngine(); private var voci: [AVAudioPlayerNode] = [], urm = 0, straturi: [AVAudioPlayerNode] = [], vol: [Float] = [0, 0, 0, 0]
     private var pietre: [String: AVAudioPCMBuffer] = [:], ultima: [String: Double] = [:], legat = false, merge = false, paznici: [NSObjectProtocol] = []
     /// Muzica fiecărei lumi, cu aceleași patru straturi. În memorie stă doar cea care se aude.
-    private static let teme = ["muzica", "centura", "forja"], felStrat = ["baza", "tobe", "tema", "sef"]
+    private static let teme = ["muzica", "centura", "forja", "nebula"], felStrat = ["baza", "tobe", "tema", "sef"]
     static func muzici(_ k: Int) -> [String] { felStrat.map { "\(teme[min(k, teme.count - 1)])_\($0)" } }
     private var tema = 0, ceruta = 0, noua: Strate?
     private struct Strate: @unchecked Sendable { let k: Int, b: [AVAudioPCMBuffer] }

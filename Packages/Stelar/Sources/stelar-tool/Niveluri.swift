@@ -9,6 +9,7 @@ enum Niveluri {
         func R(_ k: Double = 1) -> Int { n(14, 24, k) }; func T(_ k: Double = 1) -> Int { n(3, 6, k) }; func K(_ k: Double = 1) -> Int { n(4, 8, k) }; func S(_ k: Double = 1) -> Int { n(3, 6, k) }; func M(_ k: Double = 1) -> Int { n(4, 8, k) }; func D(_ k: Double = 1) -> Int { n(4, 7, k) }; func B(_ k: Double = 1) -> Int { n(3, 6, k) }
         func O(_ k: Double = 1) -> Int { n(3, 6, k) }; func P(_ k: Double = 1) -> Int { n(4, 8, k) }; func X(_ k: Double = 1) -> Int { n(2, 5, k) }; func L(_ k: Double = 1) -> Int { n(4, 8, k) / 2 * 2 }
         func C(_ k: Double = 1) -> Int { n(3, 6, k) }; func J(_ k: Double = 1) -> Int { n(4, 8, k) }; func Z(_ k: Double = 1) -> Int { n(3, 6, k) }; func U(_ k: Double = 1) -> Int { n(3, 6, k) }
+        func Y(_ k: Double = 1) -> Int { n(4, 8, k) }; func F(_ k: Double = 1) -> Int { n(3, 6, k) }; func Q(_ k: Double = 1) -> Int { n(3, 6, k) }; func W(_ k: Double = 1) -> Int { n(6, 12, k) }
         switch id {
         case "roi": return [("roi", R(), "arc", "sus")]
         case "val": return [("roi", R(), "unda", "stanga")]
@@ -64,6 +65,27 @@ enum Niveluri {
         case "schimb": return [("cuptor", U(0.7), "linie", "sus"), ("reparator", 2, "linie", "sus"), ("jaratic", J(0.7), "v", "sus")]
         case "topitorie": return [("cenusa", C(0.6), "v", "sus"), ("jaratic", J(0.6), "arc", "stanga"), ("cazan", Z(0.6), "linie", "sus")]
         case "eruptie": return [("cuptor", U(0.6), "linie", "sus"), ("kamikaze", K(0.7), "v", "sus"), ("cenusa", C(0.6), "arc", "sus")]
+        // lumea 4
+        case "ceata": return [("roi", R(), "arc", "nor")]
+        case "voal": return [("roi", R(0.7), "cerc", "nor"), ("kamikaze", K(0.6), "v", "nor")]
+        case "pandele": return [("divizor", D(0.8), "arc", "nor"), ("roi", R(0.6), "unda", "stanga")]
+        case "meduze": return [("meduza", Y(), "arc", "sus")]
+        case "banc": return [("meduza", Y(0.8), "unda", "nor"), ("roi", R(0.7), "v", "dreapta")]
+        case "curent": return [("meduza", Y(0.8), "linie", "sus"), ("tunar", T(0.6), "arc", "stanga")]
+        case "baloane": return [("balon", F(), "linie", "sus")]
+        case "spori": return [("balon", F(0.8), "arc", "sus"), ("roi", R(0.8), "doua", "stanga")]
+        case "gradina": return [("balon", F(0.7), "v", "sus"), ("meduza", Y(0.7), "linie", "nor")]
+        case "pandari": return [("pandar", Q(), "linie", "nor")]
+        case "panda": return [("pandar", Q(0.8), "arc", "nor"), ("roi", R(0.8), "unda", "dreapta")]
+        case "momeli": return [("pandar", Q(0.7), "linie", "nor"), ("kamikaze", K(0.6), "v", "sus")]
+        case "tipari": return [("tipar", W(), "linie", "stanga")]
+        case "noduri": return [("tipar", W(0.8), "linie", "dreapta"), ("roi", R(0.6), "cerc", "nor")]
+        case "adanc": return [("tipar", W(0.7), "linie", "stanga"), ("pandar", Q(0.7), "arc", "nor")]
+        case "recif": return [("scutier", S(0.7), "linie", "sus"), ("meduza", Y(0.7), "arc", "nor"), ("balon", F(0.5), "v", "sus")]
+        case "simbioza": return [("balon", F(0.7), "linie", "sus"), ("reparator", 2, "linie", "sus"), ("tipar", W(0.6), "linie", "dreapta")]
+        case "furisare": return [("pandar", Q(0.6), "linie", "nor"), ("teleportat", B(0.6), "v", "sus"), ("roi", R(0.6), "doua", "stanga")]
+        case "migratie": return [("tipar", W(0.6), "linie", "stanga"), ("meduza", Y(0.7), "arc", "nor"), ("roi", R(0.6), "v", "dreapta")]
+        case "infestare": return [("balon", F(0.6), "arc", "sus"), ("pandar", Q(0.6), "linie", "nor"), ("kamikaze", K(0.6), "v", "nor")]
         default: fatalError("Lipsește șablonul \(id)")
         }
     }
@@ -365,11 +387,113 @@ enum Niveluri {
         298 Crown Fire|topitorie testudo vatra eruptie
         299 The Throne Road|turnatorie haos supape asalt
         300 !Solar Tyrant|eruptie taciuni furnale
+        301 Soft Landing|roi val cleste roata
+        302 First Mist|ceata coloane ceata lanci
+        303 Something Moved|ceata celule voal roi
+        304 Blind Drift|asalt voal pandele baterie
+        305 !Medusa|ceata cleste lanci
+        306 Jelly Drift|meduze roi meduze val
+        307 Slow Dancers|meduze voal coloane banc
+        308 Warm Current|curent ceata lanci banc
+        309 Bloom|meduze fantome banc asalt
+        310 !Crowned Medusa|curent voal cleste
+        311 Soft Targets|baloane roi baloane val
+        312 Hold Your Breath|baloane banc spori coloane
+        313 Spore Garden|gradina ceata spori meduze
+        314 Popcorn|spori voal gradina asalt
+        315 !Brood Medusa|baloane curent ceata
+        316 Eyes in the Fog|pandari roi pandari val
+        317 Shy Company|panda meduze pandari cleste
+        318 Bait|momeli baloane panda lanci
+        319 Nobody Home|pandari spori momeli asalt
+        320 !Elder Medusa|panda gradina voal
+        321 Long Swimmers|tipari roi tipari val
+        322 Figure Eight|noduri meduze tipari coloane
+        323 Knotwork|noduri spori adanc ceata
+        324 Everything Alive|migratie infestare recif asalt
+        325 !Reef Mother|tipari panda baloane
+        326 Lantern Light|val coloane meduze roi
+        327 Low Tide|banc noduri ceata cleste
+        328 Coral Teeth|recif lanci panda roata
+        329 Slow Drag|simbioza infestare migratie asalt
+        330 !Angler|momeli meduze ceata
+        331 Clear Water|roata val baloane roi
+        332 School Night|banc tipari voal coloane
+        333 Tangled Nets|noduri pandele curent spori
+        334 Feeding Hour|infestare furisare recif asalt
+        335 !Fanged Angler|panda lanci tipari
+        336 Drifting Home|coloane meduze roi cleste
+        337 Lamp Post|pandari ambuscada spori val
+        338 Soft Coral|gradina zid banc noduri
+        339 Riptide|migratie haos simbioza asalt
+        340 !Finned Angler|adanc baloane voal
+        341 Shallows|val tipari ceata roata
+        342 Glow in Hand|meduze momeli mine lanci
+        343 Dark Water|furisare curent spori cleste
+        344 Reef Break|recif infestare adanc asalt
+        345 !Abyss Angler|noduri panda gradina
+        346 Bubble Trail|roi baloane coloane val
+        347 Two Lights|adanc fantome banc pandele
+        348 Pressure Drop|simbioza ceata momeli celule
+        349 Last Lantern|migratie furisare recif asalt
+        350 !The Kraken|tipari infestare banc
+        351 Inside the Body|val roi meduze roata
+        352 Slow Pulse|tipari coloane voal cleste
+        353 Red Corridor|zid banc noduri lanci
+        354 White Cells|infestare simbioza furisare asalt
+        355 !Polyp|gradina panda ceata
+        356 Easy Flow|coloane val noduri roi
+        357 Side Vein|curent pandele momeli meduze
+        358 Clot|testudo baloane adanc cleste
+        359 Fever|migratie recif haos asalt
+        360 !Budding Polyp|spori tipari voal
+        361 Resting Heart|roi meduze roata val
+        362 Backflow|noduri pandari curent coloane
+        363 Nerve Ending|furisare lanci banc celule
+        364 Overgrowth|gradina infestare simbioza asalt
+        365 !Branching Polyp|adanc voal baloane
+        366 Thin Walls|val ceata tipari cleste
+        367 Something Swallowed|momeli noduri spori roata
+        368 Valve|zid panda migratie meduze
+        369 Cold Sweat|furisare recif infestare asalt
+        370 !Great Polyp|gradina tipari panda
+        371 Breathing Room|roi coloane banc val
+        372 Crossed Wires|noduri plasa ceata curent
+        373 Deep Tissue|simbioza pandele adanc lanci
+        374 Arrhythmic|migratie infestare furisare asalt
+        375 !Twin Hearts|spori momeli tipari
+        376 Quiet Blue|val meduze roi coloane
+        377 Night Wings|voal noduri panda cleste
+        378 Ribcage|zid gradina ceata tipari
+        379 Moth Season|infestare lanci migratie asalt
+        380 !Duskmoth|banc momeli spori
+        381 Pale Light|roata roi baloane val
+        382 Dust on Glass|pandele reflex noduri curent
+        383 Under the Ribs|testudo adanc voal meduze
+        384 No Exit Wound|recif furisare simbioza asalt
+        385 !Masked Duskmoth|panda tipari gradina
+        386 Moonlit|coloane val noduri cleste
+        387 Soft Static|fantome spori banc ceata
+        388 Swarm Memory|migratie roire infestare lanci
+        389 Hollow Bones|simbioza haos adanc asalt
+        390 !Tailed Duskmoth|momeli curent voal
+        391 Last Calm Water|roi meduze val roata
+        392 Bright Cells|gradina coloane tipari panda
+        393 Second Heartbeat|noduri recif ceata cleste
+        394 Immune Response|infestare zid furisare asalt
+        395 !Moon Empress|adanc spori banc
+        396 It Knows You|val voal meduze coloane
+        397 Toward the Eye|migratie pandari pandele noduri
+        398 Every Tentacle|simbioza adanc gradina lanci
+        399 The Nebula Wakes|infestare furisare migratie asalt
+        400 !The Living Nebula|recif noduri momeli
         """
         var r: [Int: (String, String)] = [:]; for l in t.split(separator: "\n") { let q = l.split(separator: "|"), s = q[0].firstIndex(of: " ")!; r[Int(q[0][..<s])!] = (String(q[0][q[0].index(after: s)...]), String(q[1])) }; return r
     }()
     static let bosi = ["straja", "titan", "matca", "leviatan", "secera", "gemenii", "furtuna", "neagra"], bosi2 = ["fateta", "spargator", "carabus", "candelabru", "tesatoare", "idol", "manta", "inima"]
-    static let bosi3 = ["topitor", "rafinarie", "balaur", "caldera", "turbina", "urias", "pasare", "tiran"], lumi = [bosi, bosi2, bosi3]
+    static let bosi3 = ["topitor", "rafinarie", "balaur", "caldera", "turbina", "urias", "pasare", "tiran"], bosi4 = ["clopot", "recif", "undita", "calmar", "polip", "inimi", "molie", "nebuloasa"], lumi = [bosi, bosi2, bosi3, bosi4]
+    /// Lumea 4: câți nori de gaz plutesc. Aer curat după boss și din când în când pe parcurs; ceață deasă înaintea lui.
+    static func nori(_ n: Int) -> Int? { guard n > 300, n <= 400 else { return nil }; let l = n - 300, k = n % 5 == 0 ? l / 10 % 2 : l == 1 ? 0 : [1, 2, l % 25 < 12 && l > 5 ? 1 : 2, 3][(l - 1) % 5]; return k > 0 ? k : nil }
     /// Lumea 3: la câte secunde vine un val de căldură. După boss rar, apoi tot mai des; uneori deloc, ca să se vadă inamicii.
     static func caldura(_ n: Int) -> Double? { guard n > 200, n <= 300 else { return nil }; let l = n - 200; if l % 5 == 0 { return l % 10 == 0 ? 15 : nil }; let k = [15.0, 13, l % 25 < 12 && l > 5 ? 0 : 12, 10][(l - 1) % 5]; return k > 0 ? k : nil }
     /// Lumea 2: câte cristale plutesc. După boss unul singur, apoi din ce în ce mai multe până la următorul; uneori niciunul.
@@ -380,11 +504,11 @@ enum Niveluri {
         let (nume, s) = lista[n]!, g = n <= 100 ? pow(Double(n - 6) / 94, 0.7) : min(0.72, 0.45 + 0.1 * Double((n - 1) / 100)) + 0.45 * pow(Double((n - 1) % 100) / 99, 0.8) * (n > 200 ? 0.9 : 1), sef = n % 5 == 0, k = (n - 1) % 100 / 25, B = lumi[(n - 1) / 100], treapta = (n - 1) % 25 / 5; var V: [Val] = [], z = Zar(UInt64(n) &* 104729 &+ 7)
         let ids = s.split(separator: " ").map(String.init)
         for i in 0..<30 { if i >= (sef ? 3 : 4) && V.count >= G { break }; let id = ids[(i + i / ids.count) % ids.count]; for (j, q) in sablon(id, g).enumerated() {
-            let c = V.count, inv = z.below(2) == 0; let intrare = !inv ? q.3 : q.3 == "stanga" ? "dreapta" : q.3 == "dreapta" ? "stanga" : "sus"
+            let c = V.count, inv = z.below(2) == 0; let intrare = !inv ? q.3 : q.3 == "stanga" ? "dreapta" : q.3 == "dreapta" ? "stanga" : q.3
             V.append(Val(tip: q.0, nr: min(26, Int((Double(q.1) * (i >= ids.count ? 1.12 : 1)).rounded())), forma: q.2, intrare: intrare, y: ["tunar", "scutier", "reparator", "prisma", "cuptor", "cazan"].contains(q.0) ? 204 : q.0 == "mina" ? 178 : [186.0, 192, 198][z.below(3)], plonjeu: (((n > 200 ? 2.0 : 2.3) - 0.9 * g - 0.08 * Double(min(i, 7))) * 100).rounded() / 100, pana: c == 0 ? 0 :  j > 0 ? 10 + Int(8 * g) : 4 + min(i, 5) + Int(6 * g)))
         } }
         let id = !sef ? nil : treapta == 4 ? B[k * 2 + 1] : B[k * 2] + (treapta == 0 ? "" : "\(treapta + 1)")
-        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n), caldura: caldura(n))
+        return Nivel(nr: n, nume: nume.replacingOccurrences(of: "!", with: ""), valuri: V, boss: id, viata: 1, foc: 1, timp: 60, prada: n % 5 == 1 ? 1.4 : nil, cristale: cristale(n), caldura: caldura(n), nori: nori(n))
     }
     struct Masurat { var reusit = 0.0, timp = 0.0, stele = 0.0, curat = 0.0 }
     /// Joacă nivelul de `m` ori, cu echipamentul pe care îl are de obicei un jucător ajuns acolo.

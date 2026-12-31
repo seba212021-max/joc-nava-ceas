@@ -119,4 +119,37 @@ major("urias","Forge Giant","urias",34,18,"sus",[P("clesti",-76,-6,14,19,85,"cle
  [["lance","evantai","cleste"],["matura","flux","bombe"],["eruptie","cleste","flux","sateliti","lance"]],500)
 major("tiran","Solar Tyrant","tiran",32,18,"arc",doi("raza",70,0,15,18,85,"cleste")+doi("scanteie",29,-35,9,14,70,"sateliti")+[P("sceptru",0,-43,10,17,90,"lance"),P("planeta",0,8,12,12,50,"bombe",[88,0,1]),P("planeta",0,8,12,12,50,"bombe",[88,3.1416,1])],
  [["lance","sateliti","evantai"],["flux","bombe","cleste","eruptie"],["soare","sateliti","bombe","evantai","cleste"]],560)
+# ---------- lumea 4 ----------
+familie("clopot",["Medusa","Crowned Medusa","Brood Medusa","Elder Medusa"],"clopot",29,[42,40,32,26],["sus","dreapta","stanga","arc"],
+ [doi("brat",51,-4,13,21,62,"tentacule"),[P("coroana",0,-39,11,13,55,"puls")],[P("icra",0,2,12,12,42,"icre",[71,0,1.05]),P("icra",0,2,12,12,42,"icre",[71,3.1416,1.05])],doi("cirus",25,-36,7,15,45,"petale")],
+ [[["tentacule","evantai","inel"],["evantai","tentacule","perdea"]],
+  [["puls","tentacule","evantai"],["tentacule","puls","spirala"]],
+  [["icre","puls","tentacule"],["tentacule","icre","evantai","puls"]],
+  [["petale","icre","tentacule"],["puls","petale","icre","tentacule"]]])
+familie("undita",["Angler","Fanged Angler","Finned Angler","Abyss Angler"],"undita",30,[40,38,30,26],["stanga","arc","dreapta","sus"],
+ [doi("lampa",50,-8,12,20,62,"momeala"),[P("dinti",0,-40,12,11,55,"lance")],doi("inot",76,2,13,18,54,"solzi"),[P("peste",0,2,12,12,42,"sateliti",[78,0,1.25]),P("peste",0,2,12,12,42,"sateliti",[78,3.1416,1.25])]],
+ [[["momeala","evantai","ploaie"],["evantai","momeala","inel"]],
+  [["lance","momeala","evantai"],["momeala","lance","ploaie"]],
+  [["solzi","lance","momeala"],["momeala","solzi","evantai","lance"]],
+  [["sateliti","solzi","momeala"],["lance","sateliti","solzi","momeala"]]])
+familie("polip",["Polyp","Budding Polyp","Branching Polyp","Great Polyp"],"polip",30,[40,34,30,26],["arc","sus","dreapta","stanga"],
+ [doi("cap",51,-7,13,19,62,"petale"),[P("mugur",0,2,12,12,42,"icre",[70,0,1.1]),P("mugur",0,2,12,12,42,"icre",[70,3.1416,1.1])],[P("trompa",0,-40,9,14,55,"spirala")],doi("coral",76,1,13,18,58,"cleste")],
+ [[["petale","evantai","culoar"],["evantai","petale","inel"]],
+  [["icre","petale","evantai"],["petale","icre","culoar"]],
+  [["spirala","icre","petale"],["petale","spirala","evantai","icre"]],
+  [["cleste","spirala","petale"],["icre","cleste","petale","spirala"]]])
+familie("molie",["Duskmoth","Masked Duskmoth","Tailed Duskmoth","Moon Empress"],"molie",26,[40,38,34,26],["dreapta","stanga","sus","arc"],
+ [doi("aripa",54,0,17,22,64,"solzi"),[P("masca",0,-41,10,12,55,"puls")],doi("trena",25,-34,7,15,45,"zigzag"),[P("cocon",0,3,11,11,42,"petale",[80,0,1.2]),P("cocon",0,3,11,11,42,"petale",[80,3.1416,1.2])]],
+ [[["solzi","evantai","perdea"],["evantai","solzi","spirala"]],
+  [["puls","solzi","evantai"],["solzi","puls","perdea"]],
+  [["zigzag","puls","solzi"],["puls","zigzag","evantai","solzi"]],
+  [["petale","zigzag","solzi"],["puls","petale","solzi","zigzag"]]])
+major("recif","Reef Mother","recif",33,20,"sus",doi("coral",69,0,14,18,80,"tentacule")+doi("cleste",31,-31,9,15,65,"cleste")+[P("limba",0,-41,11,13,90,"momeala")],
+ [["tentacule","evantai","momeala"],["cleste","tentacule","icre"],["momeala","tentacule","petale","cleste"]],460)
+major("calmar","The Kraken","calmar",32,20,"arc",doi("brat",67,-3,14,20,82,"cleste")+[P("cioc",0,-41,11,14,90,"lance"),P("ventuza",0,2,12,12,55,"petale",[84,0,.95]),P("ventuza",0,2,12,12,55,"petale",[84,3.1416,.95])],
+ [["cleste","evantai","lance"],["petale","cleste","ploaie"],["momeala","petale","lance","tentacule","cleste"]],490)
+major("inimi","Twin Hearts","inimi",22,30,"sus",[P("inima",0,0,16,16,110,"puls",[58,0,.75]),P("inima",0,0,16,16,110,"puls",[58,3.1416,.75])]+doi("vena",23,-31,7,15,65,"fulgere"),
+ [["puls","evantai","petale"],["fulgere","puls","icre"],["petale","puls","fulgere","solzi"]],500)
+major("nebuloasa","The Living Nebula","nebuloasa",33,18,"arc",doi("voal",71,0,15,20,85,"solzi")+doi("nerv",30,-34,8,15,70,"tentacule")+[P("spin",0,-43,10,17,90,"lance"),P("celula",0,6,12,12,52,"petale",[88,0,1]),P("celula",0,6,12,12,52,"petale",[88,3.1416,1])],
+ [["lance","solzi","evantai"],["tentacule","petale","puls","momeala"],["ceata","petale","solzi","puls","tentacule"]],570)
 json.dump(L,open("Packages/Stelar/Sources/StelarCore/Resources/date/bosi.json","w"),indent=1,ensure_ascii=False); print(len(L))

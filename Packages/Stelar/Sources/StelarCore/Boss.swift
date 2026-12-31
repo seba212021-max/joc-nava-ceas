@@ -41,7 +41,9 @@ public struct Boss: Sendable {
 
 extension Lupta {
     mutating func ranesteBoss(_ d: Double, _ at: V2) {
-        guard boss != nil, boss!.pas == .lupta else { return }; var d = d; for n in nori where n.viu && n.alBossului { d *= 1 - (1 - Self.prinCeata) * n.acopera(at) }
+        guard boss != nil, boss!.pas == .lupta else { return }; var d = d
+        // ceața înghite o parte din lovitură, dar fiecare lovitură înghițită o roade
+        for i in nori.indices where nori[i].viu && nori[i].alBossului { let a = nori[i].acopera(at); if a > 0.02 { let roade = 0.07 * clamp(d / (nava.damage * nava.putereArma), 0.3, 4); d *= 1 - (1 - Self.prinCeata) * a; subtiaza(i, roade) } }
         if let i = boss!.piesa(at, 1) {
             let b = boss!.poz(i); boss!.piese[i] -= d; boss!.pieseLovit[i] = 0; evenimente.append(.lovit(at))
             if boss!.piese[i] <= 0 { boss!.piese[i] = 0; inghet = max(inghet, 4); adaugaScor(600 * multiplicator); plateste(2.5, la: b, bucati: 4); evenimente.append(.piesaRupta(b, i)); for k in coloane.indices where coloane[k].brat == i && !coloane[k].activa { coloane[k].viu = false } }

@@ -73,6 +73,40 @@ def forja():
             for e, v in ((0, 1), (.5, .26), (1, .13)): p.pune("tema", rep * 32 + b + e, x if e == 0 else filt(x, 700), .30 * v)
     p.gata()
 
-LUMI = dict(centura=centura, forja=forja)
+def nebula():
+    """Nebuloasa Vie: fa diez eolian cu sexta ridicată, 126 bpm, mers pe triolete. Inimă dublă, bas ud, clopoței de sticlă și o temă fredonată de un cor."""
+    p = Piesa("nebula", 126); B = p.B; AC = [(42, (57, 61, 66, 68)), (42, (57, 61, 64, 68)), (47, (56, 59, 63, 66)), (45, (57, 61, 64, 68)), (42, (57, 61, 66, 68)), (40, (56, 59, 64, 66)), (38, (57, 61, 66, 69)), (37, (56, 61, 65, 68))]
+    def clop(f, l, d=.16): t = T(l); return (np.sin(2 * np.pi * f * t + 1.6 * np.sin(2 * np.pi * f * 3.01 * t) * env(t, .001, .05)) + .22 * np.sin(2 * np.pi * f * 2 * t)) * env(t, .002, d)
+    for bar in range(16):
+        r, ch = AC[bar % 8]; b0 = bar * 4; t = T(4 * B + .8); e = np.clip(t / .35, 0, 1) * (1 - np.clip((t - 4 * B) / .8, 0, 1)); u = t / (4 * B)
+        # perna: respiră odată cu lumina decorului
+        x = sum(saw(hz(m), t, .012) + .6 * np.sin(2 * np.pi * hz(m) * t + .8 * np.sin(2 * np.pi * .7 * t + m)) for m in ch) / 4; p.pune("baza", b0, mov(x, 420, 1500, .5) * e * (.62 + .38 * np.sin(np.pi * (u * 2 % 1)) ** 2), .40)
+        for k in range(12):   # basul pe triolete: lasă goluri, ca o înghițitură
+            if k % 6 in (1, 4): continue
+            m = r + (12 if k in (5, 11) else 7 if k == 8 else 0); t = T(.30); f = hz(m) * (1 + .5 * np.exp(-t / .018)); p.pune("baza", b0 + k / 3, sat(np.sin(2 * np.pi * np.cumsum(f) / R) + .55 * filt(saw(hz(m + 12), t, .006), 200, 1500) * env(t, .002, .05) + .3 * np.sin(2 * np.pi * hz(m + 12) * t), 1.9) * env(t, .004, .12), .38 if k % 3 == 0 else .29)
+        for k in range(12):   # clopoței de sticlă
+            if (k + bar) % 5 == 3: continue
+            p.pune("baza", b0 + k / 3, clop(hz(ch[(k * 3 + bar) % 4] + (24 if k % 4 == 1 else 12)), .6), .085 if k % 3 else .12)
+        for k in (0, 2): p.pune("tobe", b0 + k, toba(T(.34), 190, 46, .035, .11), .86); p.pune("tobe", b0 + k + 1 / 3, toba(T(.26), 150, 44, .03, .08), .50)   # inimă dublă
+        for k in (1, 3): t = T(.40); p.pune("tobe", b0 + k, sat(filt(zg(len(t)), 900, 6500) * (env(t, .001, .05) + .35 * env(t, .012, .14)) + .5 * np.sin(sweep(t, 290, 175, .025)) * env(t, .001, .06), 1.6), .44)
+        for k in range(12): t = T(.06); p.pune("tobe", b0 + k / 3, filt(zg(len(t)), 6000) * env(t, .0008, .024 if k % 3 == 2 else .009), .17 if k % 3 == 2 else .085)
+        for k, f in ((2 / 3, 520), (5 / 3, 690), (10 / 3, 610)): t = T(.12); p.pune("tobe", b0 + k, np.sin(2 * np.pi * np.cumsum(f * (1 + 1.4 * t / .12)) / R) * np.sin(np.pi * t / .12) ** 2, .15)   # stropi
+        if bar % 8 == 7:
+            for k in range(6): p.pune("tobe", b0 + 2 + k / 3, toba(T(.28), 260 + 34 * k, 90, .035, .07), .36 + .06 * k)
+        for k in range(12):   # luptă: bas ars pe triolete și un geamăt care urcă
+            m = r + (0, 0, 12, 0, 1, 0, 0, 7, 0, 6, 0, 1)[k]; t = T(.20); p.pune("sef", b0 + k / 3, sat(filt(saw(hz(m), t, .018), 160, 2600), 3) * env(t, .003, .07), .34)
+        for q in (0, 4 / 3, 8 / 3): p.pune("sef", b0 + q, toba(T(.42), 130, 40, .04, .15), .60)
+        if bar % 2 == 0: t = T(8 * B); u = t / (8 * B); f = hz(r + 24) * (1 + .06 * u + .012 * np.sin(2 * np.pi * 4.6 * t)); p.pune("sef", b0, filt(sat(sum(np.sin(2 * np.pi * np.cumsum(f * q) / R) for q in (1, 1.498, 2.004)), 1.6), 300, 2600) * np.sin(np.pi * u) ** 1.5, .17); p.pune("sef", b0, bum(1.0, 1200, 90, .18, 1.2, .3), .42)
+    TEMA = [(0, 73, 3), (3, 71, 1), (4, 69, 2), (6, 68, 1), (7, 66, 1), (8, 75, 3), (11, 73, 1), (12, 69, 2), (14, 71, 2), (16, 73, 2), (18, 76, 2), (20, 75, 2), (22, 71, 2), (24, 74, 3), (27, 73, 1), (28, 77, 2), (30, 73, 2)]
+    for rep in range(2):
+        for b, m, d in TEMA:
+            t = T(d * B + .5); f = hz(m - (12 if rep == 0 else 0)); f = f * (1 - .03 * np.exp(-t / .05)); vib = 1 + .006 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - .3) / .4, 0, 1); a = np.clip(t / .09, 0, 1) * (1 - np.clip((t - d * B) / .45, 0, 1)); y = 0
+            for q in (.994, 1.0, 1.007): ph = 2 * np.pi * np.cumsum(f * vib * q) / R; y = y + sum(np.sin(k * ph + q * k) * np.exp(-((k * f - 620) / 420) ** 2) * 1.0 + np.sin(k * ph) * .35 / k ** 2 for k in range(1, 9))   # cor: formant de „u-o”
+            x = (y / 3 + .05 * filt(zg(len(t)), 900, 2600)) * a
+            for e, v in ((0, 1), (2 / 3, .30), (4 / 3, .16)): p.pune("tema", rep * 32 + b + e, x if e == 0 else filt(x, 900), .32 * v)
+            if rep: p.pune("tema", 32 + b, clop(hz(m + 12), 1.2, .35), .13)
+    p.gata()
+
+LUMI = dict(centura=centura, forja=forja, nebula=nebula)
 if __name__ == "__main__":
     for n in sys.argv[2:] or LUMI: LUMI[n]()
