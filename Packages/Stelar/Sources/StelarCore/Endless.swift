@@ -24,7 +24,7 @@ public enum Putere: Int, CaseIterable, Codable, Sendable {
     /// Simbolul din SF Symbols.
     public var simbol: String {
         switch self {
-        case .forta: "burst.fill"; case .ritm: "forward.fill"; case .aripi: "arrow.up.left.and.arrow.up.right"; case .strapunge: "arrow.up.to.line"; case .cioburi: "sparkle"; case .explozii: "flame.fill"; case .critic: "scope"; case .energie: "bolt.fill"; case .amplificare: "waveform.path"
+        case .forta: "burst.fill"; case .ritm: "forward.fill"; case .aripi: "arrow.up.left.and.arrow.down.right"; case .strapunge: "arrow.up.to.line"; case .cioburi: "sparkle"; case .explozii: "flame.fill"; case .critic: "scope"; case .energie: "bolt.fill"; case .amplificare: "waveform.path"
         case .inima: "heart.fill"; case .scutRapid: "shield.fill"; case .oglinda: "shield.lefthalf.filled"; case .undaScut: "circle.dashed"; case .razant: "wind"; case .tezaur: "star.fill"; case .magnet: "dot.radiowaves.left.and.right"; case .banet: "dollarsign.circle.fill"
         case .vascozitate: "tortoise.fill"; case .reflexe: "hourglass"; case .drona: "airplane"; case .lant: "bolt.horizontal.fill"; case .jar: "flame"; case .deschidere: "1.circle.fill"; case .vanator: "crown.fill"; case .serie: "chart.line.uptrend.xyaxis"; case .renastere: "arrow.counterclockwise"; case .orbital: "sparkles"
         }

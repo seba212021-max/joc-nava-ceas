@@ -16,11 +16,11 @@ void main() {
     float j = (a_c1.w - 3.0) * 6.2831853;
     vec2 z = v_tex_coord * u_pagina - vec2(mod(a_c2.w, 256.0), floor(a_c2.w / 256.0)) * 4.0;
     float x = 0.5 + 0.5 * sin(z.y * 0.13 + z.x * 0.05 - j + 1.4 * sin(z.x * 0.10 + j));
-    vec3 u = mix(mix(vec3(0.16, 1.22, 0.55), vec3(0.12, 0.80, 1.28), smoothstep(0.05, 0.55, x)), vec3(0.95, 0.38, 1.32), smoothstep(0.52, 0.98, x));
+    vec3 u = mix(mix(vec3(0.36, 1.10, 0.80), vec3(0.30, 0.74, 1.22), smoothstep(0.05, 0.55, x)), vec3(0.84, 0.54, 1.22), smoothstep(0.52, 0.98, x));
     t = mix(t, u, h);
     float y = dot(c.rgb, vec3(0.30, 0.59, 0.11));
     c.rgb = mix(c.rgb, t * mix(y * 1.18 + 0.03 * c.a, y * 0.55 + 0.05 * c.a, l), v * mix(0.86, 1.0, l));
-    g = mix(g, max(g, 1.0), l);
+    g = mix(g, 1.0, max(l, 0.72 * h * v));
     vec2 w = vec2(n.x * a_p.x - n.y * a_p.y, n.x * a_p.y + n.y * a_p.x);
     float k = max(0.0, dot(vec3(w, n.z), u_soare.xyz));
     vec3 r = texture2D(u_mediu, clamp(w * mix(0.44, 0.62, l) + 0.5 + a_q.xy * (1.0 + 3.0 * l), 0.01, 0.99)).rgb;

@@ -110,3 +110,20 @@
 - După nivelul 500 se aprinde o coroană de lumină, iar butonul duce în Endless, nu înapoi la același nivel.
 - La sfârșitul nivelului nava pleacă de tot de pe ecran; înainte, flacăra ei rămânea agățată sus.
 - Testul ascuns de performanță joacă luptele cu cele mai multe desene din tot jocul: boșii de la 290, 350, 460 și 90, câte una din fiecare fel de peisaj greu.
+
+## Autocritica imaginilor (31 decembrie 2026)
+
+Note date pe capturile SpriteKit de pe Mac, la mărimea reală (416 × 496) și mărite de 3 ori. Sub 8 se reface.
+
+| Set | Material | Lumină | Siluetă | Mișcare | Lizibilitate | Ce am refăcut |
+|---|---|---|---|---|---|---|
+| Lumea 1, Orbita Albastră | 9 | 9 | 8 | 9 | 9 | – |
+| Lumea 2, Centura de Cristal | 9 | 9 | 9 | 9 | 9 | – |
+| Lumea 3, Forja Solară | 9 | 9 | 8 | 9 | 8 | proiectilele au inel negru și miez alb, deci se văd și peste lavă |
+| Lumea 4, Nebuloasa Vie | 9 | 9 | 9 | 9 | 8 | – |
+| Lumea 5, Orizontul Negru | 9 | 8 | 9 | 9 | 9 | – |
+| Trofee și răsplăți | 9 | 9 | 9 | 9 | 9 | vopseaua Aurora părea de plastic (6): nuanțe mai fine și reflexie de metal |
+| Efectele pe cristale | 8 | 9 | 8 | 9 | 8 | stelele din Stardust păreau o grilă (6): acum sunt răsucite și de mărimi diferite |
+| Coroana de la final | 8 | 9 | 9 | 9 | 9 | prima variantă era un contur plat (5): acum este în spațiu și se rotește |
+
+„Mișcare” este judecată pe cadre luate una câte una, nu pe ceas.

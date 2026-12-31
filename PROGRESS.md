@@ -10,7 +10,7 @@
 | Stilul | **acceptat** pe 30 decembrie 2026, cu nava mică jos și asalt de sus (făcut) |
 | Aplicația de ceas: meniuri, luptă, pauză, rezultat, setări, teste ascunse | compilează; meniurile văzute în simulator |
 | IPA, REINNOIESTE.bat | trec verificările din CI; neîncercate pe un telefon și un PC real |
-| Capturi din simulator | toate ecranele văzute; autocritica cu note urmează |
+| Capturi din simulator | toate ecranele văzute; notele sunt în `DECISIONS.md`, la „Autocritica imaginilor” |
 | Etapa 2, reguli: 12 nave, 8 arme, 11 ultimate, trepte, economie, Endless fără sfârșit cu 3 trofee, provocarea zilei | gata, testate pe Linux |
 | Etapa 2, imagini: navele | toate 12 gata |
 | Etapa 2, ecrane: Hangar, îmbunătățiri, camera trofeului, alegerea puterii, finalul rundei | se compilează; văzute în simulator |
@@ -44,4 +44,6 @@
 | Etapa 4, pragurile celor 10 trofee, măsurate cu robotul pe 7 echipamente | gata: Bronze din primele încercări, Gold cu nava de la început și mult exercițiu, Infinite Crown în 5–60% din rundele robotului foarte bun, doar cu cel mai avansat echipament |
 | Etapa 5: 24 de realizări cu cristale și ecranul „Awards” | scrise și testate pe Linux; ecranul așteaptă capturile din simulator |
 | Etapa 5: trei efecte de distrugere pe cristale (Stardust, Bloom, Ripple) și sfârșitul Carierei, cu coroana de lumină | gata în previzualizare |
+| Robotul pe toate cele 500 de niveluri, după ultimele schimbări | trecut: 0 niveluri în afara țintelor |
+| Economia pe 500 de niveluri, 3 stiluri de joc | trecută: cel mult 5,8% niveluri repetate; niciun stil nu câștigă mai repede decât jocul normal |
 | Etapa 5: testul de performanță pe cele mai grele patru lupte cu boss | scris; rezultatul de pe ceas lipsește: **60 FPS nedovedit** |
