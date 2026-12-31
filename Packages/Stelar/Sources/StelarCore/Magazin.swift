@@ -27,7 +27,7 @@ extension Progres {
         case .ultimata(let s): let q = c.ultimata(s); return (q.pret, 0, q.nivel, q.trofeu)
         case .vopsea(let s): let q = c.stil(s, coada: false); return (0, q.cristale, nil, q.trofeu)
         case .coada(let s): let q = c.stil(s, coada: true); return (0, q.cristale, nil, q.trofeu)
-        case .extra(let s): return (0, 0, nil, c.extra.first { $0.id == s }?.trofeu)
+        case .extra(let s): let q = c.extra.first { $0.id == s }; return (0, q?.cristale ?? 0, nil, q?.trofeu)
         }
     }
     /// `nil`: se poate cumpăra.
@@ -47,13 +47,15 @@ extension Progres {
         case .ultimata(let s): ultimate[s] = 0
         case .vopsea(let s): vopsele.append(s)
         case .coada(let s): cozi.append(s)
-        case .extra(let s): extra.append(s); echipare.extra.append(s)   // o răsplată se vede imediat; din Hangar se poate opri
+        case .extra(let s): extra.append(s); porneste(s)   // o răsplată se vede imediat; din Hangar se poate opri
         }
     }
     @discardableResult public mutating func echipeaza(_ o: Obiect) -> Bool {
         guard are(o) else { return false }
-        switch o { case .nava(let s): echipare.nava = s; case .arma(let s): echipare.arma = s; case .ultimata(let s): echipare.ultimata = s; case .vopsea(let s): echipare.vopsea = s; case .coada(let s): echipare.coada = s; case .extra(let s): if let i = echipare.extra.firstIndex(of: s) { echipare.extra.remove(at: i) } else { echipare.extra.append(s) } }; return true
+        switch o { case .nava(let s): echipare.nava = s; case .arma(let s): echipare.arma = s; case .ultimata(let s): echipare.ultimata = s; case .vopsea(let s): echipare.vopsea = s; case .coada(let s): echipare.coada = s; case .extra(let s): if let i = echipare.extra.firstIndex(of: s) { echipare.extra.remove(at: i) } else { porneste(s) } }; return true
     }
+    /// Pornește o răsplată. Felurile de a sparge inamicii se exclud: cel nou îl înlocuiește pe cel vechi.
+    private mutating func porneste(_ s: String, _ c: Catalog = .comun) { let sparg = c.extra.filter { $0.fel == 0 }.map(\.id); if sparg.contains(s) { echipare.extra.removeAll(where: sparg.contains) }; echipare.extra.append(s) }
 
     // MARK: îmbunătățiri
     /// Costul treptei următoare; `nil` la maximum.

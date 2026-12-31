@@ -44,6 +44,11 @@ public struct TipArma: Codable, Sendable { public let id, nume, descriere: Strin
 public struct TipUltimata: Codable, Sendable { public let id, nume, descriere: String, reincarcare: Double?, folosiri: Int?, pret: Int, nivel: Int?, gata: Bool, trofeu: String? }
 /// Vopsea sau coadă de lumină: se cumpără cu cristale ori vine cu un trofeu. Nu schimbă puterea.
 public struct Stil: Codable, Sendable { public let id, nume: String, cristale: Int, trofeu: String?, culoare: [Float], fel: Int }
+/// O realizare: ce se măsoară, cât trebuie și câte cristale aduce. `simbol` = semnul din SF Symbols.
+public struct Realizare: Codable, Sendable { public let id, nume, descriere, simbol: String, cristale: Int, masura: Masura, tinta: Int
+    /// `perfecte` = niveluri cu 3 stele, `neatinse` = victorii fără lovitură, `trepte` = cele mai multe trepte puse pe o singură navă, `zile` = zile cu provocarea zilei jucată.
+    public enum Masura: String, Codable, Sendable, CaseIterable { case niveluri, majori, perfecte, neatinse, serie, distruse, nave, arme, ultimate, trepte, zile }
+}
 public struct Trofeu: Codable, Sendable { public let id, nume: String, timp, distruse: Int, recompensa: String, cristale: Int, gata: Bool }
 
 /// Toate datele jocului, citite o singură dată din JSON.
@@ -51,16 +56,17 @@ public struct Catalog: Sendable {
     public let inamici: [TipInamic], niveluri: [Nivel], bosi: [TipBoss], nave: [TipNava], arme: [TipArma], ultimate: [TipUltimata], trofee: [Trofeu], vopsele: [Stil], cozi: [Stil]
     /// Răsplăți care se pornesc și se opresc: felul în care se sparg inamicii, drona de companie, tema Hangarului.
     public let extra: [Stil]
+    public let realizari: [Realizare]
     public static let comun = Catalog()
     /// Același catalog, cu alte niveluri; pentru calibrare.
     public func cu(niveluri n: [Nivel]) -> Catalog { Catalog(self, n) }
-    private init(_ c: Catalog, _ n: [Nivel]) { inamici = c.inamici; niveluri = n; bosi = c.bosi; nave = c.nave; arme = c.arme; ultimate = c.ultimate; trofee = c.trofee; vopsele = c.vopsele; cozi = c.cozi; extra = c.extra }
+    private init(_ c: Catalog, _ n: [Nivel]) { inamici = c.inamici; niveluri = n; bosi = c.bosi; nave = c.nave; arme = c.arme; ultimate = c.ultimate; trofee = c.trofee; vopsele = c.vopsele; cozi = c.cozi; extra = c.extra; realizari = c.realizari }
     init() {
         func load<T: Decodable>(_ n: String) -> T {
             guard let u = Bundle.module.url(forResource: n, withExtension: "json", subdirectory: "date"), let d = try? Data(contentsOf: u) else { fatalError("Lipsește \(n).json") }
             do { return try JSONDecoder().decode(T.self, from: d) } catch { fatalError("\(n).json: \(error)") }
         }
-        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]) + (load("lumea3") as [Nivel]) + (load("lumea4") as [Nivel]) + (load("lumea5") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi"); extra = load("extra")
+        inamici = load("inamici"); niveluri = load("lumea1") + (load("lumea2") as [Nivel]) + (load("lumea3") as [Nivel]) + (load("lumea4") as [Nivel]) + (load("lumea5") as [Nivel]); bosi = load("bosi"); nave = load("nave"); arme = load("arme"); ultimate = load("ultimate"); trofee = load("trofee"); vopsele = load("vopsele"); cozi = load("cozi"); extra = load("extra"); realizari = load("realizari")
     }
     public func tip(_ id: String) -> Int { inamici.firstIndex { $0.id == id } ?? 0 }
     public func nivel(_ n: Int) -> Nivel { niveluri.first { $0.nr == n } ?? niveluri[0] }

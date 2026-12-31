@@ -1,0 +1,218 @@
+[
+ {
+  "id": "decolare",
+  "nume": "Lift-off",
+  "descriere": "Clear 10 levels",
+  "simbol": "airplane.departure",
+  "cristale": 1,
+  "masura": "niveluri",
+  "tinta": 10
+ },
+ {
+  "id": "orbita",
+  "nume": "Out of Orbit",
+  "descriere": "Clear 100 levels",
+  "simbol": "globe.europe.africa.fill",
+  "cristale": 3,
+  "masura": "niveluri",
+  "tinta": 100
+ },
+ {
+  "id": "jumatate",
+  "nume": "Halfway There",
+  "descriere": "Clear 250 levels",
+  "simbol": "flag.fill",
+  "cristale": 5,
+  "masura": "niveluri",
+  "tinta": 250
+ },
+ {
+  "id": "purtator",
+  "nume": "Crown Bearer",
+  "descriere": "Clear all 500 levels",
+  "simbol": "crown.fill",
+  "cristale": 12,
+  "masura": "niveluri",
+  "tinta": 500
+ },
+ {
+  "id": "urias",
+  "nume": "Giant Slayer",
+  "descriere": "Defeat a major boss",
+  "simbol": "bolt.shield.fill",
+  "cristale": 2,
+  "masura": "majori",
+  "tinta": 1
+ },
+ {
+  "id": "titani",
+  "nume": "Titan Hunter",
+  "descriere": "Defeat 10 major bosses",
+  "simbol": "shield.lefthalf.filled",
+  "cristale": 5,
+  "masura": "majori",
+  "tinta": 10
+ },
+ {
+  "id": "nimeni",
+  "nume": "Last One Standing",
+  "descriere": "Defeat all 20 major bosses",
+  "simbol": "shield.fill",
+  "cristale": 10,
+  "masura": "majori",
+  "tinta": 20
+ },
+ {
+  "id": "precis",
+  "nume": "Sharp",
+  "descriere": "3 stars on 10 levels",
+  "simbol": "star.fill",
+  "cristale": 1,
+  "masura": "perfecte",
+  "tinta": 10
+ },
+ {
+  "id": "lustruit",
+  "nume": "Polished",
+  "descriere": "3 stars on 100 levels",
+  "simbol": "star.circle.fill",
+  "cristale": 4,
+  "masura": "perfecte",
+  "tinta": 100
+ },
+ {
+  "id": "impecabil",
+  "nume": "Constellation",
+  "descriere": "3 stars on 300 levels",
+  "simbol": "sparkles",
+  "cristale": 10,
+  "masura": "perfecte",
+  "tinta": 300
+ },
+ {
+  "id": "neatins",
+  "nume": "Untouched",
+  "descriere": "Win without a hit",
+  "simbol": "wind",
+  "cristale": 1,
+  "masura": "neatinse",
+  "tinta": 1
+ },
+ {
+  "id": "umbra",
+  "nume": "Ghost Hands",
+  "descriere": "Win 50 times without a hit",
+  "simbol": "hand.raised.fill",
+  "cristale": 5,
+  "masura": "neatinse",
+  "tinta": 50
+ },
+ {
+  "id": "serie",
+  "nume": "Hot Streak",
+  "descriere": "60 kills in a row",
+  "simbol": "flame.fill",
+  "cristale": 2,
+  "masura": "serie",
+  "tinta": 60
+ },
+ {
+  "id": "neoprit",
+  "nume": "Unstoppable",
+  "descriere": "120 kills in a row",
+  "simbol": "flame.circle.fill",
+  "cristale": 5,
+  "masura": "serie",
+  "tinta": 120
+ },
+ {
+  "id": "curatenie",
+  "nume": "Cleanup Crew",
+  "descriere": "Destroy 1,000 enemies",
+  "simbol": "burst.fill",
+  "cristale": 1,
+  "masura": "distruse",
+  "tinta": 1000
+ },
+ {
+  "id": "furtuna",
+  "nume": "Storm Front",
+  "descriere": "Destroy 10,000 enemies",
+  "simbol": "cloud.bolt.fill",
+  "cristale": 4,
+  "masura": "distruse",
+  "tinta": 10000
+ },
+ {
+  "id": "legenda",
+  "nume": "Living Legend",
+  "descriere": "Destroy 50,000 enemies",
+  "simbol": "medal.fill",
+  "cristale": 8,
+  "masura": "distruse",
+  "tinta": 50000
+ },
+ {
+  "id": "flota",
+  "nume": "Small Fleet",
+  "descriere": "Own 3 ships",
+  "simbol": "airplane",
+  "cristale": 2,
+  "masura": "nave",
+  "tinta": 3
+ },
+ {
+  "id": "amiral",
+  "nume": "Admiral",
+  "descriere": "Own 12 ships",
+  "simbol": "airplane.circle.fill",
+  "cristale": 8,
+  "masura": "nave",
+  "tinta": 12
+ },
+ {
+  "id": "arsenal",
+  "nume": "Armory",
+  "descriere": "Own 8 weapons",
+  "simbol": "scope",
+  "cristale": 6,
+  "masura": "arme",
+  "tinta": 8
+ },
+ {
+  "id": "maestru",
+  "nume": "Master of Ultimates",
+  "descriere": "Own 10 ultimates",
+  "simbol": "bolt.circle.fill",
+  "cristale": 6,
+  "masura": "ultimate",
+  "tinta": 10
+ },
+ {
+  "id": "complet",
+  "nume": "Fully Loaded",
+  "descriere": "Max out every upgrade of a ship",
+  "simbol": "wrench.and.screwdriver.fill",
+  "cristale": 5,
+  "masura": "trepte",
+  "tinta": 80
+ },
+ {
+  "id": "azi",
+  "nume": "Pilot of the Day",
+  "descriere": "Finish a daily challenge",
+  "simbol": "calendar",
+  "cristale": 1,
+  "masura": "zile",
+  "tinta": 1
+ },
+ {
+  "id": "fidel",
+  "nume": "Regular",
+  "descriere": "Daily challenge on 7 days",
+  "simbol": "calendar.badge.checkmark",
+  "cristale": 4,
+  "masura": "zile",
+  "tinta": 7
+ }
+]

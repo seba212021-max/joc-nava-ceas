@@ -12,6 +12,39 @@
   "fel": 0
  },
  {
+  "id": "stele",
+  "nume": "Stardust",
+  "cristale": 9,
+  "culoare": [
+   0.85,
+   0.9,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "floare",
+  "nume": "Bloom",
+  "cristale": 16,
+  "culoare": [
+   0.55,
+   0.5,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "undire",
+  "nume": "Ripple",
+  "cristale": 24,
+  "culoare": [
+   0.4,
+   1,
+   0.9
+  ],
+  "fel": 0
+ },
+ {
   "id": "companie",
   "nume": "Pip",
   "cristale": 0,

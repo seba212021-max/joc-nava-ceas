@@ -40,5 +40,8 @@
 | Etapa 4, lumea 5: mareea care trage nava într-o parte, anunțată cu 1,3 s, și 4 inamici noi (Binary, Echo, Sinkhole, Reaver) | gata, testate |
 | Etapa 4, lumea 5: nivelurile 401–500 și 20 de boși (Salvager, Mourner, Astrolabe, Obelisk, câte 4 evoluții; Dead Admiral, The Devourer, Time Keeper, The Hollow Crown) cu 8 atacuri noi | gata; robotul termină toate nivelurile 201–500 după ultima reglare, niciunul în afara țintelor |
 | Etapa 4, lumea 5: muzica ei | scrisă, **neascultată** |
-| Etapa 4, trofeele 4–10, cu imaginile lor și toate recompensele: Crystallize, Scythe, Pip, Phantom, Total Eclipse, Aurora, Infinity și tema Hangarului | gata în previzualizare; 145 de teste trec pe Linux |
+| Etapa 4, trofeele 4–10, cu imaginile lor și toate recompensele: Crystallize, Scythe, Pip, Phantom, Total Eclipse, Aurora, Infinity și tema Hangarului | gata în previzualizare; 149 de teste trec pe Linux |
 | Etapa 4, pragurile celor 10 trofee, măsurate cu robotul pe 7 echipamente | gata: Bronze din primele încercări, Gold cu nava de la început și mult exercițiu, Infinite Crown în 5–60% din rundele robotului foarte bun, doar cu cel mai avansat echipament |
+| Etapa 5: 24 de realizări cu cristale și ecranul „Awards” | scrise și testate pe Linux; ecranul așteaptă capturile din simulator |
+| Etapa 5: trei efecte de distrugere pe cristale (Stardust, Bloom, Ripple) și sfârșitul Carierei, cu coroana de lumină | gata în previzualizare |
+| Etapa 5: testul de performanță pe cele mai grele patru lupte cu boss | scris; rezultatul de pe ceas lipsește: **60 FPS nedovedit** |

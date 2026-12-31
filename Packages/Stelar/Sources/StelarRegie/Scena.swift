@@ -23,7 +23,7 @@ extension Regie {
     func deseneaza() {
         desene.removeAll(keepingCapacity: true); let l = lupta, kx = px(cx.x), ky = px(cy.x), n = l.nava, ult = l.ultimata
         // ---- starea navei
-        let y0 = vitrina ? Self.sus - (Self.sus + 60) * (1 - Curba.lin(sosire)) : Ecran.navaY + sosireDe * (1 - Curba.lin(sosire)) + 235 * Curba.intrare(max(0, plecare - 0.12) / 0.75), plut = sin(ceas * 1.75) * 0.8 * (1 - deschis.x), mn = marime, nx = px(n.x) + kx, coboara = fel == .hangar ? 64 * (1 - Curba.iesire(cumparat / 0.6)) : 0, ny = px(y0 + coboara + plut + jos.x * mn) + ky
+        let y0 = vitrina ? Self.sus - (Self.sus + 60) * (1 - Curba.lin(sosire)) : Ecran.navaY + sosireDe * (1 - Curba.lin(sosire)) + 330 * Curba.intrare(max(0, plecare - 0.12) / 0.75), plut = sin(ceas * 1.75) * 0.8 * (1 - deschis.x), mn = marime, nx = px(n.x) + kx, coboara = fel == .hangar ? 64 * (1 - Curba.iesire(cumparat / 0.6)) : 0, ny = px(y0 + coboara + plut + jos.x * mn) + ky
         let vj = Double(viraje - 1) / 2, b = Int(((clamp(viraj.x, -1, 1) + 1) * vj).rounded()), o = Int((clamp(deschis.x, 0, 1) * Double(trepte - 1)).rounded()), idx = o * viraje + b, an = t.ancore[idx], np = V2(nx, ny)
         // ---- luminile cadrului
         lumini.reset()
@@ -45,7 +45,7 @@ extension Regie {
         }
         for (p, k) in praf { pun(.lumina, prafC, p.x + kx * 0.7, p.y, 1, 0.55 + 0.7 * k, gri((0.10 + 0.20 * k) * lum.x)) }
         efecte(.jos, kx, ky, nx, ny)
-        soareleNegru(kx, ky)
+        soareleNegru(kx, ky); incoronare(kx, ky)
         // ---- pradă
         for (i, p) in l.prada.enumerated() where p.viu {
             let pop = Curba.iesire(p.varsta / 0.22), x = p.p.x + kx - p.v.x * Lupta.dt * (1 - alfa), y = p.p.y + ky - p.v.y * Lupta.dt * (1 - alfa)

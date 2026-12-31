@@ -17,6 +17,57 @@ extension Regie {
         scantei(p, 4, rece, 190 * s, spre: v * 0.2, 0.42, 0.9 * s); aprinde(p, rece, 45, 0.9, 0.28); suna("cristalizare", Float(0.5 * s), ton: Float(zar.range(-3, 3)))
     }
 
+    /// Felul în care se sparg inamicii, ales în Hangar. `false`: explozia obișnuită.
+    func sparge(_ p: V2, _ v: V2, _ s: Double) -> Bool {
+        if areExtra("cristalizare") { cristalizeaza(p, v, s) } else if areExtra("stele") { stele(p, v, s) } else if areExtra("floare") { floare(p, v, s) } else if areExtra("undire") { undire(p, v, s) } else { return false }; return true
+    }
+    /// „Stardust”: inamicul se risipește în câteva stele care plutesc în sus și se sting pe rând.
+    private func stele(_ p: V2, _ v: V2, _ s: Double) {
+        let c = F4(0.80, 0.88, 1, 1), n = calitate > 0 ? 3 : 5, r = zar.range(0, 6)
+        pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.30, s0: 0.45 * s, s1: 0.85 * s, c: F4(0.42, 0.50, 1, 1), alfa: 0.75)); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.16, s0: 1.5 * s, s1: 0.4, c: gri(1)))
+        for k in 0..<n { let a = r + Double(k) / Double(n) * 2 * .pi, q = V2(cos(a), sin(a)) * zar.range(95, 185) * s + V2(0, 30) + v * 0.2, d = zar.range(0.42, 0.78), m = (k % 2 == 0 ? 0.80 : 0.48) * s, w = zar.range(-1.6, 1.6), fi = zar.range(0, 3)
+            for g in [0, Double.pi / 2] { pune(Efect(strat: .sus, cadru: scanteie, p: p + q * 0.04, v: q, frana: 4.6, rot: g + fi, vr: w, dur: d, s0: m, s1: 0.14, c: c)) }; pune(Efect(strat: .sus, cadru: haloMic, p: p + q * 0.04, v: q, frana: 4.6, dur: d, s0: 0.95 * m, s1: 0.1, c: F4(0.55, 0.65, 1, 1))) }
+        aprinde(p, SIMD3(0.75, 0.82, 1), 45, 0.9, 0.28); suna("stelute", Float(0.5 * s), ton: Float(zar.range(-3, 3)))
+    }
+    /// „Bloom”: șase petale de lumină violet se desfac rotindu-se și se închid.
+    private func floare(_ p: V2, _ v: V2, _ s: Double) {
+        let r = zar.range(0, 6), w = zar.below(2) == 0 ? 2.6 : -2.6, n = calitate > 0 ? 5 : 6
+        pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.36, s0: 0.40 * s, s1: 0.95 * s, c: F4(0.36, 0.22, 1, 1), alfa: 0.8)); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.30, s0: 1.1 * s, s1: 0.3, c: F4(0.85, 0.95, 1, 1)))
+        for k in 0..<n { let a = r + Double(k) / Double(n) * 2 * .pi, d = V2(cos(a), sin(a)); pune(Efect(strat: .sus, cadru: haloMic, p: p + d * 5, v: d * 78 * s + v * 0.15, frana: 4.4, rot: a - .pi / 2, vr: w * 0.4, dur: 0.46, s0: 0.5 * s, s1: 1.35 * s, sx: 0.42, sy: 1.25, c: k % 2 == 0 ? F4(0.58, 0.40, 1, 1) : F4(0.30, 0.62, 1, 1), alfa: 0.95)) }
+        aprinde(p, SIMD3(0.62, 0.5, 1), 45, 0.9, 0.3); suna("floare", Float(0.5 * s), ton: Float(zar.range(-3, 3)))
+    }
+    /// „Ripple”: inamicul cade într-un punct, din care pleacă trei cercuri, ca pe apă.
+    private func undire(_ p: V2, _ v: V2, _ s: Double) {
+        pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.40, s0: 0.75 * s, s1: 0.35 * s, c: F4(0.10, 0.72, 0.62, 1), alfa: 0.85)); pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.22, s0: 1.7 * s, s1: 0.15, c: gri(1)))
+        for (k, m) in [1.0, 0.68, 0.38].enumerated() where k < 2 || calitate == 0 { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.34 + 0.13 * Double(k), s0: 0.08, s1: 1.65 * m * s, c: k == 0 ? F4(0.35, 1, 0.88, 1) : F4(0.30, 0.80, 1, 1), alfa: 0.95 - 0.2 * Double(k))) }
+        pune(Efect(strat: .sus, cadru: scanteie, p: p, v: V2(0, 150 * s), frana: 5, dur: 0.38, s0: 1.3 * s, s1: 0.2, c: F4(0.6, 1, 0.95, 1)))
+        aprinde(p, SIMD3(0.4, 1, 0.88), 45, 0.9, 0.3); suna("undire", Float(0.5 * s), ton: Float(zar.range(-3, 3)))
+    }
+
+    // MARK: sfârșitul Carierei
+    /// Ultimul nivel al jocului: la plecarea navei, coroana se desenează din lumină, iar pietrele ei se aprind pe rând.
+    var eUltimul: Bool { fel == .lupta && lupta.runda == nil && lupta.nivel.nr == Catalog.comun.niveluri.count }
+    func incoronare(_ kx: Double, _ ky: Double) {
+        guard eUltimul, lupta.faza == .victorie, plecare > 0.3 else { return }
+        // pe ecranul de rezultat rămâne în urmă, stinsă, ca să se poată citi
+        let u = plecare - 0.3, stins = 1 - 0.76 * Curba.lin((plecare - 1.5) / 0.6), a = Float(stins), c = V2(104 + kx * 0.6, 100 + ky * 0.6 + 2.5 * sin(ceas * 1.4)), tura = ceas * 0.55, creste = Curba.iesire((u - 0.15) / 0.75), varfuri = 7, pe = 8, n = varfuri * pe
+        // un punct de pe coroană: `h` = înălțimea (0 jos, 1 pe marginea de sus), văzut puțin de sus
+        func loc(_ i: Int, _ h: Double) -> (V2, Double) {
+            let g = Double(i) / Double(n) * 2 * .pi, t = abs((Double(i) / Double(pe)).truncatingRemainder(dividingBy: 1) * 2 - 1), sus = 20 + 40 * pow(t, 1.7), r = 37 + 0.20 * sus * h, w = g + tura; return (V2(c.x + r * sin(w), c.y - 26 + sus * h * creste - 0.30 * r * cos(w)), cos(w))
+        }
+        pun(.lumina, halo, c.x, c.y, 2.5 * Curba.iesire(u / 0.6), 1.9 * Curba.iesire(u / 0.6), F4(0.58, 0.36, 0.10, 1) * (0.8 * a))
+        let arata = Curba.lin(u / 0.7) * Double(n)
+        for i in 0..<n where Double(i) < arata {
+            let (j0, f) = loc(i, 0), (j1, _) = loc(i + 1, 0), (s0, _) = loc(i, 1), (s1, _) = loc(i + 1, 1), fata = 0.5 + 0.5 * f, lum = Float(0.22 + 0.78 * fata * fata) * a, luc = Float(pow(0.5 + 0.5 * sin(Double(i) * 0.9 - ceas * 3.1), 6)) * lum
+            segment(j0, j1, 1.5 + 0.9 * fata, F4(1, 0.72, 0.30, 1) * lum); segment(s0, s1, 0.8 + 0.7 * fata, F4(1, 0.86, 0.55, 1) * lum + F4(0.5, 0.5, 0.5, 0) * luc)
+            if i % 2 == 0 { segment(j0, s0, 3.6, F4(1, 0.58, 0.18, 1) * (0.26 * lum)) }   // pereții: lumină aurie, prin care se vede spatele
+        }
+        // o piatră în fiecare vârf
+        for k in 0..<varfuri { let i = k * pe, g = Curba.iesire((arata - Double(i)) / 7); guard g > 0.01 else { continue }; let (p, f) = loc(i, 1.02), fata = 0.5 + 0.5 * f, z = (0.45 + 0.55 * fata) * (1.7 - 0.7 * g) * (1 + 0.10 * sin(ceas * 3 + Double(k) * 1.7)), q = Float(g * (0.35 + 0.65 * fata)) * a
+            pun(.lumina, haloMic, p.x, p.y, z * 0.95, (k % 2 == 0 ? F4(0.35, 0.78, 1, 1) : F4(0.62, 0.42, 1, 1)) * q); pun(.lumina, haloMic, p.x, p.y, z * 0.36, F4(q, q, q, 1)) }
+    }
+    private func segment(_ p: V2, _ q: V2, _ gros: Double, _ c: F4) { let d = q - p, m = (p + q) * 0.5; pun(.lumina, linie, m.x, m.y, gros, d.length / 31.8, rot: atan2(-d.x, d.y), c) }
+
     // MARK: Pip
     func animaPip(_ d: Double) {
         guard areExtra("companie") else { return }; let l = lupta, joaca = l.pip != nil && (fel == .lupta || fel == .demonstratie), p = joaca ? l.pip!.p : V2(150, Self.sus - 12)
@@ -31,7 +82,7 @@ extension Regie {
     func deseneazaPip(_ kx: Double, _ ky: Double, _ s: Double = 1) {
         guard areExtra("companie"), vazuta > 0 || fel != .lupta else { return }; let l = lupta, joaca = l.pip != nil && (fel == .lupta || fel == .demonstratie), b = pipV.bucurie, sar = b < 0.9 ? sin(b / 0.9 * .pi) : 0
         var p = joaca ? l.pip!.p - l.pip!.v * (Lupta.dt * (1 - alfa)) : V2(150, Self.sus - 12 + 2.5 * sin(ceas * 1.7)); p.x += kx + pipV.frica.x * sin(ceas * 61) * 0.6; p.y += ky + sar * 7 - pipV.frica.x * 5
-        if joaca { p.y += sosire < 1 ? -60 * (1 - Curba.lin(sosire)) : 235 * Curba.intrare(max(0, plecare - 0.2) / 0.75) }
+        if joaca { p.y += sosire < 1 ? -60 * (1 - Curba.lin(sosire)) : 330 * Curba.intrare(max(0, plecare - 0.2) / 0.75) }
         let rot = b < 0.9 ? Curba.lin(b / 0.9) * 2 * .pi : 0, z = 0.62 * s, w = clamp(pipV.viraj.x, -1, 1), k = Int(((w + 1) * 2).rounded()), c = cos(rot), si = sin(rot), jet = 0.24 + 0.05 * sin(ceas * 41)
         pun(.lumina, haloMic, p.x + 10 * si * z, p.y - 10 * c * z, jet * 1.1 * s, jet * 1.9 * s, F4(0.25, 1, 0.65, 1)); metal(.inamici, pipC[k], p, z, rot: rot, emisie: 1, lum: 1.12)
         // ochiul: o lumină care se mișcă sub sticlă; clipește, se mărește de bucurie, se strânge de frică
@@ -69,13 +120,12 @@ extension Regie {
     static let zonaTemei = 18
     /// „Event Horizon”: gaura neagră în depărtare, un infinit de lumină în spatele navei, praf de aur care urcă din podea.
     func temaHangarului(_ kx: Double, _ ky: Double) {
-        if aratat == "cristalizare" { _ = hologramaRasplatii("safir", V2(52 + kx, Self.sus + 14 + ky), aprins ? 1 : 0.45) }
         guard areExtra("tema") else { return }; let c = V2(104 + kx * 0.6, Self.sus + 6 + ky * 0.6), n = 64, pas = 2 * Double.pi / Double(n)
         func loc(_ a: Double) -> V2 { let q = 1 + sin(a) * sin(a); return c + V2(88 * cos(a) / q, 104 * sin(a) * cos(a) / q) }
         pun(.lumina, halo, c.x, c.y, 1.7, 0.8, F4(0.55, 0.36, 0.12, 1) * 0.45)
         // panglica: segmente de lumină legate cap la cap; o undă albă aleargă pe ea fără oprire
         for i in 0..<n { let a = Double(i) * pas, p = loc(a - pas / 2), q = loc(a + pas / 2), d = q - p, m = (p + q) * 0.5, u = 0.5 + 0.5 * cos(a - ceas * 1.25), w = pow(u, 7), g = 0.5 + 0.5 * sin(a); let baza = F4(1, 0.74, 0.34, 1) * Float(g) + F4(0.34, 0.66, 1, 1) * Float(1 - g)
-            pun(.lumina, linie, m.x, m.y, 0.8 + 0.5 * w, d.length / 30.5, rot: atan2(-d.x, d.y), baza * Float(0.42 + 0.58 * w)); if w > 0.3 { pun(.lumina, haloMic, m.x, m.y, 0.42 * w, F4(1, 0.95, 0.85, 1) * Float(w * 0.7)) } }
+            pun(.lumina, linie, m.x, m.y, 0.8 + 0.5 * w, d.length / 31, rot: atan2(-d.x, d.y), baza * Float(0.42 + 0.58 * w)); if w > 0.3 { pun(.lumina, haloMic, m.x, m.y, 0.42 * w, F4(1, 0.95, 0.85, 1) * Float(w * 0.7)) } }
         for i in 0..<10 { let u = (ceas * 0.16 + Double(i) * 0.137).truncatingRemainder(dividingBy: 1), x = Double((i * 53) % 150) - 75 + 5 * sin(ceas + Double(i)); pun(.lumina, scanteie, c.x + x, 62 + 130 * u, 0.42, 0.30, F4(1, 0.82, 0.42, 1) * Float(Curba.varf(u, 0.3) * 0.8)) }
     }
 

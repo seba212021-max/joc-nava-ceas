@@ -21,7 +21,7 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] Mâna coborâtă pune pauză singură; la întoarcere numără 2 secunde.
 
 ## Viteză
-- [ ] Settings > de 5 ori pe Version > **3 minute test**. Trimite-mi textul. PASS = cel puțin 59 FPS în medie și sub 1% cadre peste 20 ms. Până atunci: **60 FPS nedovedit**.
+- [ ] Settings > de 5 ori pe Version > **3 minute test**. Joacă singur cele mai grele patru lupte cu boss din tot jocul. Trimite-mi textul. PASS = cel puțin 59 FPS în medie și sub 1% cadre peste 20 ms. Până atunci: **60 FPS nedovedit**.
 - [ ] **Test de 10 minute**: ceasul nu se încinge și rezultatul rămâne PASS.
 - [ ] Bateria: câte procente consumă 15 minute.
 
@@ -90,3 +90,9 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] Răsplățile câștigate rămân după reînnoirea de 7 zile.
 - [ ] Pip îți place sau te încurcă? Se poate opri din Hangar, la „Looks”.
 - [ ] Cu Scythe, lamele tale nu se confundă cu proiectilele inamicilor.
+
+## Awards și sfârșitul
+
+- [ ] Primești prima realizare după primele niveluri; cristalele ei se văd în Hangar, la „Looks”.
+- [ ] Stardust, Bloom și Ripple: îți plac? Acoperă ceva important în luptă?
+- [ ] După nivelul 500 apare coroana de lumină.

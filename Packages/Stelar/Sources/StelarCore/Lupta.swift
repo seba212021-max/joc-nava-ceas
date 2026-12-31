@@ -110,6 +110,8 @@ public struct Echipare: Codable, Equatable, Sendable {
     public var vopsea = "originala", coada = "originala"
     /// Răsplățile pornite: „cristalizare”, „companie”, „tema”.
     public var extra: [String] = []
+    /// Inamicii se sparg altfel decât prin foc.
+    public var sparge: Bool { extra.contains { x in Catalog.comun.extra.contains { $0.id == x && $0.fel == 0 } } }
     /// Ajutorul oferit după trei înfrângeri la rând: o viață în plus și inamici care trag mai rar.
     public var ajutor = false
     public init(nava: String = "scanteia", arma: String = "impuls", ultimata: String = "nova", damage: Int = 0, atac: Int = 0, viata: Int = 0, treaptaUltimatei: Int = 0) { ultimataTreapta = treaptaUltimatei; self.nava = nava; self.arma = arma; self.ultimata = ultimata; self.damage = damage; self.atac = atac; self.viata = viata }

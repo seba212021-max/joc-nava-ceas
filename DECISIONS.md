@@ -101,3 +101,12 @@
 ## Testele de interfață
 
 - Butonul Înapoi primește o a doua încercare dacă simulatorul pierde atingerea. Se întâmplă cel mult o dată pe test și se notează în raport; a doua pierdere oprește testul.
+
+## Realizări, efecte și sfârșitul Carierei
+
+- **24 de realizări**, în „Awards”, cu 111 cristale în total. Se dau o singură dată, în aceeași scriere pe disc cu ce le-a adus.
+- Cristalele cumpără și trei feluri de a sparge inamicii: Stardust, Bloom, Ripple. Unul singur este pornit odată; a doua atingere îl oprește. În Hangar se văd într-o luptă adevărată, nu pe platou.
+- Toate realizările pe care le poate lua oricine ajung ca să cumperi tot ce se vinde pe cristale.
+- După nivelul 500 se aprinde o coroană de lumină, iar butonul duce în Endless, nu înapoi la același nivel.
+- La sfârșitul nivelului nava pleacă de tot de pe ecran; înainte, flacăra ei rămânea agățată sus.
+- Testul ascuns de performanță joacă luptele cu cele mai multe desene din tot jocul: boșii de la 290, 350, 460 și 90, câte una din fiecare fel de peisaj greu.

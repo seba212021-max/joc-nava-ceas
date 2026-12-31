@@ -15,3 +15,9 @@ at = bum(1.1, 3200, 110, .18, 1.4, .6); x = jos * .9 + (cor * .5 + foc) * np.cli
 # glasurile celor două nave (ca în sunete.py: frecvență, coborâre, modulație, zgomot, coadă)
 for n, (f, k, md, z, d) in dict(fantoma=(1245, 1.35, 3.2, .45, .055), infinitul=(784, 1.5, 1.2, .25, .075)).items():
     t = T(.05 + d * 2.6); ph = sweep(t, f, f * k, d); x = np.sin(ph + md * .4 * np.sin(ph * 1.51) * np.exp(-t / d)) + .4 * np.sin(ph * 2.01); scrie("voce_" + n, sat(x * env(t, .0008, d) + z * .5 * filt(zg(len(t)), max(700, f * .8), 6500) * env(t, .0005, d * .7), 1.5), .7)
+# Stardust: clopoței risipiți, din ce în ce mai înalți
+t = T(.60); z = np.random.default_rng(11); x = mov(zg(len(t)), 5200, 2200, .04) * env(t, .001, .022) * .8 + sum(clop(t, f, .015 + .055 * k, .05 + .012 * k) * (.62 - .06 * k) for k, f in enumerate((1568, 2093, 2637, 3136, 3951, 4699))); scrie("stelute", sala(sat(x, 1.1), .35, .25), .8)
+# Bloom: un acord moale care se deschide
+t = T(.55); u = np.clip(t / .16, 0, 1); x = sum(np.sin(2 * np.pi * f * t + (2.2 - 1.6 * u) * np.sin(2 * np.pi * f * 2 * t)) * env(t, .006 + .012 * k, .13) * a for k, (f, a) in enumerate(((523, .6), (784, .5), (1175, .4), (1568, .25)))) + mov(zg(len(t)), 900, 3200, .12) * env(t, .002, .05) * .7; scrie("floare", sala(sat(x, 1.1), .35, .3), .8)
+# Ripple: picătura care cade și cele trei cercuri
+t = T(.60); x = sum(np.sin(sweep(np.maximum(0, t - o), f, f * 1.9, .05)) * env(np.maximum(0, t - o), .001, .06) * (t >= o) * a for o, f, a in ((0, 620, 1.), (.095, 830, .55), (.19, 1040, .32))) + filt(zg(len(t)), 1800, 6000) * env(t, .0006, .012) * .5; scrie("undire", sala(sat(x, 1.1), .4, .25), .8)

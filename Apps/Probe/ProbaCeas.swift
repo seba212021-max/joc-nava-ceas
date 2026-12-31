@@ -18,7 +18,7 @@ import XCTest
         pierdute += 1; text("atingere pierduta \(name.filter(\.isLetter).suffix(14))", "Back spre \(s), din \(stare)"); XCTAssertEqual(pierdute, 1, "a doua atingere pierdută", line: l); apasa("Back", l); astept(s, 12, l)
     }
     /// Rotește meniul principal până când cartea cerută ajunge în mijloc.
-    private func laCartea(_ n: String) { for _ in 0..<6 where !buton(n).exists || abs(buton(n).frame.midX - a.frame.midX) > 20 { XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); usleep(400_000) } }
+    private func laCartea(_ n: String) { for _ in 0..<9 where !buton(n).exists || abs(buton(n).frame.midX - a.frame.midX) > 20 { XCUIDevice.shared.rotateDigitalCrown(delta: 0.16, velocity: 0.6); usleep(400_000) } }
     private func astept(_ s: String, _ t: Double = 12, _ l: UInt = #line) { let e = expectation(for: NSPredicate { [weak self] _, _ in MainActor.assumeIsolated { self?.stare.hasPrefix(s) ?? false } }, evaluatedWith: nil); XCTAssertEqual(XCTWaiter().wait(for: [e], timeout: t), .completed, "Aștept „\(s)”, este „\(stare)”", line: l) }
     private func punct(_ x: Double, _ y: Double) -> XCUICoordinate { a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
     private func poza(_ n: String) { let s = XCTAttachment(screenshot: a.screenshot()); s.name = n; s.lifetime = .keepAlways; add(s) }
@@ -39,9 +39,9 @@ import XCTest
     }
     func testMeniuri() {
         start("acasa"); astept("acasa")
-        for (k, n) in ["Hangar", "Levels", "Settings"].enumerated() {
+        for (k, n) in ["Hangar", "Levels", "Awards", "Settings"].enumerated() {
             laCartea(n)
-            deschide(n, ["hangar", "niveluri", "setari"][k]); poza("meniu " + n); if n == "Hangar" { sleep(1); poza("hangar 1"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(2); poza("hangar 2"); for s in ["Weapons", "Ultimates", "Looks"] { apasa(s); sleep(2); poza("hangar " + s) } }
+            deschide(n, ["hangar", "niveluri", "realizari", "setari"][k]); poza("meniu " + n); if n == "Hangar" { sleep(1); poza("hangar 1"); XCUIDevice.shared.rotateDigitalCrown(delta: 0.2, velocity: 0.6); sleep(2); poza("hangar 2"); for s in ["Weapons", "Ultimates", "Looks"] { apasa(s); sleep(2); poza("hangar " + s) } }
             if n == "Settings" { XCUIDevice.shared.rotateDigitalCrown(delta: 0.6, velocity: 0.8); sleep(1); poza("meniu setari jos") }; inapoi("acasa")
         }
     }

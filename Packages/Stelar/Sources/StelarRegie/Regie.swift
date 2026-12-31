@@ -60,8 +60,6 @@ public final class Regie {
     let serpi: [Bool]
     let luna, santier, epava: Int, asteroid: [Int], cristal: [Int], cuPiatra: [Int], cuOglinda: [Int], cuUsi: [Int], stins: Int
     let coasa, soareNegru, cununa: Int, holoT, inghetat, aschieC, pipC: [Int]; var pipV = PipVaz()
-    /// Răsplata privită în Hangar.
-    public var aratat: String?
     let aschie, racheta, bumerang, meteorC, holo: Int, plasmaG: [Int], gravit: [Int], fulger: [Int]
     /// Gerul lui Timp Rece, copia de lumină a Dublurii, umbrele ultimatelor.
     var ger = Arc(hz: 4), copie = Arc(hz: 6), copieP = 104.0, ploaie = 9.0
@@ -112,7 +110,7 @@ public final class Regie {
     /// În vitrină coroana doar înclină nava, ca răspuns la alegere.
     public func inclina(_ k: Double) { viraj.v += clamp(k, -1, 1) * 9 }
     /// Sare peste plecarea de la finalul nivelului.
-    public var plecat: Bool { lupta.faza == .victorie ? plecare > 0.95 : lupta.faza == .infrangere ? sfarsitDe > 1.5 : false }
+    public var plecat: Bool { lupta.faza == .victorie ? plecare > (eUltimul ? 1.45 : 0.95) : lupta.faza == .infrangere ? sfarsitDe > 1.5 : false }
     public func muta(_ dx: Double) { lupta.muta(dx) }
     /// Ultimata se vede din primul cadru: pornirea se tratează pe loc, nu la pasul următor.
     public func atinge() { lupta.atinge(); trateaza() }
@@ -204,8 +202,8 @@ public final class Regie {
             pune(Efect(strat: .sus, cadru: haloMic, p: p, dur: 0.12, s0: 0.7, s1: 0.4, c: Self.f4(Self.roz))); suna("scut_inamic", 0.35, ton: Float(zar.range(-1, 1)))
             if lupta.inamici[i].scut <= 0 { scantei(p, 8, SIMD3(1, 0.5, 0.65), 150); pune(Efect(strat: .sus, cadru: undaMica, p: lupta.inamici[i].p, dur: 0.24, s0: 0.5, s1: 1.15, c: Self.f4(Self.roz))) }
         case .distrus(let tip, let p, let v):
-            let greu = lupta.cat.inamici[tip].greutate > 2; if ceas - implozieLa < 0.15, (p - implozieP).length < 60 { resturi(p, (p - implozieP) * 3, 4); scantei(p, 4, SIMD3(0.7, 0.75, 1), 190) } else if areExtra("cristalizare") { cristalizeaza(p, v, greu ? 1.25 : 0.9) } else { explozie(p, v, mare: false, greu ? 0.88 : 0.72) }; if greu { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 0.3, s1: 1.4, c: F4(1, 0.8, 0.6, 1), alfa: 0.8)); undaFundal(p, 5); loveste(0, 1.0) }
-            suna(greu ? "explozie_medie" : "explozie_mica", (greu ? 0.8 : 0.6) * (areExtra("cristalizare") ? 0.35 : 1), ton: Float(zar.range(-1.5, 1.5)), greu ? .lovit : nil); serieAr.v += 5
+            let greu = lupta.cat.inamici[tip].greutate > 2; if ceas - implozieLa < 0.15, (p - implozieP).length < 60 { resturi(p, (p - implozieP) * 3, 4); scantei(p, 4, SIMD3(0.7, 0.75, 1), 190) } else if sparge(p, v, greu ? 1.25 : 0.9) {} else { explozie(p, v, mare: false, greu ? 0.88 : 0.72) }; if greu { pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.3, s0: 0.3, s1: 1.4, c: F4(1, 0.8, 0.6, 1), alfa: 0.8)); undaFundal(p, 5); loveste(0, 1.0) }
+            suna(greu ? "explozie_medie" : "explozie_mica", (greu ? 0.8 : 0.6) * (lupta.echipare.sparge ? 0.35 : 1), ton: Float(zar.range(-1.5, 1.5)), greu ? .lovit : nil); serieAr.v += 5
         case .razant(let p):
             let s = p.x < n.x ? -1.0 : 1.0; pune(Efect(strat: .sus, cadru: haloMic, p: V2(n.x + s * 14, n.y - 6), dur: 0.16, s0: 0.75, s1: 0.3, c: F4(0.8, 1, 1, 1))); scantei(V2(n.x + s * 14, n.y - 6), 4, SIMD3(0.75, 1, 1), 110, spre: V2(s * 50, -70), 0.3); razantLa = 0; inelClipa = 0; suna("razant", 0.55, ton: Float(zar.range(-0.5, 0.5)), .razant)
         case .navaLovita(let p, let scut):

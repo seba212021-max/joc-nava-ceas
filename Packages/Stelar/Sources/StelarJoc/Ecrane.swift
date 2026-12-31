@@ -53,6 +53,7 @@ struct Straturi: View {
             case .alegere: alegere.transition(.opacity)
             case .incheiere: incheiere.transition(.opacity)
             case .setari: setari.transition(.opacity)
+            case .realizari: realizari.transition(.opacity)
             case .lupta: Color.clear.allowsHitTesting(false)
             case .pauza: pauza.transition(.opacity)
             case .revenire: Text("\(j.secunde)").font(Stil.litera(64, .bold)).foregroundStyle(.white).shadow(color: Stil.cian.opacity(0.9), radius: 12).id(j.secunde).transition(.asymmetric(insertion: .scale(scale: 1.35).combined(with: .opacity), removal: .opacity)).allowsHitTesting(false)
@@ -64,6 +65,7 @@ struct Straturi: View {
             case .primit: primit.transition(.opacity)
             }
             if let s = j.anunt, j.ecran == .lupta { Text(s).font(Stil.litera(14, .bold)).foregroundStyle(.white).shadow(color: .black, radius: 3).shadow(color: Stil.aur.opacity(0.8), radius: 9).id(s).position(x: lat / 2, y: 74).transition(.opacity.combined(with: .offset(y: 5))).allowsHitTesting(false).accessibilityIdentifier("anunt") }
+            if let m = j.medalie { Medalie(r: m).padding(.horizontal, 12).frame(height: 34).background(.black.opacity(0.72), in: .capsule).overlay(Capsule().strokeBorder(Stil.aur.opacity(0.7), lineWidth: 1)).position(x: lat / 2, y: 128).id(m.id).transition(.opacity.combined(with: .offset(y: 5))).allowsHitTesting(false) }
             if let s = j.sfat { Text(s.rawValue).font(Stil.litera(13.5, .bold)).foregroundStyle(.white).shadow(color: .black, radius: 3).shadow(color: Stil.cian.opacity(0.9), radius: 9).position(x: lat / 2, y: 132).transition(.opacity.combined(with: .offset(y: 6))).allowsHitTesting(false).accessibilityIdentifier("sfat") }
         }.frame(width: lat, height: inalt).foregroundStyle(.white)
     }
@@ -74,9 +76,8 @@ struct Straturi: View {
             Umbra(sus: 0.62, jos: 0.72)
             VStack(spacing: 1) { Text("STELLAR").font(Stil.litera(17, .bold)).tracking(3); Text("CROWN").font(Stil.litera(10, .medium)).tracking(5.5).foregroundStyle(Stil.cian) }.position(x: lat / 2, y: 53).accessibilityElement(children: .combine)
             HStack(spacing: 9) { Monede(n: j.progres.monede); HStack(spacing: 3) { Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Stil.aur); Text("\(j.progres.steleTotal)").font(Stil.litera(12)).monospacedDigit() } }.position(x: lat / 2, y: 79)
-            let n = min(j.progres.urmator, j.niveluri)
-let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
-            carusel([("play.fill", "Career", "Level \(n)"), (liber ? "infinity" : "lock.fill", "Endless", !liber ? "Clear level \(min(10, j.niveluri))" : j.progres.runda != nil ? "Continue your run" : rec > 0 ? "Best \(scrie(rec, j.progres.scop))" : "How long can you last?"), ("airplane.circle.fill", "Hangar", j.nou != nil ? "Something new" : "ships, weapons"), ("map.fill", "Levels", "\(j.progres.stele.filter { $0 > 0 }.count) of \(j.niveluri)"), ("gearshape.fill", "Settings", "controls, sound")]) { [{ j.joaca(n) }, { j.apasa(); if liber { j.mergi(.trofee) } }, { j.apasa(); j.mergi(.hangar) }, { j.apasa(); j.mergi(.niveluri) }, { j.apasa(); j.mergi(.setari) }][$0]() }
+            let n = min(j.progres.urmator, j.niveluri), tot = j.progres.urmator > j.niveluri, liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
+            carusel([("play.fill", "Career", tot ? "Complete" : "Level \(n)"), (liber ? "infinity" : "lock.fill", "Endless", !liber ? "Clear level \(min(10, j.niveluri))" : j.progres.runda != nil ? "Continue your run" : rec > 0 ? "Best \(scrie(rec, j.progres.scop))" : "How long can you last?"), ("airplane.circle.fill", "Hangar", j.nou != nil ? "Something new" : "ships, weapons"), ("map.fill", "Levels", "\(j.progres.stele.filter { $0 > 0 }.count) of \(j.niveluri)"), ("medal.fill", "Awards", "\(j.progres.realizari.count) of \(Catalog.comun.realizari.count)"), ("gearshape.fill", "Settings", "controls, sound")]) { [{ if tot { j.apasa(); j.mergi(.niveluri) } else { j.joaca(n) } }, { j.apasa(); if liber { j.mergi(.trofee) } }, { j.apasa(); j.mergi(.hangar) }, { j.apasa(); j.mergi(.niveluri) }, { j.apasa(); j.mergi(.realizari) }, { j.apasa(); j.mergi(.setari) }][$0]() }
             if j.nou != nil { Circle().fill(Stil.aur).frame(width: 7, height: 7).shadow(color: Stil.aur, radius: 4).position(x: lat / 2 + CGFloat(2 - j.ales) * 18, y: 224).allowsHitTesting(false).opacity(j.ales == 2 ? 0 : 1) }
             if let onExit { Button(action: onExit) { Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).frame(width: 30, height: 30).sticla(15, false).frame(width: 44, height: 44) }.buttonStyle(Apasat()).position(x: 32, y: 30).accessibilityLabel("Leave the game") }
         }
@@ -130,7 +131,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
     }
     @ViewBuilder private func pret(_ o: Obiect) -> some View { let p = Progres.pret(o); if p.cristale > 0 { Cristale(n: p.cristale) } else { Monede(n: p.monede) } }
     private var hangar: some View {
-        let L = j.obiecte(j.sectiune), o = L[min(j.ales, L.count - 1)], (nume, ce) = numeObiect(o), are = j.progres.are(o), pus = j.esteEchipat(o), p = j.progres.piedica(o), tras = j.sectiune == 1 || j.sectiune == 2
+        let L = j.obiecte(j.sectiune), o = L[min(j.ales, L.count - 1)], (nume, ce) = numeObiect(o), are = j.progres.are(o), pus = j.esteEchipat(o), p = j.progres.piedica(o), tras = j.tras
         return ZStack {
             Umbra(sus: 0.8, jos: 0.6); Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32)
             HStack(spacing: 8) { Monede(n: j.progres.monede); if j.sectiune == 3 { Cristale(n: j.progres.cristale) } }.position(x: 104, y: 32)
@@ -261,8 +262,28 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
                     Button { j.pornesteRunda(zilnica: f.zilnica, noua: true) } label: { Text("Again").font(Stil.litera(14, .bold)).foregroundStyle(Stil.aur).frame(width: 122, height: 46).sticla(20, j.ales == 0, Stil.aur) }.buttonStyle(Apasat())
                     Button { j.apasa(); j.mergi(.acasa) } label: { Image(systemName: "house.fill").font(.system(size: 16, weight: .semibold)).frame(width: 46, height: 46).sticla(20, j.ales == 1) }.buttonStyle(Apasat()).accessibilityLabel("Home")
                 }.padding(.top, 6)
-                if j.nou != nil { SemnHangar(j: j) }
+                if let m = j.medalii.last { Medalie(r: m) } else if j.nou != nil { SemnHangar(j: j) }
             }.offset(y: 8)
+        }
+    }
+
+    // MARK: realizări
+    private var realizari: some View {
+        let L = Catalog.comun.realizari, p = j.progres
+        return ZStack {
+            Color.black.opacity(0.66)
+            VStack(spacing: 6) {
+                ForEach(L.indices, id: \.self) { i in let r = L[i], are = p.realizari.contains(r.id), a = min(r.tinta, p.masurat(r.masura)), ales = j.ales == i
+                    Button { j.alege(i, din: L.count) } label: {
+                        HStack(spacing: 9) { Image(systemName: r.simbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(are ? Stil.aur : .white.opacity(0.55)).frame(width: 25)
+                            VStack(alignment: .leading, spacing: 2) { Text(r.nume).font(Stil.litera(12.5, .bold)).foregroundStyle(are ? Stil.aur : .white).lineLimit(1).minimumScaleFactor(0.75); Text(r.descriere).font(.system(size: 11, weight: .medium)).foregroundStyle(Stil.stins).lineLimit(1).minimumScaleFactor(0.7)
+                                if !are { Capsule().fill(.white.opacity(0.18)).frame(height: 3).overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(Stil.cian).frame(width: g.size.width * CGFloat(a) / CGFloat(max(1, r.tinta))) } } } }
+                            Spacer(minLength: 0); if are { Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(Stil.aur) } else { Cristale(n: r.cristale) } }.padding(.horizontal, 11).frame(height: 52).sticla(16, ales, are ? Stil.aur : Stil.cian)
+                    }.buttonStyle(Apasat()).scaleEffect(ales ? 1 : 0.95).opacity(abs(i - j.ales) > 3 ? 0 : ales ? 1 : 0.72).accessibilityLabel(r.nume).accessibilityValue(are ? "earned" : "\(a) of \(r.tinta)")
+                }
+            }.frame(width: 190).offset(y: 14 + (CGFloat(L.count - 1) / 2 - CGFloat(j.ales)) * 58).frame(height: inalt).contentShape(Rectangle()).simultaneousGesture(gest(L.count, vertical: true))
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.85), location: 0.16), .init(color: .clear, location: 0.27)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
+            Inapoi { j.apasa(); j.mergi(.acasa) }.position(x: 34, y: 32); Text("Awards").font(Stil.litera(14, .bold)).position(x: 92, y: 34); Cristale(n: p.cristale).position(x: 92, y: 49)
         }
     }
 
@@ -347,6 +368,8 @@ private struct Bara: View {
 }
 private struct Cristale: View { let n: Int; var body: some View { HStack(spacing: 3) { Image(systemName: "diamond.fill").font(.system(size: 11)).foregroundStyle(LinearGradient(colors: [Color(red: 0.86, green: 0.72, blue: 1), Color(red: 0.55, green: 0.35, blue: 1)], startPoint: .top, endPoint: .bottom)); Text("\(n)").font(Stil.litera(12)).monospacedDigit() }.accessibilityElement().accessibilityLabel("\(n) crystals") } }
 /// Un singur semn, când jucătorul își permite ceva nou.
+/// O realizare primită: semnul ei, numele și cristalele aduse.
+private struct Medalie: View { let r: Realizare; var body: some View { HStack(spacing: 6) { Image(systemName: r.simbol).font(.system(size: 12, weight: .bold)).foregroundStyle(Stil.aur); Text(r.nume).font(Stil.litera(12, .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7); HStack(spacing: 2) { Text("+").font(Stil.litera(12)); Cristale(n: r.cristale) } }.frame(height: 28).accessibilityElement(children: .combine).accessibilityIdentifier("medalie") } }
 private struct SemnHangar: View { let j: Joc; var body: some View { Button { j.apasa(); j.mergi(.hangar) } label: { HStack(spacing: 5) { Circle().fill(Stil.aur).frame(width: 6, height: 6); Text("New in the Hangar").font(.system(size: 11.5, weight: .semibold)); Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)) }.foregroundStyle(Stil.aur).frame(height: 28) }.buttonStyle(Apasat()) } }
 private struct Puncte: View { let n, k: Int; var mic = false; var body: some View { HStack(spacing: mic ? 3.5 : 5) { ForEach(0..<n, id: \.self) { i in Capsule().fill(.white.opacity(i == k ? 0.95 : 0.3)).frame(width: i == k ? (mic ? 10 : 13) : mic ? 4 : 5, height: mic ? 4 : 5) } }.accessibilityHidden(true) } }
 private struct Far: View {
@@ -369,15 +392,15 @@ private struct Rezultatul: View {
         ZStack {
             Color.black.opacity(0.6)
             VStack(spacing: 5) {
-                Text(v ? "Victory" : "Ship destroyed").font(Stil.litera(v ? 18 : 15, .bold)).foregroundStyle(v ? .white : Stil.rosu)
+                Text(v && ultim ? "The crown is yours" : v ? "Victory" : "Ship destroyed").font(Stil.litera(v && ultim ? 16 : v ? 18 : 15, .bold)).foregroundStyle(v && ultim ? Stil.aur : v ? .white : Stil.rosu)
                 if v { HStack(spacing: 7) { ForEach(0..<3, id: \.self) { i in let da = i < pornite && i < r.stele; Image(systemName: "star.fill").font(.system(size: i == 1 ? 33 : 27)).foregroundStyle(da ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.75), Stil.aur, Color(red: 0.95, green: 0.55, blue: 0.2)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(.white.opacity(0.16))).shadow(color: da ? Stil.aur.opacity(0.7) : .clear, radius: 7).scaleEffect(da ? 1 : 0.8).offset(y: i == 1 ? -3 : 0) } }.frame(height: 40).accessibilityElement().accessibilityLabel("\(r.stele) stars") }
                 HStack(spacing: 12) { HStack(spacing: 2) { Text("+").font(Stil.litera(12)); Monede(n: monede) }; if j.cristaleNoi > 0 { HStack(spacing: 2) { Text("+").font(Stil.litera(12)); Cristale(n: j.cristaleNoi) } }; Text("\(r.scor)").font(Stil.litera(12)).monospacedDigit().foregroundStyle(j.record ? Stil.aur : Stil.stins) }
-                Text(j.record ? "New record" : v ? String(format: "%.0f seconds", r.timp) : "\(r.distruse) enemies down").font(.system(size: 11.5, weight: .medium)).foregroundStyle(j.record ? Stil.aur : Stil.stins)
+                Text(v && ultim ? "Career complete · \(j.progres.steleTotal) of \(j.niveluri * 3) stars" : j.record ? "New record" : v ? String(format: "%.0f seconds", r.timp) : "\(r.distruse) enemies down").font(.system(size: 11.5, weight: .medium)).foregroundStyle(j.record && !ultim ? Stil.aur : Stil.stins)
                 HStack(spacing: 8) {
-                    Button { v && !ultim ? j.joaca(j.nivel + 1) : j.joaca(j.nivel) } label: { Text(v && !ultim ? "Next" : "Again").font(Stil.litera(14, .bold)).foregroundStyle(Stil.aur).frame(width: 122, height: 46).sticla(20, j.ales == 0, Stil.aur) }.buttonStyle(Apasat()).accessibilityIdentifier("mai departe")
+                    Button { if v && ultim { j.apasa(); j.mergi(.trofee) } else { j.joaca(v ? j.nivel + 1 : j.nivel) } } label: { Text(v && ultim ? "Endless" : v ? "Next" : "Again").font(Stil.litera(14, .bold)).foregroundStyle(Stil.aur).frame(width: 122, height: 46).sticla(20, j.ales == 0, Stil.aur) }.buttonStyle(Apasat()).accessibilityIdentifier("mai departe")
                     Button { j.apasa(); j.mergi(.acasa) } label: { Image(systemName: "house.fill").font(.system(size: 16, weight: .semibold)).frame(width: 46, height: 46).sticla(20, j.ales == 1) }.buttonStyle(Apasat()).accessibilityLabel("Home")
                 }.padding(.top, 5)
-                if j.ajutor { Button { j.joaca(j.nivel, ajutor: true) } label: { Label("Try with +1 hull", systemImage: "cross.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Stil.cian).frame(width: 176, height: 32).sticla(15, false) }.buttonStyle(Apasat()) } else if j.nou != nil { SemnHangar(j: j) }
+                if j.ajutor { Button { j.joaca(j.nivel, ajutor: true) } label: { Label("Try with +1 hull", systemImage: "cross.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Stil.cian).frame(width: 176, height: 32).sticla(15, false) }.buttonStyle(Apasat()) } else if let m = j.medalii.last { Medalie(r: m) } else if j.nou != nil { SemnHangar(j: j) }
             }.offset(y: 8)
         }.task { withAnimation(.easeOut(duration: 0.5)) { monede = r.monede }; for k in 1...3 { try? await Task.sleep(for: .milliseconds(k == 1 ? 90 : 170)); if Task.isCancelled { return }; if k <= r.stele { withAnimation(Stil.alegere) { pornite = k }; j.steaua(k) } } }
     }

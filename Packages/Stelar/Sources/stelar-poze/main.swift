@@ -1,15 +1,19 @@
 // Desenează cadre de joc cu SpriteKit adevărat, pe Mac, prin aceeași scenă ca pe ceas.
 // stelar-poze <dosar> <scena@secunda> …   Imaginile se compară apoi cu previzualizarea WebGL (scripts/compara.py).
+import AppKit
 import CoreGraphics
 import Foundation
 import ImageIO
 import Metal
 import SpriteKit
+import StelarCore
 import StelarJoc
 import StelarRegie
 
 @MainActor func ruleaza() async throws {
     let a = CommandLine.arguments, out = URL(fileURLWithPath: a[1]); try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+    // semnele din SF Symbols numite în date: unul scris greșit ar lăsa un loc gol pe ecran
+    let lipsa = (Catalog.comun.realizari.map(\.simbol) + Putere.allCases.map(\.simbol)).filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil }; if !lipsa.isEmpty { print("SEMNE LIPSĂ: \(lipsa)"); exit(1) }
     let placa = MTLCreateSystemDefaultDevice()!, sir = placa.makeCommandQueue()!, W = 416, H = 496; print("placa: \(placa.name)")
     let arta = Arta(try Arta.citeste()); await arta.pregateste(); let scena = Pictor(arta), r = SKRenderer(device: placa); r.scene = scena
     let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: W, height: H, mipmapped: false); d.usage = [.renderTarget, .shaderRead]; d.storageMode = .managed;   // pe Mac-urile Intel texturile „shared” nu se pot citi

@@ -15,7 +15,7 @@ products += [.library(name: "StelarJoc", targets: ["StelarJoc"]), .library(name:
 targets += [
     .target(name: "StelarJoc", dependencies: ["StelarCore", "StelarRegie"], resources: [.copy("Resources/Arta"), .copy("Resources/Sunete")]),
     .target(name: "StelarTelefon", dependencies: ["StelarCore"]),
-    .executableTarget(name: "stelar-poze", dependencies: ["StelarJoc", "StelarRegie"]),
+    .executableTarget(name: "stelar-poze", dependencies: ["StelarCore", "StelarJoc", "StelarRegie"]),
 ]
 #endif
 
