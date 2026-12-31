@@ -74,3 +74,19 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] Meduzele și globurile din decor nu se confundă cu ceva de adunat sau de evitat.
 - [ ] La 400, în ultima fază, se înțelege că trebuie să împrăștii ceața ca să rănești bossul.
 - [ ] La nivelul 301 muzica se schimbă lin.
+
+## Lumea 5
+
+- [ ] Simți când mareea trage nava și vezi din timp în ce parte. Dacă te enervează, spune-mi la ce nivel.
+- [ ] Binary, Echo, Sinkhole și Reaver se deosebesc între ei pe fundalul negru.
+- [ ] La 425, 450, 475 și 500 bossul intră fără pauză.
+- [ ] La 500, în ultima fază, poți ține nava pe loc împotriva mareei.
+- [ ] La nivelul 401 muzica se schimbă lin.
+
+## Trofeele Endless
+
+- [ ] În camera trofeului se văd toate cele 10 trofee și răsplata fiecăruia.
+- [ ] După un trofeu nou, închide aplicația imediat: la redeschidere, trofeul și răsplata sunt acolo.
+- [ ] Răsplățile câștigate rămân după reînnoirea de 7 zile.
+- [ ] Pip îți place sau te încurcă? Se poate opri din Hangar, la „Looks”.
+- [ ] Cu Scythe, lamele tale nu se confundă cu proiectilele inamicilor.

@@ -77,3 +77,27 @@
 - Atacurile noi: Tentacles, Lure, Scales, Pulse, Petals, Spawn (cheamă Jelly) și Fog: în ultima fază, The Living Nebula se învelește în trei nori care înghit cea mai mare parte din lovituri până îi împrăștii. Fiecare lovitură înghițită îi roade. Aceasta este regula pe care o schimbă bossul de la 400.
 - Boșii sunt din carne roz și roșie, os și chitină, ca să se desprindă de decorul violet-turcoaz. Luminile vii ale decorului sunt ținute mai jos decât orice contează în luptă.
 - Muzica: fa diez minor, 126 bpm, pe triolete, cu tobe ca o inimă și o temă fredonată de un cor.
+
+## Lumea 5: mareea
+
+- Gaura neagră trage din când în când nava, proiectilele și monedele într-o parte. Mareea se anunță cu 1,3 s înainte și trage mai slab decât poate mâna.
+- Binary se rotește în pereche, Echo își repetă salva, Sinkhole curbează proiectilele tale, Reaver simte mai tare când coboară secera.
+- Coroana Goală schimbă regula: în ultima fază mareea nu se mai oprește, doar își schimbă direcția, iar fiecare schimbare este anunțată la fel.
+- De la nivelul 201 în sus viteza proiectilelor inamice crește de la nivel la nivel (cel mult de 1,7 ori). Mai multe proiectile ar fi umplut ecranul; mai rapide cer atenție și lasă loc.
+
+## Trofeele 4–10
+
+- **Răsplățile nu se cumpără.** În Hangar se văd cu semnul trofeului lor. Cristalizarea, Pip și tema Hangarului se pornesc singure când le primești și se pot opri din „Looks”.
+- **Phantom** lasă o lovitură să treacă prin ea la 14 s, nu la 10: la 10 s ținea rundele Endless aproape fără sfârșit.
+- **Scythe** lovește la dus și la întors și taie cel mult un proiectil ușor la 2 s. Varianta care tăia tot ce atingea făcea nava aproape de neatins (robotul nu mai pierdea nici după 25 de minute).
+- **Total Eclipse** are o singură folosire, la orice treaptă, cum cere planul. Celelalte ultimate cu folosiri primesc una în plus la treapta 5.
+- **Infinity** crește cu fiecare inamic distrus, până la de 1,5 ori, și pierde jumătate la o lovitură.
+- **Pip** nu trage: aduce monedele care ar cădea pe lângă navă. Se uită la ce e important, clipește, se bucură când prinde ceva și se ascunde în spatele tău la ultima viață.
+- Tema Hangarului folosește peisajul din Orizontul Negru, deci nu cere imagini în plus.
+- După vreo 17 minute de Endless greutatea urcă mult mai repede, ca runda să ajungă aproape imposibilă și cu cel mai bun echipament.
+- Pragurile de distrugeri sunt alese ca să ceară cam aceeași îndemânare ca pragurile de timp.
+- Provocarea zilei nu împrumută obiecte din trofee.
+
+## Testele de interfață
+
+- Butonul Înapoi primește o a doua încercare dacă simulatorul pierde atingerea. Se întâmplă cel mult o dată pe test și se notează în raport; a doua pierdere oprește testul.

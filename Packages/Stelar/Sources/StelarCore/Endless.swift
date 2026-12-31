@@ -115,7 +115,8 @@ extension Lupta {
     /// Ce numără runda: secunde rezistate sau inamici distruși.
     public var masurat: Int { runda?.scop == .distruse ? distruse : Int(timpRunda) }
     /// Cât de grea a devenit runda. Crește fără oprire, cu sectoarele și cu timpul: nici cine stă pe loc în fața unui boss nu scapă de ea.
-    public var greu: Double { guard let r = runda else { return 0 }; let u = max(Double(r.sector), timpRunda / 72); return u + 0.035 * u * u }
+    /// După vreo 17 minute urcă mult mai repede: runda nu are sfârșit, dar devine aproape imposibilă.
+    public var greu: Double { guard let r = runda else { return 0 }; let u = max(Double(r.sector), timpRunda / 72); return u + 0.035 * u * u + 0.35 * pow(max(0, u - 14), 2) }
     /// Valul în curs, de la 1.
     public var valNumar: Int { (runda?.sector ?? 0) * 5 + min(4, valDeAcum) + 1 }
 

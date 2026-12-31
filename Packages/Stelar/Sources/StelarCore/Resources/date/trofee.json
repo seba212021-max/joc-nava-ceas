@@ -24,7 +24,7 @@
   "cristale": 12,
   "gata": true,
   "timp": 390,
-  "distruse": 680
+  "distruse": 660
  },
  {
   "id": "safir",
@@ -33,7 +33,7 @@
   "cristale": 15,
   "gata": true,
   "timp": 540,
-  "distruse": 950
+  "distruse": 880
  },
  {
   "id": "rubin",
@@ -42,7 +42,7 @@
   "cristale": 20,
   "gata": true,
   "timp": 660,
-  "distruse": 1150
+  "distruse": 1040
  },
  {
   "id": "smarald",
@@ -51,7 +51,7 @@
   "cristale": 25,
   "gata": true,
   "timp": 780,
-  "distruse": 1350
+  "distruse": 1190
  },
  {
   "id": "ametist",
@@ -60,7 +60,7 @@
   "cristale": 30,
   "gata": true,
   "timp": 900,
-  "distruse": 1550
+  "distruse": 1330
  },
  {
   "id": "obsidian",
@@ -69,7 +69,7 @@
   "cristale": 40,
   "gata": true,
   "timp": 1020,
-  "distruse": 1750
+  "distruse": 1460
  },
  {
   "id": "diamant",
@@ -77,8 +77,8 @@
   "recompensa": "“Aurora” paint",
   "cristale": 50,
   "gata": true,
-  "timp": 1140,
-  "distruse": 2000
+  "timp": 1200,
+  "distruse": 1640
  },
  {
   "id": "coroana",
@@ -86,7 +86,7 @@
   "recompensa": "“Infinity” ship, new hangar",
   "cristale": 100,
   "gata": true,
-  "timp": 1320,
-  "distruse": 2400
+  "timp": 1560,
+  "distruse": 2060
  }
 ]

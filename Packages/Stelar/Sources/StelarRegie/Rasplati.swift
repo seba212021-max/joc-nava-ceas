@@ -13,7 +13,7 @@ extension Regie {
     func cristalizeaza(_ p: V2, _ v: V2, _ s: Double) {
         let rece = SIMD3<Float>(0.55, 0.85, 1), r = zar.range(0, 6)
         pune(Efect(strat: .jos, cadru: halo, p: p, dur: 0.30, s0: 0.55 * s, s1: 0.95 * s, c: F4(0.20, 0.50, 1, 1), alfa: 0.9)); pune(Efect(strat: .mijloc, mat: .inamici, cadru: inghetat[zar.below(inghetat.count)], p: p, v: v * 0.12, rot: r, vr: zar.range(-1.5, 1.5), dur: 0.26, s0: 0.42 * s, s1: 1.05 * s)); pune(Efect(strat: .sus, cadru: undaMica, p: p, dur: 0.30, s0: 0.25, s1: 1.35 * s, c: F4(0.45, 0.80, 1, 1), alfa: 0.6))
-        let n = calitate > 0 ? 3 : 6; for k in 0..<n { let a = r + Double(k) / Double(n) * 2 * .pi + zar.range(-0.3, 0.3); pune(Efect(strat: .mijloc, mat: .inamici, cadru: aschieC[(k + zar.below(6)) % aschieC.count], p: p + V2(cos(a), sin(a)) * 5, v: V2(cos(a), sin(a)) * zar.range(70, 150) * s + v * 0.3, frana: 2.6, rot: a - .pi / 2, vr: zar.range(-7, 7), dur: zar.range(0.45, 0.75), s0: s, s1: 0.5 * s)) }
+        let multe = fx.reduce(0) { $0 + ($1.viu && $1.mat == .inamici ? 1 : 0) }, n = multe > 14 ? 2 : calitate > 0 ? 3 : 6; for k in 0..<n { let a = r + Double(k) / Double(n) * 2 * .pi + zar.range(-0.3, 0.3); pune(Efect(strat: .mijloc, mat: .inamici, cadru: aschieC[(k + zar.below(6)) % aschieC.count], p: p + V2(cos(a), sin(a)) * 5, v: V2(cos(a), sin(a)) * zar.range(70, 150) * s + v * 0.3, frana: 2.6, rot: a - .pi / 2, vr: zar.range(-7, 7), dur: zar.range(0.45, 0.75), s0: s, s1: 0.5 * s)) }
         scantei(p, 4, rece, 190 * s, spre: v * 0.2, 0.42, 0.9 * s); aprinde(p, rece, 45, 0.9, 0.28); suna("cristalizare", Float(0.5 * s), ton: Float(zar.range(-3, 3)))
     }
 

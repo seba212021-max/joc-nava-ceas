@@ -9,7 +9,7 @@ extension Lupta {
     /// Forța unei salve, după ce știe nava: Cometa lovește mai tare în mișcare, Coroana cât este transformată.
     var fortaNavei: Double { (corp == .cometa ? 1 + 0.55 * nava.elan : 1) * (transformata ? 1.45 : 1) * (corp == .fantoma && strabatuta ? 1.35 : 1) * (1 + 0.5 * nava.flux) }
     /// Fantoma: la câte secunde poate lăsa o lovitură să treacă prin ea; cât e umbră, lovește mai tare.
-    static let refacereFantoma = 10.0
+    static let refacereFantoma = 14.0
     public var strabatuta: Bool { corp == .fantoma && nava.umbrita < 1.4 }
     /// Fantoma este pregătită: corpul ei se vede mai puțin.
     public var fantomaGata: Bool { corp == .fantoma && nava.umbrita >= Self.refacereFantoma }
@@ -21,7 +21,7 @@ extension Lupta {
     mutating func pasCorp(_ dt: Double) {
         let v = abs(nava.x - nava.xInainte) / dt; nava.xInainte = nava.x; nava.elan += (clamp(v / 120, 0, 1) - nava.elan) * min(1, dt * (v / 120 > nava.elan ? 14 : 2.2)); nava.xDrone += (nava.x - nava.xDrone) * min(1, dt * 9)
         if corp == .coroana { if ultimata.activa { nava.transformare = 3 } else { nava.transformare = max(0, nava.transformare - dt) } }
-        nava.absoarbe = max(0, nava.absoarbe - dt); nava.umbrita += dt; if corp == .infinitul, boss?.pas == .lupta { nava.flux = min(1, nava.flux + dt * 0.018) }
+        nava.absoarbe = max(0, nava.absoarbe - dt); nava.umbrita += dt; nava.taieDe -= dt; if corp == .infinitul, boss?.pas == .lupta { nava.flux = min(1, nava.flux + dt * 0.018) }
         if corp == .roiul, faza == .lupta { drone(dt, 1) }
         if corp == .forja || are(.jar) > 0 {
             for i in inamici.indices where inamici[i].arde > 0 { inamici[i].arde -= dt; if tick % 12 == 0, inamici[i].expus { evenimente.append(.arde(inamici[i].p)); raneste(i, nava.damage * 0.22, inamici[i].p) } }

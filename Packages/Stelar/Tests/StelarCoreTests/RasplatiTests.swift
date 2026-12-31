@@ -39,8 +39,8 @@ import Testing
     @Test func coasaSeIntoarceSiTaie() {
         // lovește o dată la dus și o dată la întors, apoi se închide la navă
         var l = ToateArmele.tinta(.coasa, la: [V2(104, 120)]); l.nava.racire = 0; l.pas(); l.nava.racire = 99; let unu = l.trageri.first { $0.viu }!.dmg, d = ToateArmele.dauna(&l, 2)[0]; #expect(d > unu * 1.9 && d < unu * 2.1); #expect(!l.trageri.contains { $0.viu })
-        // proiectilele ușoare din drum sunt tăiate, cele grele nu
-        var q = ToateArmele.tinta(.coasa, la: [V2(20, 210)]), taiate = 0; for _ in 0..<240 { if q.tick % 20 == 0 { q.trageInamic(V2(q.nava.x, 175), V2(0, -40)) }; q.valDe = 0; q.asteptare = 9; q.pas(); taiate += q.evenimente.filter { if case .sters = $0 { true } else { false } }.count; q.evenimente.removeAll() }; #expect(taiate > 2)
+        // din când în când taie un proiectil ușor, dar nu ține loc de scut
+        var q = ToateArmele.tinta(.coasa, la: [V2(20, 210)]), taiate = 0; for _ in 0..<720 { if q.tick % 20 == 0 { q.trageInamic(V2(q.nava.x, 175), V2(0, -40)) }; q.valDe = 0; q.asteptare = 9; q.pas(); taiate += q.evenimente.filter { if case .sters = $0 { true } else { false } }.count; q.evenimente.removeAll() }; #expect((3...6).contains(taiate), "\(taiate)")
     }
     @Test func eclipsaTotalaOpresteFocul() {
         var l = ToateArmele.tinta(.impuls, .totala, la: [V2(60, 160), V2(150, 160)]); #expect(l.ultimata.folosiri == 1); for i in 0..<2 { l.inamici[i].foc = 0 }; l.trageInamic(V2(104, 100), V2(0, -20)); l.ultimata.incarcare = 1; l.atinge()

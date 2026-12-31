@@ -44,6 +44,15 @@ case "endless":
         let L = (0..<n).map { Robot.endless(f, seed: UInt64($0 + 1), echipare: e, nivel: nv) }, s = L.map { Int($0.timpRunda) }.sorted(), u = L.map(\.distruse).sorted(), sc = L.map(\.scor).sorted(), t = L.map(\.timpRunda).reduce(0, +) / Double(n), m = Double(L.map(\.monede).reduce(0, +)) / Double(n)
         print("\(nume.padding(toLength: 18, withPad: " ", startingAt: 0))  \(f.rawValue.padding(toLength: 10, withPad: " ", startingAt: 0))", String(format: "%5d %5d %5d   %5d %5d %5d   %5.1f  %6.0f  %5.0f  %7d", s[n / 4], s[n / 2], s[n * 3 / 4], u[n / 4], u[n / 2], u[n * 3 / 4], Double(L.map(\.valNumar).reduce(0, +)) / Double(n), m, m / t * 60, sc[n / 2]))
     } }
+case "trofee":
+    // stelar-tool trofee [partide] [navă:armă:ultimată:trepte ...]: câte din o sută de runde ajung la fiecare trofeu, după timp / după distrugeri
+    let n = Int(a.count > 1 ? a[1] : "40")!, T = Catalog.comun.trofee; print("".padding(toLength: 25, withPad: " ", startingAt: 0), T.map { $0.id.prefix(8).padding(toLength: 9, withPad: " ", startingAt: 0) }.joined(separator: " "))
+    func trusa(_ n: String, _ w: String, _ u: String, _ t: Int, _ x: Int) -> Echipare { var e = Echipare(nava: n, arma: w, ultimata: u, damage: t, atac: t, viata: t); e.armaTreapta = min(10, x); e.ultimataTreapta = x / 2; return e }
+    let cerute = a.dropFirst(2).map { q -> (String, Echipare, Int) in let p = q.split(separator: ":").map(String.init); return (p[0] + " " + p[1], trusa(p[0], p[1], p[2], Int(p[3])!, Int(p[3])! / 2), 500) }
+    for (nume, e, nv) in !cerute.isEmpty ? cerute : [("Spark 0", Echipare(), 6), ("Spark 10", Echipare(damage: 10, atac: 10, viata: 10), 40), ("Prism 10", trusa("prisma", "laser", "nova", 10, 3), 100), ("Swarm 12", trusa("roiul", "plasma", "singularitate", 12, 4), 200), ("Eclipse 15", trusa("eclipsa", "plasma", "fenix", 15, 6), 400), ("Phantom 18", trusa("fantoma", "coasa", "fenix", 18, 10), 480), ("Crown 20", trusa("coroana", "coasa", "supernova", 20, 10), 500)] { for f in Robot.Fel.allCases {
+        let L = (0..<n).map { Robot.endless(f, seed: UInt64($0 + 1), echipare: e, nivel: nv) }
+        print("\(nume.padding(toLength: 16, withPad: " ", startingAt: 0)) \(f.rawValue.padding(toLength: 7, withPad: " ", startingAt: 0))", T.map { t in String(format: "%3d /%3d ", L.filter { Int($0.timpRunda) >= t.timp }.count * 100 / n, L.filter { $0.distruse >= t.distruse }.count * 100 / n) }.joined(separator: " "), "mijloc", Int(L.map(\.timpRunda).sorted()[n / 2]), L.map(\.distruse).sorted()[n / 2], "max", Int(L.map(\.timpRunda).max()!), L.map(\.distruse).max()!)
+    } }
 case "noduri":
     // cele mai multe noduri folosite deodată, pe fiecare material, și câte se schimbă între grupuri: de aici vin mărimile din Pictor
     let t = tabelul(a[1], a.count > 3 ? Scenariu.nava(a[3]) : "scanteia"); var m = [Int](repeating: 0, count: Mat.allCases.count), g = 0, tot = 0

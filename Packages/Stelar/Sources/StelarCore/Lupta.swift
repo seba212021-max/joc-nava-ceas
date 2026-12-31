@@ -19,6 +19,8 @@ public struct Nava: Sendable {
     public var elan = 0.0, xInainte = Ecran.w / 2, xDrone = Ecran.w / 2, racireDrone = 0.0, dronaLa = 0, transformare = 0.0, lovituri = 0, lant = 0, absoarbe = 0.0
     /// Fantoma: secunde de când o lovitură a trecut prin ea. Infinitul: cât a crescut, 0…1.
     public var umbrita = 20.0, flux = 0.0
+    /// Coasa: cât mai este până poate tăia iar un proiectil.
+    public var taieDe = 0.0
     public static let raza = 3.8, razaRazant = 12.5
 }
 public enum StareInamic: Sendable { case liber, intra, tine, plonjeaza, tinteste, atac, pleaca, dispare, apare, muta }

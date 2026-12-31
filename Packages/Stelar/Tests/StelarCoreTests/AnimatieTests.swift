@@ -55,6 +55,12 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
         for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8), ("bun", 1)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }
     }
+    /// Aceeași verificare cu toate răsplățile purtate deodată: Coasa, Eclipsa Totală, Pip, cristalizarea și cele două nave, în Carieră, în Endless și în Hangar.
+    @Test(arguments: ["joc:95:totala:bun:1:coasa/infinitul/4/cpta", "joc:300:totala:bun:2:coasa/fantoma/4/cpta", "joc:470:totala:mediu:1:coasa/infinitul/4/cpta", "joc:499:totala:bun:3:coasa/infinitul/4/cpta", "endless:9:totala:bun:3/infinitul/4/cpta", "endless:14:totala:mediu:5/fantoma/4/cpta", "hangar/infinitul/3/cpta", "hangar/fantoma/3/c", "trofeu/trofeu_coroana", "trofeu/trofeu_safir"]) func nodurileAjungCuRasplati(_ n: String) throws {
+        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
+        for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
+        ruleaza(n, 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } }
+    }
     /// În pauză lupta stă, dar nava ascultă de coroană; la reluare nimic nu sare.
     @Test func pauzaTineLuptaPeLoc() {
         let r = Regie(tabel, Lupta(nivel: 2)); for _ in 0..<240 { r.cadru(1.0 / 60) }; let t = r.lupta.timp, x = r.lupta.nava.x, e = r.lupta.inamici.map(\.p.y); r.stai = true

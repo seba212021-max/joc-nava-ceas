@@ -5,7 +5,7 @@ public enum Arma: String, CaseIterable, Sendable {
     case impuls, evantai, laser, rachete, plasma, arc, bumerang, gravitatie, coasa
     /// Pauza dintre salve față de impuls și damage-ul unui proiectil.
     var ritm: Double { switch self { case .impuls: 1; case .evantai: 1.5; case .laser: 0; case .rachete: 3.8; case .plasma: 5.6; case .arc: 2.6; case .bumerang: 5; case .gravitatie: 9.5; case .coasa: 7.2 } }
-    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.8; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9; case .coasa: 2.9 } }
+    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.8; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9; case .coasa: 2.1 } }
     var viteza: Double { switch self { case .evantai: 400; case .rachete: 150; case .plasma: 215; case .bumerang: 330; case .gravitatie: 190; default: 430 } }
     /// Cât este de lat proiectilul, peste raza inamicului.
     var raza: Double { switch self { case .plasma: 7; case .bumerang: 8; case .gravitatie: 5; case .coasa: 13; case .rachete: 2.5; default: 1.5 } }
@@ -108,10 +108,10 @@ extension Lupta {
                 if g.intors { let q = V2(nava.x, Ecran.navaY) - g.p; g.v = g.v + (q.unit * 360 - g.v) * min(1, dt * 7); if q.length < 14 { trageri[i].viu = false; continue } }
                 else { g.v.y -= 420 * dt; if g.v.y < 20 || g.p.y > 214 { g.intors = true; g.lovite = 0 } }
             case .coasa:
-                // buclă în formă de picătură: urcă pe o parte, coboară pe cealaltă și se închide la navă; taie proiectilele ușoare din drum
+                // buclă în formă de picătură: urcă pe o parte, coboară pe cealaltă și se închide la navă; la dus taie câte un proiectil ușor, cel mult unul la 2 s
                 let u = g.varsta / Self.buclaCoasei; g.v = V2(g.unda * 19 * 2 * .pi / Self.buclaCoasei * cos(2 * .pi * u), 168 * .pi / Self.buclaCoasei * cos(.pi * min(1, u)))
                 if u > 0.5 { if !g.intors { g.intors = true; g.lovite = 0 }; g.v.x += (nava.x - g.p.x) * 5 * (u - 0.5); if (g.p - V2(nava.x, Ecran.navaY)).length < 15 || g.p.y < Ecran.navaY - 14 { trageri[i].viu = false; continue } }
-                for k in gloante.indices where gloante[k].viu && !gloante[k].greu && (gloante[k].p - g.p).length < 13 { gloante[k].viu = false; evenimente.append(.sters(gloante[k].p)) }
+                if !g.intors, nava.taieDe <= 0 { for k in gloante.indices where nava.taieDe <= 0 && gloante[k].viu && !gloante[k].greu && (gloante[k].p - g.p).length < 11 { nava.taieDe = 2.0; gloante[k].viu = false; evenimente.append(.sters(gloante[k].p)) } }
             case .gravitatie: if g.p.y > 192 { trageri[i].viu = false; vartej(g.p, g.dmg); continue }
             default: break
             }
