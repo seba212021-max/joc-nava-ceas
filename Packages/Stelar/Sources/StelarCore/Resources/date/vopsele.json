@@ -94,5 +94,17 @@
    0.42
   ],
   "fel": 2
+ },
+ {
+  "id": "aurora",
+  "nume": "Aurora",
+  "cristale": 0,
+  "trofeu": "diamant",
+  "culoare": [
+   0.4,
+   1,
+   0.8
+  ],
+  "fel": 3
  }
 ]

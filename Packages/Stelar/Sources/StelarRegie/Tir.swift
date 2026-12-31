@@ -43,14 +43,15 @@ extension Regie {
         case .fenix:
             albire = 0.6; inelUnda(n, 170, 0.6, SIMD3(1, 0.75, 0.35)); explozie(n + V2(-14, 10), V2(-60, 40), mare: false); explozie(n + V2(14, 10), V2(60, 40), mare: false); undaFundal(n, 16); lumineaza(0.7); loveste(0, 5); aprinde(n, Self.foc, 120, 4, 0.7); suna("fenix", 1, .ultimata)
             for s in [-1.0, 1.0] { for k in 0..<7 { let a = 0.25 + Double(k) * 0.19; pune(Efect(strat: .sus, cadru: scanteie, p: n + V2(s * 6, 2), v: V2(s * sin(a), cos(a)) * (260 - Double(k) * 14), frana: 3.4, rot: -s * a, dur: 0.6, s0: 1.7, s1: 0.4, c: F4(1, 0.72, 0.3, 1))) } }
+        case .totala: let c = Lupta.soareNegru; undaFundal(c, 18); loveste(0, -4); inelUnda(c, 150, 0.7, SIMD3(0.7, 0.5, 1)); aprinde(c, SIMD3(0.75, 0.6, 1), 200, 3, 1.2); suna("eclipsa", 1, .ultimata)
         case .supernova: inelUnda(n, 280, 0.95, SIMD3(0.85, 0.95, 1)); inelUnda(n, 230, 1.05, SIMD3(1, 0.7, 0.4)); undaFundal(n + V2(0, 20), 20); lumineaza(1); loveste(0, -7); aprinde(n + V2(0, 40), SIMD3(1, 0.95, 0.85), 220, 5, 0.9); scantei(n, 22, SIMD3(1, 0.9, 0.7), 360, 0.8, 1.4); suna("supernova", 1, .ultimata)
         }
         return true
     }
     /// O undă care ajunge la `R` puncte de centru, în ritmul în care lovește.
     private func inelUnda(_ p: V2, _ R: Double, _ dur: Double, _ c: SIMD3<Float>) { pune(Efect(strat: .sus, cadru: unda, p: p, dur: dur, s0: 0.05, s1: R / 50.4, c: Self.f4(c))); pune(Efect(strat: .jos, cadru: halo, p: p, dur: dur * 0.8, s0: 0.3, s1: R / 48, c: Self.f4(c), alfa: 0.55)) }
-    static func sunetTir(_ a: Arma) -> (String, Float) { switch a { case .impuls: ("tir", 0.32); case .evantai: ("evantai", 0.34); case .laser: ("laser", 0.26); case .rachete: ("racheta", 0.4); case .plasma: ("plasma_tir", 0.5); case .arc: ("arc", 0.38); case .bumerang: ("bumerang", 0.42); case .gravitatie: ("gravit", 0.5) } }
-    static func lumina(_ a: Arma) -> SIMD3<Float> { switch a { case .evantai, .plasma: SIMD3(0.25, 1, 0.65); case .gravitatie: violet; default: albastru } }
+    static func sunetTir(_ a: Arma) -> (String, Float) { switch a { case .impuls: ("tir", 0.32); case .evantai: ("evantai", 0.34); case .laser: ("laser", 0.26); case .rachete: ("racheta", 0.4); case .plasma: ("plasma_tir", 0.5); case .arc: ("arc", 0.38); case .bumerang: ("bumerang", 0.42); case .gravitatie: ("gravit", 0.5); case .coasa: ("coasa", 0.42) } }
+    static func lumina(_ a: Arma) -> SIMD3<Float> { switch a { case .evantai, .plasma: SIMD3(0.25, 1, 0.65); case .gravitatie, .coasa: violet; default: albastru } }
 
     private func meteorulLa(_ m: Meteor) -> V2 { let u = m.t / m.tot; return m.start + (m.p - m.start) * (u * u * 0.4 + u * 0.6) }
 
@@ -66,6 +67,9 @@ extension Regie {
             case .plasma: let k = plasmaG[(Int(ceas * 24) + i) % plasmaG.count], z = 0.55 + 0.35 * Curba.iesire(s.varsta / 0.12); pun(.lumina, dara, x, y - 11, 0.95, 1.5, F4(0.08, 0.75, 0.45, 1) * 0.6); pun(.lumina, k, x, y, z, gri(1))
             case .bumerang: pun(.lumina, haloMic, x, y, 0.8, F4(0.2, 0.55, 1, 1) * 0.55)
             case .gravitatie: pun(.lumina, haloMic, x, y, 1.1, Self.f4(Self.violet) * 0.6)
+            case .coasa:
+                pun(.lumina, haloMic, x, y, 1.0, F4(0.28, 0.42, 1, 1) * 0.55); let z = a * 0.72
+                for k in 1...4 { let q = Double(k) * 0.016, f = 1 - Double(k) / 5, c = F4(0.32, 0.45, 1, 1) * Float(f * f); pun(.lumina, coasa, x - s.v.x * q, y - s.v.y * q, z, z, rot: -s.unda * (s.varsta - q) * 20, c) }
             }
         }
         for m in l.meteori where m.viu {
@@ -76,6 +80,7 @@ extension Regie {
             let p = s.p - s.v * inapoi, x = p.x + kx, y = p.y + ky, a = 0.72 * (0.5 + 0.5 * Curba.iesire(s.varsta / 0.05))
             switch s.fel {
             case .rachete: pun(.fx, racheta, x, y, a, a, rot: atan2(-s.v.x, s.v.y), gri(1))
+            case .coasa: pun(.fx, coasa, x, y, a * 0.72, a * 0.72, rot: -s.unda * s.varsta * 20, gri(1))
             case .bumerang: pun(.fx, bumerang, x, y, a, a, rot: -s.varsta * 17, gri(1))
             case .gravitatie: pun(.fx, gravit[(Int(ceas * 20) + i) % gravit.count], x, y, 0.5 + 0.35 * Curba.iesire(s.varsta / 0.12), gri(1))
             default: break

@@ -22,7 +22,7 @@ public struct Simulare: Sendable {
     public static func putere(_ e: Echipare, _ c: Catalog = .comun) -> Double { putere(c.nava(e.nava), e.damage, e.atac, arma: c.arme.firstIndex { $0.id == e.arma } ?? 0, treaptaArma: e.armaTreapta, ultimata: 0) }
     public static func ruleaza(_ stil: Stil, seed: UInt64 = 1, cat: Catalog = .comun, la: Int = 500, nou: ((Echipare) -> Void)? = nil) -> Raport {
         var z = Zar(seed), r = Raport(), bani = 0.0, nava = 0, arma = 0, ult = 0, tr = [Int](repeating: 0, count: 4), gr = [Int](repeating: 0, count: 4), ta = 0, tu = 0, n = 1, gol = 0, esecuri = 0; r.stil = stil
-        let nave = cat.nave.filter { $0.nivel == nil }
+        let nave = cat.nave.filter { $0.nivel == nil && $0.trofeu == nil }
         func acum() -> Double { putere(nave[nava], tr[0], tr[1], arma: arma, treaptaArma: ta, ultimata: ult) }
         let ultimate = cat.ultimate.filter { $0.nivel == nil && $0.trofeu == nil }; var spus = 0
         while n <= la, r.incercari < 6000 {
@@ -46,7 +46,7 @@ public struct Simulare: Sendable {
                 var inapoi = 0.0; for b in 0..<4 { for k in gr[b]..<max(gr[b], tr[b]) { inapoi += Double(Economie.costNava(nava, treapta: k + 1)) * Economie.vanzare } }; plata(nave[nava + 1].pret, "nava"); bani += inapoi; r.cheltuit -= Int(inapoi); nava += 1; tr = tr.map(Economie.mostenire); gr = tr; continue
             }
             if ult + 1 < ultimate.count, bani >= Double(ultimate[ult + 1].pret) * (stil == .oNava ? 1.5 : 1) { plata(ultimate[ult + 1].pret, "ultimata"); ult += 1; tu = 0; continue }
-            if arma + 1 < cat.arme.count, bani >= Double(cat.arme[arma + 1].pret) * (stil == .oNava ? 1.5 : 1) { plata(cat.arme[arma + 1].pret, "arma"); arma += 1; ta = 0; continue }
+            if arma + 1 < 8, bani >= Double(cat.arme[arma + 1].pret) * (stil == .oNava ? 1.5 : 1) { plata(cat.arme[arma + 1].pret, "arma"); arma += 1; ta = 0; continue }
             // apoi cea mai ieftină treaptă, păstrând o parte din bani pentru următoarea deblocare
             let b = (0..<4).min { tr[$0] * [3, 3, 5, 6][$0] < tr[$1] * [3, 3, 5, 6][$1] }!, c = tr[b] < 20 ? Economie.costNava(nava, treapta: tr[b] + 1) : .max, w = ta < 10 ? Economie.costArma(ta + 1) : .max, tine = stil == .oNava ? 1.0 : 0.22
             if c <= w, c != .max, Double(c) <= bani * tine { plata(c, "treapta"); tr[b] += 1; continue }; if w != .max, Double(w) <= bani * tine { plata(w, "treapta"); ta += 1; continue }; if c != .max, Double(c) <= bani * tine { plata(c, "treapta"); tr[b] += 1; continue }

@@ -1,14 +1,14 @@
 import Foundation
 
-/// Cele 8 arme principale. Fiecare este cea mai bună undeva: impulsul pe o țintă, evantaiul pe un val lat, plasma pe coloane, arcul pe grămezi.
+/// Cele 8 arme principale și Coasa, din trofeul de rubin. Fiecare este cea mai bună undeva: impulsul pe o țintă, evantaiul pe un val lat, plasma pe coloane, arcul pe grămezi.
 public enum Arma: String, CaseIterable, Sendable {
-    case impuls, evantai, laser, rachete, plasma, arc, bumerang, gravitatie
+    case impuls, evantai, laser, rachete, plasma, arc, bumerang, gravitatie, coasa
     /// Pauza dintre salve față de impuls și damage-ul unui proiectil.
-    var ritm: Double { switch self { case .impuls: 1; case .evantai: 1.5; case .laser: 0; case .rachete: 3.8; case .plasma: 5.6; case .arc: 2.6; case .bumerang: 5; case .gravitatie: 9.5 } }
-    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.8; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9 } }
+    var ritm: Double { switch self { case .impuls: 1; case .evantai: 1.5; case .laser: 0; case .rachete: 3.8; case .plasma: 5.6; case .arc: 2.6; case .bumerang: 5; case .gravitatie: 9.5; case .coasa: 7.2 } }
+    var dmg: Double { switch self { case .impuls: 1; case .evantai: 0.8; case .laser: 0.42; case .rachete: 1.75; case .plasma: 3.5; case .arc: 1.35; case .bumerang: 2.5; case .gravitatie: 2.9; case .coasa: 2.9 } }
     var viteza: Double { switch self { case .evantai: 400; case .rachete: 150; case .plasma: 215; case .bumerang: 330; case .gravitatie: 190; default: 430 } }
     /// Cât este de lat proiectilul, peste raza inamicului.
-    var raza: Double { switch self { case .plasma: 7; case .bumerang: 8; case .gravitatie: 5; case .rachete: 2.5; default: 1.5 } }
+    var raza: Double { switch self { case .plasma: 7; case .bumerang: 8; case .gravitatie: 5; case .coasa: 13; case .rachete: 2.5; default: 1.5 } }
 }
 /// Raza laserului: până unde ajunge și cât s-a încălzit pe aceeași țintă, 0…1.
 public struct Laser: Sendable { public var activ = false, y = Ecran.h, caldura = 0.0, tinta = -1, sclipire = 9.0
@@ -36,6 +36,7 @@ extension Lupta {
         case .rachete: amandoua = true; for k in dubla ? [-1.0, 1, -1.6, 1.6] : [-1.0, 1] { let t = tintaLibera(gura(k)); pune(Glont(viu: true, p: gura(k), v: V2(k * 70, 70), fel: arma, dmg: d, tinta: t)) }
         case .plasma, .gravitatie: amandoua = true; pune(Glont(viu: true, p: c, v: V2(0, arma.viteza), fel: arma, dmg: dubla ? d * 1.7 : d))
         case .bumerang: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: gura(k), v: V2(k * 22, arma.viteza), fel: arma, dmg: d)) }
+        case .coasa: for k in dubla ? [s, -s] : [s] { pune(Glont(viu: true, p: V2(nava.x + k * 4, c.y), v: V2(k * 150, 430), fel: arma, dmg: d, unda: k)) }
         case .arc: descarcare(dubla ? d * 1.7 : d, din: gura(s))
         case .laser: break
         }
@@ -91,10 +92,12 @@ extension Lupta {
         laser.cot = p; laser.capat = p + u * s; return k
     }
 
+    /// Cât ține zborul Coasei, dus și întors.
+    static let buclaCoasei = 1.15
     /// Zborul și loviturile proiectilelor navei.
     mutating func pasTrageri(_ dt: Double) {
         for i in trageri.indices where trageri[i].viu {
-            trageri[i].varsta += dt; var g = trageri[i]; let arma = g.fel, trece = arma == .plasma || arma == .bumerang, larg = arma.raza
+            trageri[i].varsta += dt; var g = trageri[i]; let arma = g.fel, trece = arma == .plasma || arma == .bumerang || arma == .coasa, larg = arma.raza
             switch arma {
             case .rachete:
                 if pozTinta(g.tinta) == nil { g.tinta = tintaLibera(g.p) }
@@ -104,15 +107,20 @@ extension Lupta {
                 // urcă, încetinește sus și se întoarce la navă; pe drumul de întoarcere lovește din nou
                 if g.intors { let q = V2(nava.x, Ecran.navaY) - g.p; g.v = g.v + (q.unit * 360 - g.v) * min(1, dt * 7); if q.length < 14 { trageri[i].viu = false; continue } }
                 else { g.v.y -= 420 * dt; if g.v.y < 20 || g.p.y > 214 { g.intors = true; g.lovite = 0 } }
+            case .coasa:
+                // buclă în formă de picătură: urcă pe o parte, coboară pe cealaltă și se închide la navă; taie proiectilele ușoare din drum
+                let u = g.varsta / Self.buclaCoasei; g.v = V2(g.unda * 19 * 2 * .pi / Self.buclaCoasei * cos(2 * .pi * u), 168 * .pi / Self.buclaCoasei * cos(.pi * min(1, u)))
+                if u > 0.5 { if !g.intors { g.intors = true; g.lovite = 0 }; g.v.x += (nava.x - g.p.x) * 5 * (u - 0.5); if (g.p - V2(nava.x, Ecran.navaY)).length < 15 || g.p.y < Ecran.navaY - 14 { trageri[i].viu = false; continue } }
+                for k in gloante.indices where gloante[k].viu && !gloante[k].greu && (gloante[k].p - g.p).length < 13 { gloante[k].viu = false; evenimente.append(.sters(gloante[k].p)) }
             case .gravitatie: if g.p.y > 192 { trageri[i].viu = false; vartej(g.p, g.dmg); continue }
             default: break
             }
             g.p = g.p + g.v * dt; let p = g.p; if p.y > 110 { rareste(p, dt * 0.32 * clamp(g.dmg / (nava.damage * nava.putereArma), 0.4, 4)) }
             // rachetele ocolesc, bumerangul și sfera grea trec prin cristal; restul se reflectă
-            if arma != .rachete, arma != .bumerang, arma != .gravitatie, let v = reflexie(p, g.v, 1) { g.v = v; g.reflectat = true }
+            if arma != .rachete, arma != .bumerang, arma != .coasa, arma != .gravitatie, let v = reflexie(p, g.v, 1) { g.v = v; g.reflectat = true }
             trageri[i] = g
             if p.y > Ecran.h + 8 || p.y < -20 || p.x < -14 || p.x > Ecran.w + 14 { trageri[i].viu = false; continue }
-            if !palnii.isEmpty, arma != .rachete, arma != .bumerang { curbeaza(&g, dt); trageri[i].v = g.v }
+            if !palnii.isEmpty, arma != .rachete, arma != .bumerang, arma != .coasa { curbeaza(&g, dt); trageri[i].v = g.v }
             if g.lovite & (1 << 63) == 0, let b = boss, b.atins(p) {
                 if trece { trageri[i].lovite |= 1 << 63; ranesteBoss(lovitura(g, nil) * 1.9, p) } else { trageri[i].viu = false; if arma == .gravitatie { vartej(p, g.dmg) }; ranesteBoss(lovitura(g, nil) * (arma == .gravitatie ? 3.6 : 1), p); if arma == .rachete { evenimente.append(.pocnet(p)) } }
                 dupaBoss(g, p); if !trece { continue }

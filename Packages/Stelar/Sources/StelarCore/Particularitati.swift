@@ -1,13 +1,18 @@
 import Foundation
 
 /// Ce știe fiecare navă, în plus față de cifre.
-public enum Corp: String, CaseIterable, Sendable { case scanteia, viespea, berbecul, prisma, umbra, roiul, forja, bastionul, fulgerul, cometa, eclipsa, coroana }
+public enum Corp: String, CaseIterable, Sendable { case scanteia, viespea, berbecul, prisma, umbra, roiul, forja, bastionul, fulgerul, cometa, eclipsa, coroana, fantoma, infinitul }
 
 extension Lupta {
     /// Secunde până se reface scutul.
     var refacereScut: Double { (corp == .bastionul ? 5.5 : corp == .viespea ? 7 : 9) * pow(0.6, Double(are(.scutRapid))) }
     /// Forța unei salve, după ce știe nava: Cometa lovește mai tare în mișcare, Coroana cât este transformată.
-    var fortaNavei: Double { (corp == .cometa ? 1 + 0.55 * nava.elan : 1) * (transformata ? 1.45 : 1) }
+    var fortaNavei: Double { (corp == .cometa ? 1 + 0.55 * nava.elan : 1) * (transformata ? 1.45 : 1) * (corp == .fantoma && strabatuta ? 1.35 : 1) * (1 + 0.5 * nava.flux) }
+    /// Fantoma: la câte secunde poate lăsa o lovitură să treacă prin ea; cât e umbră, lovește mai tare.
+    static let refacereFantoma = 10.0
+    public var strabatuta: Bool { corp == .fantoma && nava.umbrita < 1.4 }
+    /// Fantoma este pregătită: corpul ei se vede mai puțin.
+    public var fantomaGata: Bool { corp == .fantoma && nava.umbrita >= Self.refacereFantoma }
     /// Coroana rămâne deschisă în timpul ultimatei și încă 3 secunde.
     public var transformata: Bool { corp == .coroana && nava.transformare > 0 }
     /// Locul dronelor Roiului: rămân puțin în urmă, deci se leagănă după navă.
@@ -16,7 +21,7 @@ extension Lupta {
     mutating func pasCorp(_ dt: Double) {
         let v = abs(nava.x - nava.xInainte) / dt; nava.xInainte = nava.x; nava.elan += (clamp(v / 120, 0, 1) - nava.elan) * min(1, dt * (v / 120 > nava.elan ? 14 : 2.2)); nava.xDrone += (nava.x - nava.xDrone) * min(1, dt * 9)
         if corp == .coroana { if ultimata.activa { nava.transformare = 3 } else { nava.transformare = max(0, nava.transformare - dt) } }
-        nava.absoarbe = max(0, nava.absoarbe - dt)
+        nava.absoarbe = max(0, nava.absoarbe - dt); nava.umbrita += dt; if corp == .infinitul, boss?.pas == .lupta { nava.flux = min(1, nava.flux + dt * 0.018) }
         if corp == .roiul, faza == .lupta { drone(dt, 1) }
         if corp == .forja || are(.jar) > 0 {
             for i in inamici.indices where inamici[i].arde > 0 { inamici[i].arde -= dt; if tick % 12 == 0, inamici[i].expus { evenimente.append(.arde(inamici[i].p)); raneste(i, nava.damage * 0.22, inamici[i].p) } }
@@ -70,5 +75,25 @@ extension Lupta {
     mutating func inghite(_ i: Int) -> Bool {
         guard corp == .eclipsa, nava.absoarbe <= 0, !gloante[i].greu, (gloante[i].p - V2(nava.x, Ecran.navaY)).length < 30 else { return false }
         nava.absoarbe = 0.9; evenimente.append(.absorbit(gloante[i].p)); gloante[i].viu = false; if ult.reincarcare != nil, !ultimata.activa { incarca(0.05) }; return true
+    }
+}
+
+/// Pip, drona primită odată cu trofeul de smarald. Zboară lângă orice navă și aduce monedele care ar cădea pe lângă ea; nu trage.
+public struct Pip: Sendable {
+    public var p = V2(Ecran.w / 2 - 26, Ecran.navaY - 40), v = V2.zero, parte = -1.0, prinse = 0
+    /// Moneda după care aleargă, -1 = niciuna.
+    public var tinta = -1
+}
+extension Lupta {
+    mutating func pasPip(_ dt: Double) {
+        guard var q = pip else { return }
+        if nava.x < 36 { q.parte = 1 } else if nava.x > Ecran.w - 36 { q.parte = -1 }
+        // își alege o monedă aflată departe de navă și nu o lasă până nu o prinde
+        if q.tinta >= 0, !prada[q.tinta].viu || prada[q.tinta].bonus != nil || prada[q.tinta].p.y < 6 { q.tinta = -1 }
+        if q.tinta < 0, faza == .lupta { var best = 115.0; for i in prada.indices where prada[i].viu && prada[i].bonus == nil && prada[i].varsta > 0.5 && prada[i].p.y < 135 && prada[i].p.y > 14 { let l = (prada[i].p - q.p).length; if l < best, abs(prada[i].p.x - nava.x) > 40 { best = l; q.tinta = i } } }
+        let loc = q.tinta >= 0 ? prada[q.tinta].p : V2(nava.x + q.parte * 25, Ecran.navaY - 3 + sin(timp * 1.9) * 2.5), d = loc - q.p, vrea = d.unit * min(q.tinta >= 0 ? 250 : 330, d.length * 7)
+        q.v = q.v + (vrea - q.v) * min(1, dt * 11); q.p = q.p + q.v * dt
+        if q.tinta >= 0, d.length < 10 { monede += prada[q.tinta].valoare; prada[q.tinta].viu = false; q.tinta = -1; q.prinse += 1; evenimente.append(.prinde(q.p)) }
+        pip = q
     }
 }

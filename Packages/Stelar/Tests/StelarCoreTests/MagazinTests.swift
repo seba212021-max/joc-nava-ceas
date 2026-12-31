@@ -40,7 +40,7 @@ import Testing
     }
     @Test func oNavaNouaNuEsteMaiSlaba() {
         // fiecare navă, fără îmbunătățiri plătite, este cel puțin cât cea dinainte la jumătate din trepte
-        let n = Catalog.comun.nave; for i in 1..<n.count { let v = n[i - 1].damage * n[i - 1].atac * Economie.efect(10, .damage) * Economie.efect(10, .atac), a = n[i].damage * n[i].atac * Economie.efect(Economie.mostenire(20), .damage) * Economie.efect(Economie.mostenire(20), .atac); #expect(a >= v * 0.98, "\(n[i].id) \(a) < \(v)") }
+        let n = Catalog.comun.nave.filter { $0.trofeu == nil }; for i in 1..<n.count { let v = n[i - 1].damage * n[i - 1].atac * Economie.efect(10, .damage) * Economie.efect(10, .atac), a = n[i].damage * n[i].atac * Economie.efect(Economie.mostenire(20), .damage) * Economie.efect(Economie.mostenire(20), .atac); #expect(a >= v * 0.98, "\(n[i].id) \(a) < \(v)") }
     }
     @Test func semnulNouApareOSinguraData() { var p = Self.bogat(1300); #expect(p.noutate() != nil); p.aVazut(); #expect(p.noutate() == nil); p.monede = 1600; #expect(p.noutate() == .nava("viespea")) }
     @Test func salvareaVecheSeCiteste() {

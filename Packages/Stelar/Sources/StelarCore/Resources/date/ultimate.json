@@ -109,5 +109,16 @@
   "nivel": null,
   "gata": true,
   "trofeu": "aur"
+ },
+ {
+  "id": "totala",
+  "nume": "Total Eclipse",
+  "descriere": "4 s of darkness: no enemy can fire",
+  "reincarcare": null,
+  "folosiri": 1,
+  "pret": 0,
+  "nivel": null,
+  "gata": true,
+  "trofeu": "obsidian"
  }
 ]

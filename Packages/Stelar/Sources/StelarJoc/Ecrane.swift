@@ -121,6 +121,7 @@ let liber = j.endlessDeschis, rec = j.progres.record(j.progres.scop)
         case .ultimata(let s): let q = c.ultimata(s); return (q.nume, q.descriere)
         case .vopsea(let s): return (c.stil(s, coada: false).nume, "paint")
         case .coada(let s): return (c.stil(s, coada: true).nume, "light trail")
+        case .extra(let s): let q = c.extra.first { $0.id == s }; return (q?.nume ?? "", ["explosion", "companion drone", "hangar theme"][q?.fel ?? 0])
         }
     }
     /// Ce lipsește, spus pe nume: câți bani, ce nivel, ce trofeu.

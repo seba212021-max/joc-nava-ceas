@@ -1,4 +1,4 @@
-"""Cele 11 nave care se cumpără sau se câștigă. python3 nave.py <iesire> <nava> [cadre „b,o …”]
+"""Cele 13 nave care se cumpără sau se câștigă. python3 nave.py <iesire> <nava> [cadre „b,o …”]
 Fiecare are alt contur, alte culori și alt fel de a se deschide. Piesele de la treptele 5, 10, 15 și 20 sunt un strat separat, `plus_<treapta>_<viraj>`."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -203,6 +203,59 @@ def coroana():
     n.plus = dict(tun=(.17, 1.05, .06), arip=(.62, -1.12, .04), jet=(.48, -1.18, .0), creasta=(-.52, .51)); n.bot = (0, 1.98, 0); return n
 
 
+def voal(name, color, alfa=.5, rough=.12):
+    """Material prin care se vede: `alfa` ajunge în imagine, deci lumea trece prin aripă."""
+    n = N(name); p = n("ShaderNodeBsdfPrincipled", {"Base Color": lin(color), "Metallic": .35, "Roughness": rough, "Coat Weight": 1.0, "Coat Roughness": .05, "Emission Color": lin(color), "Emission Strength": .10}); t = n("ShaderNodeBsdfTransparent")
+    fr = n.math("ADD", alfa, n.math("MULTIPLY", n("ShaderNodeLayerWeight", {"Blend": .35}).outputs["Facing"], 1 - alfa), clamp=True); m = n("ShaderNodeMixShader", {0: fr, 1: t.outputs[0], 2: p.outputs[0]}); n("ShaderNodeOutputMaterial", {0: m.outputs[0]}); n("ShaderNodeOutputAOV", {"Value": .62}, aov_name="Metal"); return n.m
+
+
+def fantoma():
+    """Trofeul de ametist: o manta de sticlă violetă, cu scheletul de lumină vizibil înăuntru și poale zdrențuite."""
+    n = Nava("#d9d2f4", "#8f7be0", "#5b3fc0", inchis="#2a2350", auriu="#cdbdff", lumina="#c79bff", miez="#f0dcff", metal=.4, rough=.16); r = n.roll; v1 = voal("voal", "#9a7cff", .36); v2 = voal("voal2", "#b9a4ff", .34); v3 = voal("cap", "#cfc4ff", .60)
+    body("oase", [(-1.15, .02, .02, .06), (-.9, .07, .07, .07), (-.2, .10, .09, .08), (.5, .09, .08, .07), (1.1, .05, .05, .03), (1.5, .01, .01, .0)], n.ar, r, n=26, m=20)
+    body("gluga", [(-1.05, .05, .05, .02), (-.7, .25, .17, .03), (-.1, .36, .25, .05), (.45, .33, .25, .05), (.95, .20, .16, .02), (1.45, .07, .06, -.02), (1.78, .008, .008, -.04)], v3, r, e=2.1)
+    for q, g, l in n.aripi([(.16, .74, -.58, .055, .03), (.52, .46, -.70, .045, .03), (.92, -.02, -.62, .032, .02), (1.30, -.62, -.98, .018, .0), (1.52, -1.12, -1.20, .006, -.02)], (.18, .05), (.13, .07), 15, mat=v1):
+        # oasele aripii: o spiță pe bord și trei degete spre poale
+        plate("bord", [l(.18, .76), l(.55, .50), l(.95, .02), l(1.34, -.60), l(1.55, -1.14), l(1.28, -.62), l(.90, -.06), l(.52, .40), l(.18, .66)], -.02, .085, n.ar, g, bevel=.012, top=.97)
+        for k, (a, b) in enumerate((((.30, .52), (.44, -1.18)), ((.60, .30), (.80, -1.30)), ((.92, -.04), (1.14, -1.42)))): plate("os", [l(a[0] - .018, a[1]), l(a[0] + .024, a[1]), l(b[0] + .006, b[1]), l(b[0] - .006, b[1])], .03, .075, n.lum, g, bevel=.004)
+        for k, (x0, x1, y0, yv) in enumerate(((.20, .56, -.54, -1.28), (.50, .92, -.58, -1.42), (.84, 1.26, -.54, -1.55), (1.16, 1.46, -.76, -1.50))): plate("poala", [l(x0, y0 + .10), l(x1, y0 - .02), l(x1 - .02, y0 - .40), l((x0 + x1) / 2 + .05, yv), l(x0 + .07, y0 - .42)], -.02 - .01 * k, .015 - .01 * k, v2, g, bevel=.006, top=.96)
+        n.varfuri.append((g, (*l(1.52, -1.14), 0)))
+    for q in (-1, 1): n.tun(q * .30, .58, .10, L=.46, r=.036, carcasa=False); n.motor(q * .15, -1.10, .085, z=.02, lung=.42); ball("ochi", .058, (q * .13, .98, .15), n.lum, r, (.75, 2.0, .6), 16)
+    body("miez", [(-.52, .01, .01, .20), (-.4, .10, .08, .22), (-.1, .13, .10, .25), (.12, .01, .01, .24)], n.miez, r, n=14, m=18); n.creasta([(.012, .22), (.11, .12), (.19, -.20), (.10, -.66), (.012, -.84)], .24, .34, n.acc, dx=.15, bevel=.02, top=.82)
+    for k in range(4): y = .52 - .30 * k; [plate("coasta", [(q * .05, y + .02), (q * (.24 - .02 * k), y - .07), (q * (.24 - .02 * k), y - .10), (q * .05, y - .03)], .15, .20, n.ar, r, bevel=.006) for q in (-1, 1)]
+    n.plus = dict(tun=(.16, .92, .10), arip=(.34, -.90, .05), jet=(.34, -.92, .0), creasta=(-.36, .36)); n.bot = (0, 1.76, 0); n.miezul = (0, -.15, .32); n.sar = .85; return n
+
+
+def infinitul():
+    """Coroana Infinită: două bucle de aur alb care curg una în alta în jurul unui miez de stea."""
+    n = Nava("#ffffff", "#fff8e6", "#e8a92e", inchis="#262238", auriu="#ffdc86", lumina="#9df6ff", miez="#ffffff", metal=.5, rough=.13); r = n.roll; ng = plain("noapte", "#0c0f26", .6, .08, 1)
+    body("f", [(-1.35, .10, .10, .0), (-1.0, .24, .22, .02), (-.3, .29, .28, .05), (.4, .25, .26, .04), (1.05, .14, .15, .0), (1.6, .05, .05, -.02), (2.02, .008, .01, -.04)], n.corp, r)
+    body("spate", [(-1.0, .02, .02, .22), (-.8, .12, .10, .24), (-.2, .15, .12, .28), (.24, .08, .06, .29), (.36, .01, .01, .27)], ng, r, n=20, m=22)
+    # semnul infinitului trece pe sub fuselaj: o singură bandă, mai lată la margini, cu marginea interioară aprinsă
+    lentila = voal("lentila", "#4fc8ff", .16); M = 61; T = np.linspace(-math.pi / 2, math.pi / 2, M); D = lambda t: 1 + math.sin(t) ** 2; B = lambda t: (1.50 * math.cos(t) / D(t), -.26 + 1.92 * math.sin(t) * math.cos(t) / D(t) - .10 * math.cos(t)); lat = lambda t: .10 + .10 * math.cos(t) ** 1.5; inalt = lambda t: .04 + .05 * math.sin(t)
+    for q in (-1, 1):
+        g = empty(f"bucla{q}", r, (q * .16, -.26, 0)); c = [B(t) for t in T]
+        def norm(i): x0, y0 = c[max(0, i - 1)]; x1, y1 = c[min(M - 1, i + 1)]; tx, ty = x1 - x0, y1 - y0; L = math.hypot(tx, ty) or 1; return ty / L, -tx / L
+        def banda(pr, mat, t0=0, t1=M - 1, smooth=True):
+            """Secțiunea `pr` (de-a latul, înălțime) trasă de-a lungul buclei; +1 este marginea din afară."""
+            v, f = [], []; K = len(pr)
+            for i in range(t0, t1 + 1):
+                nx, ny = norm(i); w = lat(T[i])
+                for u, h in pr: v.append((q * (c[i][0] + nx * u * w - .16), c[i][1] + ny * u * w + .26, inalt(T[i]) + h))
+            for i in range(t1 - t0):
+                for j in range(K): k = (i * K + j, (i + 1) * K + j, (i + 1) * K + (j + 1) % K, i * K + (j + 1) % K); f.append(k if q > 0 else k[::-1])
+            f += [tuple(range(K)), tuple(range((t1 - t0) * K, (t1 - t0 + 1) * K))]; add("banda", v, f, mat, g, smooth=smooth)
+        cut = lambda u0, u1, z0, z1: [(u0, z0), (u0, z1), (u1, z1), (u1, z0)]
+        banda([(-1, -.04), (-.9, .05), (-.3, .085), (.5, .085), (1, .03), (1, -.05), (.2, -.09), (-.7, -.08)], n.ar); banda(cut(-1.35, -.98, -.01, .05), n.lum); banda(cut(-.05, .62, .07, .108), n.acc, 5, 27, False); banda(cut(-.05, .62, .07, .108), n.acc, 33, 55, False); banda(cut(.16, .40, .10, .118), ng, 8, 25, False); banda(cut(.16, .40, .10, .118), ng, 35, 52, False)
+        plate("lentila", [(q * (c[i][0] - norm(i)[0] * lat(T[i]) - .16), c[i][1] - norm(i)[1] * lat(T[i]) + .26) for i in range(6, M - 6, 2)], .0, .02, lentila, g, bevel=0)
+        # secera din afară: aripa propriu-zisă, cu vârful tras înainte și altul înapoi
+        E = [(1.40, .12), (1.62, .30), (1.70, .62), (1.62, 1.08), (1.88, .52), (1.94, .04), (1.84, -.52), (1.52, -1.12), (1.10, -1.52), (1.36, -1.02), (1.50, -.70), (1.42, -.56), (1.60, -.22)]; e2 = [(q * (x - .16), y + .26) for x, y in E]; plate("secera", e2, -.05, .09, n.corp, g, bevel=.03, top=.94); plate("sec2", [(q * (x - .16), y + .26) for x, y in ((1.74, .46), (1.81, .30), (1.86, .02), (1.78, -.48), (1.50, -1.0), (1.60, -.74), (1.72, -.42), (1.78, .0))], .08, .125, n.acc, g, bevel=.01); plate("secl", [(q * (x - .16), y + .26) for x, y in ((1.665, .98), (1.92, .50), (1.98, .04), (1.88, -.54), (1.86, -.54), (1.955, .04), (1.895, .48))], -.0, .05, n.lum, g, bevel=.003)
+        n.misca(g, (q * .12, .06, .03), (0, -q * 7, q * 9)); n.varfuri.append((g, (q * 1.0, -1.2, 0)))
+        n.tun(q * .30, .66, .08, L=.66, r=.048); n.motor(q * .19, -1.36, .14, lung=.55); d = plate("der", [(q * .26, -.70), (q * .29, -.70), (q * .33, -1.50), (q * .28, -1.62)], .06, .44, n.acc, r, bevel=.01, top=.75); d.rotation_euler = (0, math.radians(q * 20), 0)
+    n.cabina(.42, 1.12, .11, .25); body("miez", [(-.62, .02, .02, .36), (-.5, .11, .08, .38), (-.2, .13, .10, .40), (.05, .02, .02, .39)], n.miez, r, n=16, m=20); n.creasta([(.012, .18), (.10, .10), (.20, -.25), (.13, -.75), (.012, -.92)], .34, .48, n.acc, dx=.18, bevel=.03, top=.84)
+    n.plus = dict(tun=(.16, 1.08, .06), arip=(.56, -1.20, .04), jet=(.42, -1.10, .0), creasta=(-.50, .50)); n.bot = (0, 2.0, 0); n.miezul = (0, -.25, .42); n.sar = 1.05; return n
+
+
 def plus(n):
     """Piesele adăugate la treptele 5, 10, 15 și 20: tunuri, aripioare, propulsoare, creasta aurită."""
     G = [[], [], [], []]; r = n.roll
@@ -232,7 +285,7 @@ def scanteia():
     n.plus = dict(tun=(.24, .95, .06), arip=(.40, -1.28, .08), jet=(.47, -1.15, -.03), creasta=(-.62, .51)); return n
 
 
-NAVE = [scanteia, viespea, berbecul, prisma, umbra, roiul, forja, bastionul, fulgerul, cometa, eclipsa, coroana]
+NAVE = [scanteia, viespea, berbecul, prisma, umbra, roiul, forja, bastionul, fulgerul, cometa, eclipsa, coroana, fantoma, infinitul]
 if __name__ == "__main__":
     out, care = sys.argv[1], sys.argv[2]; sel = [tuple(map(int, q.split(","))) for q in sys.argv[3].split()] if len(sys.argv) > 3 else None; os.makedirs(out, exist_ok=True); fel = os.environ.get("STRAT", "corp tun plus").split()
     reset(); studio(.62); ran = bool(os.environ.get("RANITA")); n = {f.__name__: f for f in NAVE}[care](); G = plus(n); toate = sum(G, []); camera(W, H); tabel = {}; M = [x for x in bpy.data.objects if x.type == "MESH" and x not in toate and x not in n.T]

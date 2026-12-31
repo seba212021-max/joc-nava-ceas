@@ -14,7 +14,7 @@ public struct Progres: Codable, Equatable, Sendable {
     /// Exercițiul de coroană și lecția de început au fost făcute.
     public var coroanaStiuta = false, lectieFacuta = false
     /// Hangarul: navele cu treptele lor, armele și ultimatele cu treapta fiecăreia, vopsele și cozi de lumină.
-    public var nave = ["scanteia": Detinuta()], arme = ["impuls": 0], ultimate = ["nova": 0], vopsele: [String] = [], cozi: [String] = [], cristale = 0
+    public var nave = ["scanteia": Detinuta()], arme = ["impuls": 0], ultimate = ["nova": 0], vopsele: [String] = [], cozi: [String] = [], extra: [String] = [], cristale = 0
     /// Ce a fost deja anunțat ca nou în Hangar.
     public var vazute: [String] = []
     /// Înfrângeri la rând; după trei, jocul oferă ajutor.
@@ -23,7 +23,7 @@ public struct Progres: Codable, Equatable, Sendable {
     public var trofee = 0, recordTimp = 0, recordDistruse = 0, rundeTimp: [RundaGata] = [], rundeDistruse: [RundaGata] = [], scop = Scop.timp, runda: Runda?, zi = 0, scorZi = 0
     public var partide = 0, victorii = 0, distruse = 0, timpJucat = 0.0
     public init() {}
-    enum Chei: String, CodingKey, CaseIterable { case versiune, monede, monedeLupta, stele, scoruri, echipare, comenzi, sunet, muzica, vibratii, efecteReduse, coroanaStiuta, lectieFacuta, nave, arme, ultimate, vopsele, cozi, cristale, vazute, esecuri, trofee, recordTimp, recordDistruse, rundeTimp, rundeDistruse, scop, runda, zi, scorZi, partide, victorii, distruse, timpJucat }
+    enum Chei: String, CodingKey, CaseIterable { case versiune, monede, monedeLupta, stele, scoruri, echipare, comenzi, sunet, muzica, vibratii, efecteReduse, coroanaStiuta, lectieFacuta, nave, arme, ultimate, vopsele, cozi, extra, cristale, vazute, esecuri, trofee, recordTimp, recordDistruse, rundeTimp, rundeDistruse, scop, runda, zi, scorZi, partide, victorii, distruse, timpJucat }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: Chei.self), z = Progres()
         func ia<T: Decodable>(_ k: Chei, _ v: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? v }
@@ -32,13 +32,13 @@ public struct Progres: Codable, Equatable, Sendable {
         nave = ia(.nave, z.nave).filter { k, _ in Catalog.comun.nave.contains { $0.id == k } }.mapValues(\.curata); if nave["scanteia"] == nil { nave["scanteia"] = Detinuta() }
         arme = ia(.arme, z.arme).filter { k, _ in Arma(rawValue: k) != nil }.mapValues { min(Economie.trepteArma, max(0, $0)) }; if arme["impuls"] == nil { arme["impuls"] = 0 }
         ultimate = ia(.ultimate, z.ultimate).filter { k, _ in Ult(rawValue: k) != nil }.mapValues { min(Economie.trepteUltimata, max(0, $0)) }; if ultimate["nova"] == nil { ultimate["nova"] = 0 }
-        vopsele = ia(.vopsele, []); cozi = ia(.cozi, []); cristale = max(0, ia(.cristale, 0)); vazute = ia(.vazute, []); esecuri = ia(.esecuri, 0); trofee = min(Catalog.comun.trofee.count, max(0, ia(.trofee, 0))); recordTimp = ia(.recordTimp, 0); recordDistruse = ia(.recordDistruse, 0); rundeTimp = ia(.rundeTimp, []); rundeDistruse = ia(.rundeDistruse, []); scop = ia(.scop, .timp); runda = ia(.runda, nil); zi = ia(.zi, 0); scorZi = ia(.scorZi, 0)
+        vopsele = ia(.vopsele, []); cozi = ia(.cozi, []); extra = ia(.extra, []).filter { k in Catalog.comun.extra.contains { $0.id == k } }; echipare.extra = echipare.extra.filter(extra.contains); cristale = max(0, ia(.cristale, 0)); vazute = ia(.vazute, []); esecuri = ia(.esecuri, 0); trofee = min(Catalog.comun.trofee.count, max(0, ia(.trofee, 0))); recordTimp = ia(.recordTimp, 0); recordDistruse = ia(.recordDistruse, 0); rundeTimp = ia(.rundeTimp, []); rundeDistruse = ia(.rundeDistruse, []); scop = ia(.scop, .timp); runda = ia(.runda, nil); zi = ia(.zi, 0); scorZi = ia(.scorZi, 0)
         partide = ia(.partide, 0); victorii = ia(.victorii, 0); distruse = ia(.distruse, 0); timpJucat = ia(.timpJucat, 0); versiune = Self.versiuneCurenta
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: Chei.self)
         try c.encode(versiune, forKey: .versiune); try c.encode(monede, forKey: .monede); try c.encode(monedeLupta, forKey: .monedeLupta); try c.encode(stele, forKey: .stele); try c.encode(scoruri, forKey: .scoruri); try c.encode(echipare, forKey: .echipare); try c.encode(comenzi, forKey: .comenzi); try c.encode(sunet, forKey: .sunet); try c.encode(muzica, forKey: .muzica); try c.encode(vibratii, forKey: .vibratii)
-        try c.encode(efecteReduse, forKey: .efecteReduse); try c.encode(coroanaStiuta, forKey: .coroanaStiuta); try c.encode(lectieFacuta, forKey: .lectieFacuta); try c.encode(nave, forKey: .nave); try c.encode(arme, forKey: .arme); try c.encode(ultimate, forKey: .ultimate); try c.encode(vopsele, forKey: .vopsele); try c.encode(cozi, forKey: .cozi); try c.encode(cristale, forKey: .cristale); try c.encode(vazute, forKey: .vazute); try c.encode(esecuri, forKey: .esecuri); try c.encode(trofee, forKey: .trofee); try c.encode(recordTimp, forKey: .recordTimp); try c.encode(recordDistruse, forKey: .recordDistruse); try c.encode(rundeTimp, forKey: .rundeTimp); try c.encode(rundeDistruse, forKey: .rundeDistruse); try c.encode(scop, forKey: .scop); try c.encodeIfPresent(runda, forKey: .runda); try c.encode(zi, forKey: .zi); try c.encode(scorZi, forKey: .scorZi); try c.encode(partide, forKey: .partide); try c.encode(victorii, forKey: .victorii); try c.encode(distruse, forKey: .distruse); try c.encode(timpJucat, forKey: .timpJucat)
+        try c.encode(efecteReduse, forKey: .efecteReduse); try c.encode(coroanaStiuta, forKey: .coroanaStiuta); try c.encode(lectieFacuta, forKey: .lectieFacuta); try c.encode(nave, forKey: .nave); try c.encode(arme, forKey: .arme); try c.encode(ultimate, forKey: .ultimate); try c.encode(vopsele, forKey: .vopsele); try c.encode(cozi, forKey: .cozi); try c.encode(extra, forKey: .extra); try c.encode(cristale, forKey: .cristale); try c.encode(vazute, forKey: .vazute); try c.encode(esecuri, forKey: .esecuri); try c.encode(trofee, forKey: .trofee); try c.encode(recordTimp, forKey: .recordTimp); try c.encode(recordDistruse, forKey: .recordDistruse); try c.encode(rundeTimp, forKey: .rundeTimp); try c.encode(rundeDistruse, forKey: .rundeDistruse); try c.encode(scop, forKey: .scop); try c.encodeIfPresent(runda, forKey: .runda); try c.encode(zi, forKey: .zi); try c.encode(scorZi, forKey: .scorZi); try c.encode(partide, forKey: .partide); try c.encode(victorii, forKey: .victorii); try c.encode(distruse, forKey: .distruse); try c.encode(timpJucat, forKey: .timpJucat)
     }
 
     public func stele(la n: Int) -> Int { n >= 1 && n <= stele.count ? stele[n - 1] : 0 }
@@ -65,6 +65,7 @@ extension Progres {
         var noi: [Trofeu] = []
         while trofee < c.trofee.count, c.trofee[trofee].gata, v >= s.prag(c.trofee[trofee]) {
             let t = c.trofee[trofee]; trofee += 1; cristale += t.cristale; noi.append(t)
+            for q in c.nave where q.trofeu == t.id { primeste(.nava(q.id)) }; for q in c.arme where q.trofeu == t.id { primeste(.arma(q.id)) }; for q in c.extra where q.trofeu == t.id { primeste(.extra(q.id)) }
             for q in c.vopsele where q.trofeu == t.id { primeste(.vopsea(q.id)) }; for q in c.cozi where q.trofeu == t.id { primeste(.coada(q.id)) }; for q in c.ultimate where q.trofeu == t.id { primeste(.ultimata(q.id)) }
         }
         return noi

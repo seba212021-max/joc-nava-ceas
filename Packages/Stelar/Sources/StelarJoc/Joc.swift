@@ -155,9 +155,9 @@ import WatchKit
     // MARK: Hangarul
     private(set) var obiectul: Obiect?
     func obiecte(_ s: Int) -> [Obiect] {
-        let c = Catalog.comun; return switch s { case 0: c.nave.map { .nava($0.id) }; case 1: c.arme.map { .arma($0.id) }; case 2: c.ultimate.filter(\.gata).map { .ultimata($0.id) }; default: c.vopsele.map { .vopsea($0.id) } + c.cozi.map { .coada($0.id) } }
+        let c = Catalog.comun; return switch s { case 0: c.nave.map { .nava($0.id) }; case 1: c.arme.map { .arma($0.id) }; case 2: c.ultimate.filter(\.gata).map { .ultimata($0.id) }; default: c.vopsele.map { .vopsea($0.id) } + c.cozi.map { .coada($0.id) } + c.extra.map { .extra($0.id) } }
     }
-    func esteEchipat(_ o: Obiect) -> Bool { let e = progres.gataDeLupta; return switch o { case .nava(let s): e.nava == s; case .arma(let s): e.arma == s; case .ultimata(let s): e.ultimata == s; case .vopsea(let s): e.vopsea == s; case .coada(let s): e.coada == s } }
+    func esteEchipat(_ o: Obiect) -> Bool { let e = progres.gataDeLupta; return switch o { case .nava(let s): e.nava == s; case .arma(let s): e.arma == s; case .ultimata(let s): e.ultimata == s; case .vopsea(let s): e.vopsea == s; case .coada(let s): e.coada == s; case .extra(let s): e.extra.contains(s) } }
     private func echipat(_ s: Int) -> Int { obiecte(s).firstIndex(where: esteEchipat) ?? 0 }
     /// Echipamentul jucătorului, cu obiectul privit pus în locul celui purtat.
     private func proba(_ o: Obiect) -> Echipare {
@@ -168,6 +168,7 @@ import WatchKit
         case .ultimata(let s): e.ultimata = s; e.ultimataTreapta = progres.ultimate[s] ?? 0
         case .vopsea(let s): e.vopsea = s
         case .coada(let s): e.coada = s
+        case .extra(let s): if !e.extra.contains(s) { e.extra.append(s) }
         }
         return e
     }
@@ -176,7 +177,7 @@ import WatchKit
     private func arataObiectul() {
         obiectul = obiecte(sectiune)[ales]; guard let o = obiectul else { return }
         if sectiune == 1 || sectiune == 2 { cerere?.cancel(); demonstratie(); return }
-        robot = nil; let e = proba(o); cere(e.nava) { [weak self] in guard let s = self, s.ecran == .hangar, s.obiectul == o else { return }; let r = s.regie(.hangar, nivel: 1, cu: e); r.aprins = s.progres.are(o); s.scena?.schimba(r) }
+        robot = nil; let e = proba(o); cere(e.nava) { [weak self] in guard let s = self, s.ecran == .hangar, s.obiectul == o else { return }; let r = s.regie(.hangar, nivel: 1, cu: e); r.aprins = s.progres.are(o); if case .extra(let x) = o { r.aratat = x }; s.scena?.schimba(r) }
     }
     func deschideObiectul() {
         guard ecran == .hangar, let o = obiectul else { return }; apasa()

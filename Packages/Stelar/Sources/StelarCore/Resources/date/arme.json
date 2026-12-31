@@ -54,5 +54,13 @@
   "descriere": "pulls enemies together",
   "pret": 120000,
   "gata": true
+ },
+ {
+  "id": "coasa",
+  "nume": "Scythe",
+  "descriere": "a blade that loops back and cuts shots",
+  "pret": 0,
+  "gata": true,
+  "trofeu": "rubin"
  }
 ]

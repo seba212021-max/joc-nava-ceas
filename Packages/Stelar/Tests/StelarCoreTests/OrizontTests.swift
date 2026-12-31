@@ -54,7 +54,7 @@ import Testing
     /// Coroana Goală schimbă regula: în ultima fază mareea nu se mai oprește, doar își schimbă direcția.
     @Test func ultimulBossTineMareeaPornita() {
         var l = Lupta(nivel: 500, seed: 3), r = Robot(.bun, seed: 3), n = 0, cu = 0, st = 0, dr = 0
-        for _ in 0..<(60 * 170) { l.nava.invulnerabil = 1; let a = r.pas(l); l.muta(a.dx); l.pas(); if var b = l.boss, b.pas == .lupta { b.faza = 2; b.viata = max(b.viata, b.viataMax * 0.2); l.boss = b; if l.boss!.orizont { n += 1; if l.maree.viu { cu += 1 }; if l.maree.trage > 0.5 { dr += 1 }; if l.maree.trage < -0.5 { st += 1 } } }; l.evenimente.removeAll(); if n > 1800 { break } }
+        for _ in 0..<(60 * 300) { l.nava.invulnerabil = 1; let a = r.pas(l); l.muta(a.dx); l.pas(); if var b = l.boss, b.pas == .lupta { b.faza = 2; b.viata = max(b.viata, b.viataMax * 0.2); l.boss = b; if l.boss!.orizont { n += 1; if l.maree.viu { cu += 1 }; if l.maree.trage > 0.5 { dr += 1 }; if l.maree.trage < -0.5 { st += 1 } } }; l.evenimente.removeAll(); if n > 1800 { break } }
         #expect(n > 1800 && Double(cu) > Double(n) * 0.85 && st > 200 && dr > 200, "\(n) \(cu) \(st) \(dr)"); l.boss!.pas = .mort; l.boss!.t = 0; for _ in 0..<150 { l.pas() }; #expect(l.maree.trage == 0)
     }
     @Test func endlessTrecePrinOrizont() {

@@ -90,7 +90,7 @@ public enum Endless {
     }
     /// Provocarea zilei: aceeași pentru toți, cu echipament împrumutat.
     public static func zilnica(_ zi: Int, _ c: Catalog = .comun) -> Runda {
-        var z = Zar(UInt64(zi) &* 2654435761 &+ 3); let u = c.ultimate.filter { $0.trofeu == nil }; var e = Echipare(nava: c.nave[z.below(c.nave.count)].id, arma: c.arme[z.below(c.arme.count)].id, ultimata: u[z.below(u.count)].id); e.damage = 5; e.atac = 5; e.viata = 5; var r = Runda(samanta: UInt64(zi), echipare: e, nivel: 1, scop: zi % 2 == 0 ? .timp : .distruse, zi: zi)
+        var z = Zar(UInt64(zi) &* 2654435761 &+ 3); let u = c.ultimate.filter { $0.trofeu == nil }, n = c.nave.filter { $0.trofeu == nil }, w = c.arme.filter { $0.trofeu == nil }; var e = Echipare(nava: n[z.below(n.count)].id, arma: w[z.below(w.count)].id, ultimata: u[z.below(u.count)].id); e.damage = 5; e.atac = 5; e.viata = 5; var r = Runda(samanta: UInt64(zi), echipare: e, nivel: 1, scop: zi % 2 == 0 ? .timp : .distruse, zi: zi)
         r.puteri[Putere.allCases[z.below(Putere.allCases.count)].rawValue] = 1; return r
     }
     /// Ziua locală, ca număr: 20261230.

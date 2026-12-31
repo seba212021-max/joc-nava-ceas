@@ -202,5 +202,41 @@
    1
   ],
   "recul": 3.4
+ },
+ {
+  "id": "fantoma",
+  "nume": "Phantom",
+  "damage": 2.95,
+  "atac": 1.45,
+  "viata": 3,
+  "particularitate": "one hit passes right through it",
+  "pret": 0,
+  "nivel": null,
+  "gata": true,
+  "culoare": [
+   0.78,
+   0.62,
+   1
+  ],
+  "recul": 2.6,
+  "trofeu": "ametist"
+ },
+ {
+  "id": "infinitul",
+  "nume": "Infinity",
+  "damage": 3.1,
+  "atac": 1.7,
+  "viata": 5,
+  "particularitate": "stronger with every kill",
+  "pret": 0,
+  "nivel": null,
+  "gata": true,
+  "culoare": [
+   0.62,
+   0.97,
+   1
+  ],
+  "recul": 3.6,
+  "trofeu": "coroana"
  }
 ]

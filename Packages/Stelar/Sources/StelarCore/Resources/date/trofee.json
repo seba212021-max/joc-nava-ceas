@@ -31,7 +31,7 @@
   "nume": "Sapphire",
   "recompensa": "“Crystallize” explosion",
   "cristale": 15,
-  "gata": false,
+  "gata": true,
   "timp": 540,
   "distruse": 950
  },
@@ -40,7 +40,7 @@
   "nume": "Ruby",
   "recompensa": "“Scythe” weapon",
   "cristale": 20,
-  "gata": false,
+  "gata": true,
   "timp": 660,
   "distruse": 1150
  },
@@ -49,7 +49,7 @@
   "nume": "Emerald",
   "recompensa": "companion drone",
   "cristale": 25,
-  "gata": false,
+  "gata": true,
   "timp": 780,
   "distruse": 1350
  },
@@ -58,7 +58,7 @@
   "nume": "Amethyst",
   "recompensa": "“Phantom” ship",
   "cristale": 30,
-  "gata": false,
+  "gata": true,
   "timp": 900,
   "distruse": 1550
  },
@@ -67,7 +67,7 @@
   "nume": "Obsidian",
   "recompensa": "“Total Eclipse” ultimate",
   "cristale": 40,
-  "gata": false,
+  "gata": true,
   "timp": 1020,
   "distruse": 1750
  },
@@ -76,16 +76,16 @@
   "nume": "Diamond",
   "recompensa": "“Aurora” paint",
   "cristale": 50,
-  "gata": false,
+  "gata": true,
   "timp": 1140,
   "distruse": 2000
  },
  {
   "id": "coroana",
   "nume": "Infinite Crown",
-  "recompensa": "“Infinity” ship",
+  "recompensa": "“Infinity” ship, new hangar",
   "cristale": 100,
-  "gata": false,
+  "gata": true,
   "timp": 1320,
   "distruse": 2400
  }

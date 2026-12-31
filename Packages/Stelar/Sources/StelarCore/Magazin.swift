@@ -10,23 +10,24 @@ public struct Detinuta: Codable, Equatable, Sendable {
 }
 /// Un obiect din Hangar.
 public enum Obiect: Hashable, Sendable {
-    case nava(String), arma(String), ultimata(String), vopsea(String), coada(String)
-    public var id: String { switch self { case .nava(let s), .arma(let s), .ultimata(let s), .vopsea(let s), .coada(let s): s } }
+    case nava(String), arma(String), ultimata(String), vopsea(String), coada(String), extra(String)
+    public var id: String { switch self { case .nava(let s), .arma(let s), .ultimata(let s), .vopsea(let s), .coada(let s), .extra(let s): s } }
 }
 /// De ce nu se poate cumpăra acum.
 public enum Piedica: Equatable, Sendable { case detinut, lipsesc(Int), cristale(Int), nivel(Int), trofeu(String), maxim, blocat }
 
 /// Magazinul: fiecare operație se face întreagă sau deloc, pe o copie a progresului. Aplicația salvează rezultatul dintr-o singură scriere.
 extension Progres {
-    public func are(_ o: Obiect) -> Bool { switch o { case .nava(let s): nave[s] != nil; case .arma(let s): arme[s] != nil; case .ultimata(let s): ultimate[s] != nil; case .vopsea(let s): s == "originala" || vopsele.contains(s); case .coada(let s): s == "originala" || cozi.contains(s) } }
+    public func are(_ o: Obiect) -> Bool { switch o { case .nava(let s): nave[s] != nil; case .arma(let s): arme[s] != nil; case .ultimata(let s): ultimate[s] != nil; case .vopsea(let s): s == "originala" || vopsele.contains(s); case .coada(let s): s == "originala" || cozi.contains(s); case .extra(let s): extra.contains(s) } }
     /// Preț, nivelul care îl deschide sau trofeul care îl aduce.
     public static func pret(_ o: Obiect, _ c: Catalog = .comun) -> (monede: Int, cristale: Int, nivel: Int?, trofeu: String?) {
         switch o {
-        case .nava(let s): let q = c.nava(s); return (q.pret, 0, q.nivel, nil)
-        case .arma(let s): return (c.arma(s).pret, 0, nil, nil)
+        case .nava(let s): let q = c.nava(s); return (q.pret, 0, q.nivel, q.trofeu)
+        case .arma(let s): let q = c.arma(s); return (q.pret, 0, nil, q.trofeu)
         case .ultimata(let s): let q = c.ultimata(s); return (q.pret, 0, q.nivel, q.trofeu)
         case .vopsea(let s): let q = c.stil(s, coada: false); return (0, q.cristale, nil, q.trofeu)
         case .coada(let s): let q = c.stil(s, coada: true); return (0, q.cristale, nil, q.trofeu)
+        case .extra(let s): return (0, 0, nil, c.extra.first { $0.id == s }?.trofeu)
         }
     }
     /// `nil`: se poate cumpăra.
@@ -46,11 +47,12 @@ extension Progres {
         case .ultimata(let s): ultimate[s] = 0
         case .vopsea(let s): vopsele.append(s)
         case .coada(let s): cozi.append(s)
+        case .extra(let s): extra.append(s); echipare.extra.append(s)   // o răsplată se vede imediat; din Hangar se poate opri
         }
     }
     @discardableResult public mutating func echipeaza(_ o: Obiect) -> Bool {
         guard are(o) else { return false }
-        switch o { case .nava(let s): echipare.nava = s; case .arma(let s): echipare.arma = s; case .ultimata(let s): echipare.ultimata = s; case .vopsea(let s): echipare.vopsea = s; case .coada(let s): echipare.coada = s }; return true
+        switch o { case .nava(let s): echipare.nava = s; case .arma(let s): echipare.arma = s; case .ultimata(let s): echipare.ultimata = s; case .vopsea(let s): echipare.vopsea = s; case .coada(let s): echipare.coada = s; case .extra(let s): if let i = echipare.extra.firstIndex(of: s) { echipare.extra.remove(at: i) } else { echipare.extra.append(s) } }; return true
     }
 
     // MARK: îmbunătățiri

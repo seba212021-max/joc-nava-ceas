@@ -103,7 +103,7 @@ extension Lupta {
             if b.soare, !b.valDat, !caldura.viu { b.valDat = true; b.pauza = Caldura.anunt + Caldura.arde + 0.5; pornesteCaldura(1, aluneca: 24); return }; b.valDat = false
             let l = b.tip.faze[fz]; b.atac = l[b.indice % l.count]; b.indice += 1; b.tAtac = 0; b.salva = 0; b.semne = []; b.semn = 0; b.sens = nava.x > Ecran.w / 2 ? 1 : -1
             if b.atac == "soare", b.soare { b.atac = "flux" }
-            if b.orizont { if b.atac == "orizont" { b.atac = "inele" }; if !maree.viu { boss = b; pornesteMaree(mareeSens, tine: 7); b = boss! } }
+            if b.orizont { if b.atac == "orizont" { b.atac = "inele" } }
             // atacul unei piese rupte este înlocuit cu cel mai simplu
             let ale = b.tip.piese.indices.filter { b.tip.piese[$0].atac == b.atac }; if !ale.isEmpty, !ale.contains(where: { b.piese[$0] > 0 }) { b.atac = "evantai" }
             if b.atac == "ceata", nori.contains(where: { $0.viu && $0.alBossului }) { b.atac = "evantai" }

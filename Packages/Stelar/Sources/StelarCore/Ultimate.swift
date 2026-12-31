@@ -1,10 +1,10 @@
 import Foundation
 
-/// Cele 10 ultimate. Toate răspund în cadrul atingerii: 0,15 s adună energie, 0,06 s stau în vârf, apoi descarcă.
+/// Cele 10 ultimate și cele două din trofee: Ecoul (aur) și Eclipsa Totală (obsidian). Toate răspund în cadrul atingerii: 0,15 s adună energie, 0,06 s stau în vârf, apoi descarcă.
 public enum Ult: String, CaseIterable, Sendable {
-    case nova, salva, puls, timp, dublura, singularitate, meteori, lancea, fenix, supernova, ecou
+    case nova, salva, puls, timp, dublura, singularitate, meteori, lancea, fenix, supernova, ecou, totala
     /// Cât ține descărcarea, în secunde.
-    public var tine: Double { switch self { case .nova: 2; case .salva: 1; case .puls: 0.45; case .timp: 3; case .dublura: 6; case .singularitate: 1.75; case .meteori: 1.7; case .lancea: 0.55; case .fenix: 0.7; case .supernova: 0.95; case .ecou: 1.5 } }
+    public var tine: Double { switch self { case .nova: 2; case .salva: 1; case .puls: 0.45; case .timp: 3; case .dublura: 6; case .singularitate: 1.75; case .meteori: 1.7; case .lancea: 0.55; case .fenix: 0.7; case .supernova: 0.95; case .ecou: 1.5; case .totala: 4 } }
     /// Nava încetează să tragă cu arma ei cât ține descărcarea.
     var opresteTirul: Bool { self == .nova || self == .lancea }
     /// Cele lungi lasă lumea la culoarea ei: lupta continuă normal în jurul lor.
@@ -18,11 +18,13 @@ public struct Meteor: Sendable { public var viu = false, p = V2.zero, t = 0.0, t
 public struct Urma: Sendable { var tick: Int, dx: Double, g: Glont }
 
 extension Lupta {
+    /// Unde stă soarele negru al Eclipsei Totale.
+    public static let soareNegru = V2(104, 168)
     public var ultimataGata: Bool { !ultimata.activa && ultimata.incarcare >= 1 && (folosiriMax == nil || ultimata.folosiri > 0) }
     /// O treaptă scurtează reîncărcarea cu 8% (cel mult 40%).
     public var reincarcare: Double? { ult.reincarcare.map { $0 * (1 - 0.08 * Double(min(Ult.trepte, echipare.ultimataTreapta))) } }
-    /// La treapta 5 mai vine o folosire, dar niciodată peste 3.
-    public var folosiriMax: Int? { ult.folosiri.map { min(3, $0 + (echipare.ultimataTreapta >= Ult.trepte ? 1 : 0)) } }
+    /// La treapta 5 mai vine o folosire, dar niciodată peste 3. Eclipsa Totală rămâne la una singură.
+    public var folosiriMax: Int? { ult.folosiri.map { min(3, $0 + (echipare.ultimataTreapta >= Ult.trepte && echipare.ultimata != "totala" ? 1 : 0)) } }
     var putereUlt: Double { nava.damage * (1 + 0.08 * Double(min(Ult.trepte, echipare.ultimataTreapta))) * (1 + 0.4 * Double(are(.amplificare))) }
     /// Trofeul de aur: ține minte tot ce a tras nava în ultimele 3 secunde.
     mutating func tineMinte(_ g: Glont) { ecou.append(Urma(tick: tick, dx: g.p.x - nava.x, g: g)); if ecou.count > 72 { ecou.removeFirst(24) } }
@@ -85,6 +87,7 @@ extension Lupta {
             for i in gloante.indices where gloante[i].viu && abs(gloante[i].p.x - nava.x) < 34 { gloante[i].viu = false }
             if let b = boss, let at = b.raza(nava.x, 30) { ranesteBoss(putereUlt * 180, at) }; inghet = max(inghet, 4); ultimata.tinta = V2(nava.x, Ecran.navaY)
         case .fenix: arde()
+        case .totala: curataGloante(); for i in coloane.indices { coloane[i].viu = false }; inghet = max(inghet, 4); ultimata.tinta = Self.soareNegru
         case .supernova: curataGloante(); for i in coloane.indices { coloane[i].viu = false }; inghet = max(inghet, 4); ultimata.tinta = V2(nava.x, Ecran.navaY + 10)
         default: break
         }
@@ -107,6 +110,12 @@ extension Lupta {
             for i in gloante.indices where gloante[i].viu && (gloante[i].p - c).length < r1 { gloante[i].viu = false; evenimente.append(.sters(gloante[i].p)) }
             for i in inamici.indices where inamici[i].expus { let l = (inamici[i].p - c).length; if l < r1, l >= r0 { if fel == .supernova { inamici[i].scut = 0 }; raneste(i, putereUlt * (fel == .puls ? 11 : 80), inamici[i].p) } }
             if let b = boss { let l = (b.p - c).length; if l < r1, l >= r0, fel == .supernova { ranesteBoss(putereUlt * 260, b.p) } }
+        case .totala:
+            // cât ține întunericul nu mai trage nimeni; cununa soarelui negru arde pe rând tot ce este pe ecran
+            for i in gloante.indices where gloante[i].viu { gloante[i].viu = false; evenimente.append(.sters(gloante[i].p)) }; for i in coloane.indices { coloane[i].viu = false }
+            guard tick % 6 == 0 else { return }; let ultim = t > fel.tine - 0.12
+            for i in inamici.indices where inamici[i].expus { inamici[i].scut = 0; raneste(i, putereUlt * (ultim ? 60 : 4.5), inamici[i].p) }
+            if let b = boss { ranesteBoss(putereUlt * (ultim ? 80 : 7), b.p + V2(zar.range(-20, 20), zar.range(-10, 10))) }
         case .dublura:
             ultimata.racire -= dt; if ultimata.racire <= 0 { ultimata.racire = nava.pauzaFoc * (bonusuri[Bonus.rapid.rawValue] > 0 ? 0.62 : 1); let k = ultimata.numar % 2 == 0 ? -1.0 : 1.0; ultimata.numar += 1
                 // copia ochește singură, puțin în lateral

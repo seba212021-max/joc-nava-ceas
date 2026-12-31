@@ -36,6 +36,8 @@ extension Lupta {
     mutating func pornesteMaree(_ sens: Double, tine: Double) { guard !maree.viu else { return }; maree = Maree(viu: true, t: 0, sens: sens, tine: tine); mareeSens = -sens; evenimente.append(.maree(sens, false)) }
     mutating func pasMaree(_ dt: Double) {
         if !maree.viu {
+            // după ce Coroana Goală a deschis orizontul, o maree începe de cum se termină cealaltă, anunțată la fel
+            if let b = boss, b.orizont, b.pas == .lupta { pornesteMaree(mareeSens, tine: 7); return }
             guard faza == .lupta, boss == nil, let p = nivel.maree, valUrmator > 0, valUrmator < nivel.valuri.count || viiInVal > 3 else { return }
             mareeDe += dt; if mareeDe > p { mareeDe = 0; pornesteMaree(mareeSens, tine: nivel.nr % 25 < 13 ? 4.2 : 5.4) }; return
         }

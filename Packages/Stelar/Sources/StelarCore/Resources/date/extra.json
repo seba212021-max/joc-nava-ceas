@@ -1,0 +1,38 @@
+[
+ {
+  "id": "cristalizare",
+  "nume": "Crystallize",
+  "cristale": 0,
+  "trofeu": "safir",
+  "culoare": [
+   0.45,
+   0.75,
+   1
+  ],
+  "fel": 0
+ },
+ {
+  "id": "companie",
+  "nume": "Pip",
+  "cristale": 0,
+  "trofeu": "smarald",
+  "culoare": [
+   0.45,
+   1,
+   0.75
+  ],
+  "fel": 1
+ },
+ {
+  "id": "tema",
+  "nume": "Event Horizon",
+  "cristale": 0,
+  "trofeu": "coroana",
+  "culoare": [
+   1,
+   0.82,
+   0.45
+  ],
+  "fel": 2
+ }
+]

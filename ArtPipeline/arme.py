@@ -71,8 +71,9 @@ def meteor(out):
 
 def holo(out, sursa):
     # navele de lumină, `<sursa>/<nava>/corp_<mijloc>_0.npz`: conturul și liniile navei adevărate, fără metal
-    N = "scanteia viespea berbecul prisma umbra roiul forja bastionul fulgerul cometa eclipsa coroana".split()
+    N = "scanteia viespea berbecul prisma umbra roiul forja bastionul fulgerul cometa eclipsa coroana fantoma infinitul".split()
     for k, n in enumerate(N):
+        if not os.path.exists(f"{sursa}/{n}/corp_{10 if k == 0 else 7}_0.npz"): continue   # nava nu este randată acum: rămâne holograma veche
         c = np.load(f"{sursa}/{n}/corp_{10 if k == 0 else 7}_0.npz")["c"].astype(float) / 255; a = c[..., 3]; l = c[..., :3].mean(-1) * a; ed = np.clip(a - gaussian_filter(a, 1.4), 0, 1) * 2.4 + np.hypot(*np.gradient(gaussian_filter(l, .7))) * 2.2; H = a.shape[0]; lin_ = .75 + .25 * np.sin(np.arange(H) * np.pi / 2)[:, None]
         save(out, f"holo.{k}", col(np.clip((ed + l * .55 + a * .10) * lin_, 0, 1), "#ffffff"))
 
