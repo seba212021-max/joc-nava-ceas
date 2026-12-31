@@ -242,7 +242,7 @@ import WatchKit
         guard let q = r.lupta.runda else { return }; if anunt != nil { anuntDe -= d; if anuntDe <= 0 { withAnimation(Stil.trecere) { anunt = nil } } }
         if q.zi == nil, let t = r.tintaScor, r.lupta.masurat >= t.la {
             // premiul este scris pe disc înainte de a fi arătat
-            let noi = progres.trofee(la: r.lupta.masurat, q.scop); castigate += noi; salveaza(); potrivesteTinta(r); if let k = noi.last { r.sarbatoreste(progres.trofee - 1); semnale(r); spune(k.nume + " trophy!", 1.6) }
+            let noi = progres.trofee(la: r.lupta.masurat, q.scop); castigate += noi; salveaza(); potrivesteTinta(r); if let k = noi.last { r.sarbatoreste(progres.trofee - 1); semnale(r); spune(k.nume + " trophy!", demo == "premiu" ? 20 : 1.6) }
         }
         for e in r.stiri { switch e {
         case .valEndless(let n): progres.runda = r.lupta.runda; salveaza(); spune(n % 5 == 0 ? "Boss wave" : "Wave \(n)", 1.1)
@@ -416,14 +416,17 @@ import WatchKit
         case "clasament": mergi(.acasa); mergi(.trofee); mergi(.clasament)
         case "endless": mergi(.acasa); mergi(.trofee); pornesteRunda(noua: true)
         case "alegere": mergi(.acasa); mergi(.trofee); var q = Runda(samanta: 8, echipare: progres.gataDeLupta, nivel: 6); q.val = 4; q.alege = true; q.timp = 96; q.distruse = 140; progres.runda = q; pornesteRunda()
+        // „premiu”: trofeul de bronz vine după câteva secunde; „recitit”: pornește cu ce a rămas scris pe disc de scena dinainte
+        case "premiu": mergi(.acasa); mergi(.trofee); var q = Runda(samanta: 8, echipare: progres.gataDeLupta, nivel: 6); q.timp = Double(trofee[0].timp) - 3; progres.runda = q; pornesteRunda()
+        case "recitit": progres = depozit.incarca(); mergi(.acasa); mergi(.trofee)
         case "sfarsit": mergi(.acasa); mergi(.trofee); sfarsit = Final(valoare: 214, val: 12, monede: 380, scop: .timp, trofee: [trofee[0]]); record = true; mergi(.incheiere)
         case "ajutor": nivel = 4; progres.esecuri = 3; rezultat = Rezultat(monede: 38, scor: 1620, timp: 31, distruse: 22); mergi(.rezultat)
         case "setari": mergi(.acasa); mergi(.setari)
         case "realizari": progres.distruse = 640; progres.neatinse = 1; progres.serieMax = 71; progres.zileJucate = 3; progres.realizeaza(); mergi(.acasa); mergi(.realizari)
         case "medalie": mergi(.acasa); nivel = 3; rezultat = Rezultat(victorie: true, stele: 3, monede: 164, scor: 2980, timp: 39, faraLovitura: true, distruse: 28, serie: 28); progres.adauga(rezultat, nivel: 3); premiaza(); mergi(.rezultat)
-        case "final": mergi(.acasa); nivel = niveluri; let q = Scenariu("sef:\(niveluri):nova:bun:1:faza3/scanteia/4", arta!.tabel)
+        case "final": let a = arta!; Task { try? await a.incarcaLume(4); mergi(.acasa); nivel = niveluri; let q = Scenariu("sef:\(niveluri):nova:bun:1:faza3/scanteia/4", arta!.tabel)
             for k in 0..<7200 where !q.r.plecat { q.r.proba { $0.nava.invulnerabil = 1; if let b = $0.boss, b.pas == .lupta { $0.boss?.viata = min(b.viata, b.viataMax * 0.02) } }; q.cadru(k) }; q.r.semnale.removeAll(keepingCapacity: true); scena?.regie = q.r
-            progres.stele = (0..<niveluri).map { $0 % 4 == 0 ? 2 : 3 }; rezultat = Rezultat(victorie: true, stele: 3, monede: 8240, scor: 91_350, timp: 74, faraLovitura: true, distruse: 12, serie: 12); progres.realizeaza(); mergi(.rezultat)
+            progres.stele = (0..<niveluri).map { $0 % 4 == 0 ? 2 : 3 }; rezultat = Rezultat(victorie: true, stele: 3, monede: 8240, scor: 91_350, timp: 74, faraLovitura: true, distruse: 12, serie: 12); progres.realizeaza(); mergi(.rezultat) }
         case "diagnostic": mergi(.acasa); mergi(.diagnostic)
         case "coroana": masoaraCoroana()
         case "proba": incepeProba(20)
@@ -441,7 +444,7 @@ import WatchKit
     }
     /// Un jucător de probă, cu destul progres ca fiecare ecran să aibă ce arăta.
     private func pregatesteDemo(_ d: String) {
-        guard !["acasa", "niveluri", "lupta", "pauza", "victorie", "infrangere", "auto", "coroana", "proba", "final", "medalie"].contains(d), !d.hasPrefix("cadru:") else { return }
+        guard !["acasa", "niveluri", "lupta", "pauza", "victorie", "infrangere", "auto", "coroana", "proba", "final", "medalie", "recitit"].contains(d), !d.hasPrefix("cadru:") else { return }
         progres.stele = [3, 2, 3, 3, 2]; progres.monede = 5200; progres.cristale = 12; progres.trofee = d == "trofee" ? 1 : 0; progres.recordTimp = 168; progres.recordDistruse = 214; progres.nave["scanteia"] = Detinuta(trepte: [6, 4, 2, 1]); if d == "trofee" { progres.cozi = ["jar"] }
         for (v, w) in [(168, 9), (131, 7), (96, 6), (74, 5)] { progres.rundeTimp.append(RundaGata(v, val: w, zi: 20261230 - w, nava: "scanteia")) }
     }

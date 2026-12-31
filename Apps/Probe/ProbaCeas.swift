@@ -59,6 +59,11 @@ import XCTest
         punct(24, 22).tap(); astept("pauza"); poza("endless pauza"); apasa("Save & quit"); astept("acasa"); a.terminate()
         start("alegere"); astept("alegere"); sleep(1); poza("endless alegere"); a.buttons["putere 0"].tap(); astept("lupta"); sleep(3); poza("endless 2")
     }
+    /// Aplicația este închisă în clipa în care apare trofeul: la redeschidere, trofeul și premiul lui sunt acolo.
+    func testTrofeulRamane() {
+        start("premiu"); let t = a.staticTexts["Bronze trophy!"]; XCTAssertTrue(t.waitForExistence(timeout: 60)); a.terminate()
+        start("recitit"); astept("trofee"); sleep(1); poza("trofeu pastrat"); XCTAssertEqual(a.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Silver'")).count > 1, true, "trofeul de bronz nu a fost păstrat")
+    }
     func testLupta() {
         start("acasa"); astept("acasa"); laCartea("Levels"); deschide("Levels", "niveluri"); apasa("Level 2"); let b = a.buttons["joaca"]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); astept("lupta"); usleep(300_000); poza("lupta intrare"); sleep(6)
         punct(120, 110).tap(); usleep(150_000); poza("lupta ultimata"); astept("lupta"); punct(24, 22).tap(); astept("pauza"); poza("lupta pauza"); apasa("Resume"); astept("revenire", 3); poza("lupta revenire"); astept("lupta", 5)

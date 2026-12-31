@@ -50,7 +50,7 @@ extension Regie {
     func incoronare(_ kx: Double, _ ky: Double) {
         guard eUltimul, lupta.faza == .victorie, plecare > 0.3 else { return }
         // pe ecranul de rezultat rămâne în urmă, stinsă, ca să se poată citi
-        let u = plecare - 0.3, stins = 1 - 0.76 * Curba.lin((plecare - 1.5) / 0.6), a = Float(stins), c = V2(104 + kx * 0.6, 100 + ky * 0.6 + 2.5 * sin(ceas * 1.4)), tura = ceas * 0.55, creste = Curba.iesire((u - 0.15) / 0.75), varfuri = 7, pe = 8, n = varfuri * pe
+        let u = plecare - 0.3, stins = 1 - 0.5 * Curba.lin((plecare - 1.5) / 0.6), a = Float(stins), c = V2(104 + kx * 0.6, 100 + ky * 0.6 + 2.5 * sin(ceas * 1.4)), tura = ceas * 0.55, creste = Curba.iesire((u - 0.15) / 0.75), varfuri = 7, pe = 8, n = varfuri * pe
         // un punct de pe coroană: `h` = înălțimea (0 jos, 1 pe marginea de sus), văzut puțin de sus
         func loc(_ i: Int, _ h: Double) -> (V2, Double) {
             let g = Double(i) / Double(n) * 2 * .pi, t = abs((Double(i) / Double(pe)).truncatingRemainder(dividingBy: 1) * 2 - 1), sus = 20 + 40 * pow(t, 1.7), r = 37 + 0.20 * sus * h, w = g + tura; return (V2(c.x + r * sin(w), c.y - 26 + sus * h * creste - 0.30 * r * cos(w)), cos(w))
