@@ -1,121 +1,400 @@
-Command line invocation:
-    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -xctestrun build/sim/Build/Products/ProbaCeas_watchsimulator26.5-arm64-x86_64.xctestrun -destination "platform=watchOS Simulator,id=9F26BEB6-909B-41B5-8C66-D71A6F640A03" -resultBundlePath build/proba.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 300 test-without-building
-
-2026-12-31 00:37:33.691 xcodebuild[2920:15567] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
-Writing result bundle at path:
-	/Users/runner/work/joc-nava-ceas/joc-nava-ceas/build/proba.xcresult
-
-2026-12-31 00:37:33.747 xcodebuild[2920:15567] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
-2026-12-31 00:37:38.009 xcodebuild[2920:15567] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
-2026-12-31 00:37:55.010298+0000 ProbaCeas-Runner[4781:20954] [SceneConfiguration] Info.plist contained no UIScene configuration dictionary (looking for configuration named "Default Configuration")
-2026-12-31 00:37:55.377865+0000 ProbaCeas-Runner[4781:20954] [Default] Running tests...
-Test Suite 'All tests' started at 2026-12-31 00:38:03.824.
-Test Suite 'ProbaCeas.xctest' started at 2026-12-31 00:38:03.826.
-Test Suite 'ProbaCeas' started at 2026-12-31 00:38:03.826.
-Test Case '-[ProbaCeas.ProbaCeas testCoroana]' started.
-    t =     0.01s Start Test at 2026-12-31 00:38:03.832
-    t =     0.59s Set Up
-    t =     0.59s Open ro.coroanastelara.joc.watchkitapp
-    t =     0.59s     Launch ro.coroanastelara.joc.watchkitapp
-    t =     0.59s         Waiting for system app quiescence
-2026-12-31 00:38:05.880 xcodebuild[2920:15567] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
-2026-12-31 00:38:05.880 xcodebuild[2920:15567] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     4.79s         Setting up automation session
-    t =     7.51s         Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =     9.11s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
-    t =     9.12s Waiting 60.0s for "scena" Any to exist
-    t =    10.14s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
-    t =    10.14s         Checking existence of `"scena" Any`
-    t =    10.41s         Capturing element debug description
-    t =    11.12s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
-    t =    11.13s         Checking existence of `"scena" Any`
-    t =    19.90s Find the "scena" Any
-    t =    20.92s Find the "scena" Any
-    t =    21.05s Waiting 10.0s for "unitati" StaticText to exist
-    t =    22.09s     Checking `Expect predicate `existsNoRetry == 1` for object "unitati" StaticText`
-    t =    22.10s         Checking existence of `"unitati" StaticText`
-    t =    22.46s Find the "unitati" StaticText
-    t =    22.77s Scrolling digital crown with rotation 0.25 and velocity 0.5
-    t =    29.61s Find the "unitati" StaticText
-    t =    29.99s Find the "unitati" StaticText
-    t =    30.33s Scrolling digital crown with rotation 0.25 and velocity 0.5
-    t =    37.19s Find the "unitati" StaticText
-    t =    38.50s Find the "unitati" StaticText
-    t =    39.18s Scrolling digital crown with rotation 0.5 and velocity 1
-    t =    45.89s Find the "unitati" StaticText
-    t =    46.17s Find the "unitati" StaticText
-    t =    46.46s Scrolling digital crown with rotation 1 and velocity 1
-    t =    53.69s Find the "unitati" StaticText
-    t =    54.09s Find the "unitati" StaticText
-    t =    54.37s Scrolling digital crown with rotation -1 and velocity 1
-    t =    61.58s Find the "unitati" StaticText
-    t =    61.93s Find the "unitati" StaticText
-    t =    62.35s Scrolling digital crown with rotation 1 and velocity 3
-    t =    68.87s Find the "unitati" StaticText
-    t =    70.04s Find the "unitati" StaticText
-    t =    70.65s Scrolling digital crown with rotation -0.5 and velocity 0.5
-    t =    77.87s Find the "unitati" StaticText
-    t =    78.21s Get all elements bound by index for: Descendants matching type StaticText
-    t =    78.61s Find the StaticText (Element at index 0)
-    t =    78.94s Find the StaticText (Element at index 1)
-    t =    79.27s Find the StaticText (Element at index 2)
-    t =    79.68s Added attachment named 'coroana'
-    t =    79.68s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
-    t =    80.11s Added attachment named 'coroana'
-    t =    80.15s Find the "unitati" StaticText
-    t =    80.61s Tear Down
-Test Case '-[ProbaCeas.ProbaCeas testCoroana]' passed (81.614 seconds).
-Test Case '-[ProbaCeas.ProbaCeas testCumparare]' started.
-    t =     0.00s Start Test at 2026-12-31 00:39:25.449
+    t =    36.33s     Synthesize event
+    t =    36.34s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    36.84s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    37.16s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    37.68s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    38.76s Find the "scena" Any
+    t =    38.84s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    39.10s Added attachment named 'endless pauza'
+    t =    39.11s Waiting 12.0s for "Save & quit" Button to exist
+    t =    40.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save & quit" Button`
+    t =    40.13s         Checking existence of `"Save & quit" Button`
+    t =    40.19s Tap "Save & quit" Button
+    t =    40.19s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    40.20s     Find the "Save & quit" Button
+    t =    40.26s     Check for interrupting elements affecting "Save & quit" Button
+    t =    40.62s     Synthesize event
+    t =    41.01s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    42.09s Find the "scena" Any
+    t =    42.20s Terminate ro.coroanastelara.joc.watchkitapp:12520
+    t =    43.21s Open ro.coroanastelara.joc.watchkitapp
+    t =    43.21s     Launch ro.coroanastelara.joc.watchkitapp
+2026-12-31 00:56:12.692 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 00:56:12.693 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    43.64s         Setting up automation session
+    t =    47.79s         Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    49.66s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
+    t =    49.66s Waiting 60.0s for "scena" Any to exist
+    t =    50.69s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =    50.69s         Checking existence of `"scena" Any`
+    t =    52.40s Find the "scena" Any
+    t =    53.52s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    53.81s Added attachment named 'endless alegere'
+    t =    53.81s Tap "putere 0" Button
+    t =    53.81s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    53.82s     Find the "putere 0" Button
+    t =    54.11s     Check for interrupting elements affecting "putere 0" Button
+    t =    54.47s     Synthesize event
+    t =    54.92s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    55.97s Find the "scena" Any
+    t =    59.05s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    59.31s Added attachment named 'endless 2'
+    t =    59.32s Tear Down
+Test Case '-[ProbaCeas.ProbaCeas testEndless]' passed (59.659 seconds).
+Test Case '-[ProbaCeas.ProbaCeas testLupta]' started.
+    t =     0.00s Start Test at 2026-12-31 00:56:29.142
     t =     0.03s Set Up
     t =     0.04s Open ro.coroanastelara.joc.watchkitapp
-    t =     0.04s     Launch ro.coroanastelara.joc.watchkitapp
-    t =     0.04s         Terminate ro.coroanastelara.joc.watchkitapp:5235
-2026-12-31 00:39:28.513 xcodebuild[2920:15567] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
-2026-12-31 00:39:28.513 xcodebuild[2920:15567] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     3.52s         Setting up automation session
-    t =     7.36s         Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =     9.16s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
-    t =     9.16s Waiting 60.0s for "scena" Any to exist
-    t =    10.18s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
-    t =    10.18s         Checking existence of `"scena" Any`
-    t =    10.51s         Capturing element debug description
-    t =    11.18s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
-    t =    11.18s         Checking existence of `"scena" Any`
-    t =    13.08s Find the "scena" Any
-    t =    14.22s Find the "obiect" Button
-    t =    14.74s Find the "obiect" Button
-    t =    15.16s Scrolling digital crown with rotation 0.17 and velocity 0.6
-    t =    21.63s Find the "obiect" Button
-    t =    21.95s Find the "obiect" Button
-    t =    22.28s Scrolling digital crown with rotation 0.17 and velocity 0.6
-    t =    28.75s Find the "obiect" Button
-    t =    29.03s Find the "obiect" Button
-    t =    29.45s Find the "obiect" Button
-    t =    29.74s Find the "obiect" Button
-    t =    30.19s Find the "obiect" Button
-    t =    30.55s Find the "obiect" Button
-    t =    30.90s Find the "obiect" Button
-    t =    31.22s Find the "obiect" Button
-    t =    32.64s Find the "obiect" Button
-    t =    32.94s Tap "obiect" Button
-    t =    32.94s     Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =    32.95s     Find the "obiect" Button
-    t =    33.50s     Check for interrupting elements affecting "obiect" Button
-    t =    33.91s     Synthesize event
-    t =    34.38s     Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =    35.55s Find the "scena" Any
-    t =    36.67s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
-    t =    37.03s Added attachment named 'obiect'
-    t =    37.04s Waiting 12.0s for "Buy" Button to exist
-    t =    38.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Buy" Button`
-    t =    38.07s         Checking existence of `"Buy" Button`
-    t =    38.18s Tap "Buy" Button
-    t =    38.18s     Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =    38.19s     Find the "Buy" Button
-    t =    38.32s     Check for interrupting elements affecting "Buy" Button
-    t =    38.65s     Synthesize event
-    t =    39.03s     Wait for ro.coroanastelara.joc.watchkitapp to idle
-    t =    39.47s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
-    t =    39.79s Added attachment named 'obiect confirmare'
-    t =    39.79s Waiting 12.0s for "Buy" Button to exist
+    t =     0.05s     Launch ro.coroanastelara.joc.watchkitapp
+    t =     0.05s         Terminate ro.coroanastelara.joc.watchkitapp:13567
+2026-12-31 00:56:31.197 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 00:56:31.197 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.54s         Setting up automation session
+    t =     6.02s         Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =     7.82s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
+    t =     7.82s Waiting 60.0s for "scena" Any to exist
+    t =     8.86s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =     8.86s         Checking existence of `"scena" Any`
+    t =    11.25s         Capturing element debug description
+    t =    11.84s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =    11.84s         Checking existence of `"scena" Any`
+    t =    12.16s         Capturing element debug description
+    t =    12.85s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =    12.85s         Checking existence of `"scena" Any`
+    t =    14.53s Find the "scena" Any
+    t =    14.64s Checking existence of `"Levels" Button`
+    t =    14.87s Find the "Levels" Button
+    t =    15.09s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    15.33s Scrolling digital crown with rotation 0.16 and velocity 0.6
+    t =    21.19s Checking existence of `"Levels" Button`
+    t =    21.38s Find the "Levels" Button
+    t =    21.72s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    21.93s Scrolling digital crown with rotation 0.16 and velocity 0.6
+    t =    27.79s Checking existence of `"Levels" Button`
+    t =    27.90s Find the "Levels" Button
+    t =    28.26s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    28.54s Scrolling digital crown with rotation 0.16 and velocity 0.6
+    t =    34.41s Checking existence of `"Levels" Button`
+    t =    34.51s Find the "Levels" Button
+    t =    34.85s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    35.05s Checking existence of `"Levels" Button`
+    t =    35.20s Find the "Levels" Button
+    t =    35.31s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    35.60s Checking existence of `"Levels" Button`
+    t =    35.84s Find the "Levels" Button
+    t =    36.10s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    36.29s Waiting 12.0s for "Levels" Button to exist
+    t =    37.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Levels" Button`
+    t =    37.29s         Checking existence of `"Levels" Button`
+    t =    37.41s Tap "Levels" Button
+    t =    37.41s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    37.43s     Find the "Levels" Button
+    t =    37.62s     Check for interrupting elements affecting "Levels" Button
+    t =    37.91s     Synthesize event
+    t =    38.32s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    38.96s Find the "scena" Any
+    t =    40.76s Find the "scena" Any
+    t =    40.96s Waiting 12.0s for "Level 2" Button to exist
+    t =    41.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Level 2" Button`
+    t =    41.98s         Checking existence of `"Level 2" Button`
+    t =    42.05s Tap "Level 2" Button
+    t =    42.05s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    42.07s     Find the "Level 2" Button
+    t =    42.16s     Check for interrupting elements affecting "Level 2" Button
+    t =    42.48s     Synthesize event
+    t =    43.05s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    43.13s Waiting 5.0s for "joaca" Button to exist
+    t =    44.15s     Checking `Expect predicate `existsNoRetry == 1` for object "joaca" Button`
+    t =    44.15s         Checking existence of `"joaca" Button`
+    t =    44.62s Tap "joaca" Button
+    t =    44.63s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    44.66s     Find the "joaca" Button
+    t =    45.78s     Check for interrupting elements affecting "joaca" Button
+    t =    46.17s     Synthesize event
+    t =    46.57s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    47.68s Find the "scena" Any
+    t =    48.08s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    48.33s Added attachment named 'lupta intrare'
+    t =    54.34s Tap Target Application 'ro.coroanastelara.joc.watchkitapp'[0.00, 0.00] -> (120.0, 110.0)
+    t =    54.34s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    54.36s     Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    54.54s     Check for interrupting elements affecting "Stellar Crown" Application
+    t =    54.87s     Synthesize event
+    t =    54.89s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    55.07s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    55.35s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    55.87s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    56.04s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    56.34s Added attachment named 'lupta ultimata'
+    t =    57.39s Find the "scena" Any
+    t =    57.46s Tap Target Application 'ro.coroanastelara.joc.watchkitapp'[0.00, 0.00] -> (24.0, 22.0)
+    t =    57.46s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    57.48s     Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    57.66s     Check for interrupting elements affecting "Stellar Crown" Application
+    t =    58.04s     Synthesize event
+    t =    58.05s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    58.22s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    58.49s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    58.99s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    60.02s Find the "scena" Any
+    t =    60.13s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    60.36s Added attachment named 'lupta pauza'
+    t =    60.37s Waiting 12.0s for "Resume" Button to exist
+    t =    61.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Resume" Button`
+    t =    61.42s         Checking existence of `"Resume" Button`
+    t =    61.50s Tap "Resume" Button
+    t =    61.50s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    61.52s     Find the "Resume" Button
+    t =    61.57s     Check for interrupting elements affecting "Resume" Button
+    t =    61.86s     Synthesize event
+    t =    62.23s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    63.29s Find the "scena" Any
+    t =    63.43s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    63.76s Added attachment named 'lupta revenire'
+    t =    64.81s Find the "scena" Any
+    t =    64.90s Tap Target Application 'ro.coroanastelara.joc.watchkitapp'[0.00, 0.00] -> (24.0, 22.0)
+    t =    64.92s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    65.07s     Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    65.29s     Check for interrupting elements affecting "Stellar Crown" Application
+    t =    65.75s     Synthesize event
+    t =    65.77s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    66.03s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    66.30s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    66.95s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    68.04s Find the "scena" Any
+    t =    68.12s Waiting 12.0s for "Restart" Button to exist
+    t =    69.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Restart" Button`
+    t =    69.14s         Checking existence of `"Restart" Button`
+    t =    69.20s Tap "Restart" Button
+    t =    69.20s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    69.22s     Find the "Restart" Button
+    t =    69.27s     Check for interrupting elements affecting "Restart" Button
+    t =    69.72s     Synthesize event
+    t =    70.22s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    71.28s Find the "scena" Any
+    t =    73.39s Tap Target Application 'ro.coroanastelara.joc.watchkitapp'[0.00, 0.00] -> (24.0, 22.0)
+    t =    73.39s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    73.40s     Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    73.58s     Check for interrupting elements affecting "Stellar Crown" Application
+    t =    73.86s     Synthesize event
+    t =    73.86s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    74.05s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    74.30s         Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    74.87s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    75.90s Find the "scena" Any
+    t =    75.99s Waiting 12.0s for "Quit" Button to exist
+    t =    77.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Quit" Button`
+    t =    77.02s         Checking existence of `"Quit" Button`
+    t =    77.08s Tap "Quit" Button
+    t =    77.08s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    77.09s     Find the "Quit" Button
+    t =    77.19s     Check for interrupting elements affecting "Quit" Button
+    t =    77.46s     Synthesize event
+    t =    77.88s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    78.93s Find the "scena" Any
+    t =    80.03s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    80.29s Added attachment named 'lupta iesire'
+    t =    80.29s Pressing Home button
+    t =    82.77s Open ro.coroanastelara.joc.watchkitapp
+    t =    82.78s     Activate ro.coroanastelara.joc.watchkitapp
+    t =    82.82s         Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    83.98s Find the "scena" Any
+    t =    84.11s Tear Down
+Test Case '-[ProbaCeas.ProbaCeas testLupta]' passed (85.002 seconds).
+Test Case '-[ProbaCeas.ProbaCeas testMeniuri]' started.
+    t =     0.00s Start Test at 2026-12-31 00:57:54.146
+    t =     0.04s Set Up
+    t =     0.05s Open ro.coroanastelara.joc.watchkitapp
+    t =     0.05s     Launch ro.coroanastelara.joc.watchkitapp
+    t =     0.05s         Terminate ro.coroanastelara.joc.watchkitapp:14083
+2026-12-31 00:57:55.209 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 00:57:55.209 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.50s         Setting up automation session
+    t =     5.00s         Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =     6.97s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
+    t =     6.98s Waiting 60.0s for "scena" Any to exist
+    t =     7.98s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =     7.99s         Checking existence of `"scena" Any`
+    t =     8.54s         Capturing element debug description
+    t =     9.02s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =     9.02s         Checking existence of `"scena" Any`
+    t =    10.13s Find the "scena" Any
+    t =    10.30s Checking existence of `"Hangar" Button`
+    t =    10.46s Find the "Hangar" Button
+    t =    10.64s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    10.91s Scrolling digital crown with rotation 0.16 and velocity 0.6
+    t =    16.90s Checking existence of `"Hangar" Button`
+    t =    17.50s Find the "Hangar" Button
+    t =    17.74s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    17.95s Scrolling digital crown with rotation 0.16 and velocity 0.6
+    t =    23.80s Checking existence of `"Hangar" Button`
+    t =    23.88s Find the "Hangar" Button
+    t =    23.99s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    24.17s Checking existence of `"Hangar" Button`
+    t =    24.25s Find the "Hangar" Button
+    t =    24.47s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    24.66s Checking existence of `"Hangar" Button`
+    t =    24.73s Find the "Hangar" Button
+    t =    24.85s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    25.05s Checking existence of `"Hangar" Button`
+    t =    25.13s Find the "Hangar" Button
+    t =    25.28s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    25.64s Waiting 12.0s for "Hangar" Button to exist
+    t =    26.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Hangar" Button`
+    t =    26.69s         Checking existence of `"Hangar" Button`
+    t =    26.77s Tap "Hangar" Button
+    t =    26.77s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    26.79s     Find the "Hangar" Button
+    t =    26.89s     Check for interrupting elements affecting "Hangar" Button
+    t =    27.21s     Synthesize event
+    t =    27.59s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    28.13s Find the "scena" Any
+    t =    29.23s Find the "scena" Any
+    t =    29.31s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    29.58s Added attachment named 'meniu Hangar'
+    t =    30.58s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    30.81s Added attachment named 'hangar 1'
+    t =    30.81s Scrolling digital crown with rotation 0.2 and velocity 0.6
+    t =    38.32s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    38.56s Added attachment named 'hangar 2'
+    t =    38.56s Waiting 12.0s for "Weapons" Button to exist
+    t =    39.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Weapons" Button`
+    t =    39.57s         Checking existence of `"Weapons" Button`
+    t =    39.66s Tap "Weapons" Button
+    t =    39.66s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    39.67s     Find the "Weapons" Button
+    t =    39.77s     Check for interrupting elements affecting "scope" Button
+    t =    40.16s     Synthesize event
+    t =    40.55s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    42.58s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    42.88s Added attachment named 'hangar Weapons'
+    t =    42.89s Waiting 12.0s for "Ultimates" Button to exist
+    t =    43.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Ultimates" Button`
+    t =    43.92s         Checking existence of `"Ultimates" Button`
+    t =    44.03s Tap "Ultimates" Button
+    t =    44.03s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    44.04s     Find the "Ultimates" Button
+    t =    44.11s     Check for interrupting elements affecting "sparkles" Button
+    t =    44.50s     Synthesize event
+    t =    44.90s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    46.96s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    47.70s Added attachment named 'hangar Ultimates'
+    t =    47.88s Waiting 12.0s for "Looks" Button to exist
+    t =    49.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Looks" Button`
+    t =    49.04s         Checking existence of `"Looks" Button`
+    t =    49.16s Tap "Looks" Button
+    t =    49.16s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    49.17s     Find the "Looks" Button
+    t =    49.37s     Check for interrupting elements affecting "paintpalette.fill" Button
+    t =    49.77s     Synthesize event
+    t =    50.15s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    52.18s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    52.48s Added attachment named 'hangar Looks'
+    t =    52.49s Waiting 12.0s for "Back" Button to exist
+    t =    53.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Back" Button`
+    t =    53.54s         Checking existence of `"Back" Button`
+    t =    53.63s Tap "Back" Button
+    t =    53.64s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    53.65s     Find the "Back" Button
+    t =    53.75s     Check for interrupting elements affecting "chevron.left" Button
+    t =    55.53s     Synthesize event
+    t =    61.24s     Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =    62.28s Find the "scena" Any
+    t =    63.35s Find the "scena" Any
+    t =    64.29s Find the "scena" Any
+    t =    65.31s Find the "scena" Any
+    t =    66.30s Find the "scena" Any
+    t =    67.30s Find the "scena" Any
+    t =    68.32s Find the "scena" Any
+    t =    69.28s Find the "scena" Any
+    t =    70.30s Find the "scena" Any
+    t =    71.32s Find the "scena" Any
+    t =    72.33s Find the "scena" Any
+    t =    73.30s Find the "scena" Any
+    t =    73.41s Find the "scena" Any
+    t =    73.51s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    73.75s Added attachment named 'la cădere eastestMeniuri'
+    t =    73.75s Requesting snapshot of accessibility hierarchy for app with pid 16500
+    t =    80.47s Requesting snapshot of accessibility hierarchy for app with pid 16500
+    t =    81.01s Added attachment named 'arbore la cădere'
+/Users/runner/work/joc-nava-ceas/joc-nava-ceas/Apps/Probe/ProbaCeas.swift:39: error: -[ProbaCeas.ProbaCeas testMeniuri] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - Aștept „acasa”, este „hangar”
+    t =    82.74s Tear Down
+Test Case '-[ProbaCeas.ProbaCeas testMeniuri]' failed (84.619 seconds).
+2026-12-31 00:59:18.765424+0000 ProbaCeas-Runner[7919:29491] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-31 00:59:18.770198+0000 ProbaCeas-Runner[7919:48412] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-31 00:59:23.551572+0000 ProbaCeas-Runner[18781:57473] [Default] Running tests...
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-31 00:59:25.004.
+Test Suite 'ProbaCeas.xctest' started at 2026-12-31 00:59:25.007.
+Test Suite 'ProbaCeas' started at 2026-12-31 00:59:25.010.
+Test Case '-[ProbaCeas.ProbaCeas testPrimaPornire]' started.
+    t =     0.01s Start Test at 2026-12-31 00:59:25.022
+    t =     0.18s Set Up
+    t =     0.20s Open ro.coroanastelara.joc.watchkitapp
+    t =     0.21s     Launch ro.coroanastelara.joc.watchkitapp
+    t =     0.21s         Waiting for system app quiescence
+2026-12-31 00:59:25.326 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-31 00:59:25.327 xcodebuild[4594:21080] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.75s         Setting up automation session
+    t =     5.36s         Wait for ro.coroanastelara.joc.watchkitapp to idle
+    t =     7.38s Wait for ro.coroanastelara.joc.watchkitapp to become Running Foreground
+    t =     7.38s Waiting 60.0s for "scena" Any to exist
+    t =     8.39s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =     8.39s         Checking existence of `"scena" Any`
+    t =     8.99s         Capturing element debug description
+    t =     9.40s     Checking `Expect predicate `existsNoRetry == 1` for object "scena" Any`
+    t =     9.40s         Checking existence of `"scena" Any`
+    t =    10.94s Find the "scena" Any
+    t =    12.00s Find the "scena" Any
+    t =    12.19s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    12.63s Added attachment named 'prima 1'
+    t =    12.64s Find the "scena" Any
+    t =    13.27s Scrolling digital crown with rotation 0.3 and velocity 1
+    t =    18.78s Find the "scena" Any
+    t =    18.94s Scrolling digital crown with rotation 0.3 and velocity 1
+    t =    24.43s Find the "scena" Any
+    t =    24.58s Scrolling digital crown with rotation -0.3 and velocity 1
+    t =    30.06s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    30.42s Added attachment named 'prima 2'
+    t =    30.42s Find the "scena" Any
+    t =    30.76s Scrolling digital crown with rotation -0.3 and velocity 1
+    t =    36.25s Find the "scena" Any
+    t =    36.39s Scrolling digital crown with rotation 0.3 and velocity 1
+    t =    41.89s Find the "scena" Any
+    t =    42.42s Scrolling digital crown with rotation 0.3 and velocity 1
+    t =    47.91s Find the "scena" Any
+    t =    48.02s Find the "scena" Any
+    t =    48.13s Find the "scena" Any
+    t =    48.26s Find the "scena" Any
+    t =    48.43s Find the "scena" Any
+    t =    48.60s Find the "scena" Any
+    t =    48.75s Find the "scena" Any
+    t =    48.88s Find the "scena" Any
+    t =    50.08s Find the "scena" Any
+    t =    53.36s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    53.65s Added attachment named 'prima 3 lectie'
+    t =    57.65s Find the Target Application 'ro.coroanastelara.joc.watchkitapp'
+    t =    57.89s Added attachment named 'prima 4 lectie'
+    t =    57.89s Tear Down
+Test Case '-[ProbaCeas.ProbaCeas testPrimaPornire]' passed (58.266 seconds).
+Test Suite 'ProbaCeas' passed at 2026-12-31 01:00:23.287.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.266 (58.276) seconds
+Test Suite 'ProbaCeas.xctest' passed at 2026-12-31 01:00:23.290.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.266 (58.282) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 01:00:23.291.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.266 (58.287) seconds
+2026-12-31 01:01:53.433 xcodebuild[4594:21080] [MT] IDETestOperationsObserverDebug: 574.822 elapsed -- Testing started completed.
+2026-12-31 01:01:53.433 xcodebuild[4594:21080] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 01:01:53.433 xcodebuild[4594:21080] [MT] IDETestOperationsObserverDebug: 574.823 sec, +574.822 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/joc-nava-ceas/joc-nava-ceas/build/proba.xcresult
+
+Failing tests:
+	ProbaCeas.testMeniuri()
+
+** TEST EXECUTE FAILED **
+
+Testing started
