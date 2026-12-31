@@ -47,3 +47,20 @@
 | Robotul pe toate cele 500 de niveluri, după ultimele schimbări | trecut: 0 niveluri în afara țintelor |
 | Economia pe 500 de niveluri, 3 stiluri de joc | trecută: cel mult 5,8% niveluri repetate; niciun stil nu câștigă mai repede decât jocul normal |
 | Etapa 5: testul de performanță pe cele mai grele patru lupte cu boss | scris; rezultatul de pe ceas lipsește: **60 FPS nedovedit** |
+
+## Lista „Gata înseamnă” (SPEC.md, secțiunea 15)
+
+| Cerința | Stare |
+|---|---|
+| Coroana controlează nava precis | testat în simulator; **pe ceas: de confirmat** |
+| O atingere declanșează ultimata, de fiecare dată | testat în simulator; **pe ceas: de confirmat** |
+| 500 de niveluri și 100 de boși, verificate de robot | da |
+| 12 nave, 8 arme, 10 ultimate, plus cele exclusive | da: 14 nave, 9 arme, 12 ultimate; sunetele sunt **neascultate** |
+| Endless: camera trofeului, 10 trofee, recompense păstrate | da în simulator; **după reînnoire: de confirmat pe ceas** |
+| Economia trece simulările; nimic cumpărat de două ori | da |
+| Lumina exploziilor cade pe navă, reflexiile se mișcă | da, văzut în SpriteKit |
+| Nimic retro, plat sau provizoriu la 416 × 496 | da, după notele din `DECISIONS.md`; părerea ta contează mai mult |
+| PASS la testul de performanță pe ceasul real | **lipsește: 60 FPS nedovedit** |
+| Reînnoirea păstrează progresul | **de confirmat pe ceas** |
+| „Efecte reduse”, cel mult 3 flash-uri mari pe secundă | da |
+| Documentele la zi | da |
