@@ -140,3 +140,4 @@ Proba de 30 de minute trecea, dar jurnalul ei arăta lupte cu boși de 4–5 min
 | `stelar-tool stiluri` și un test joacă pe bune fiecare stil, până la victorie | Formula singură ne-a spus că totul e bine când nu era |
 | Artefactele mari se verifică după descărcare și se iau din nou dacă sunt stricate | De două ori, arhiva cu aplicația a ajuns trunchiată pe mașina de test și ar fi putut opri publicarea |
 | Versiunea se creează doar pe un commit fără „[skip ci]” în titlu | GitHub ar sări peste publicare, fără niciun mesaj |
+| Scripturile așteaptă semnul „pornit” de la joc înainte să îl închidă | La publicarea v0.1.0, o mașină lentă a închis jocul în timp ce își pregătea efectele; sistemul l-a oprit forțat și proba de 30 de minute a picat fără să fi căzut ceva în joc |

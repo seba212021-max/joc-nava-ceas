@@ -106,6 +106,8 @@ import WatchKit
             let a = Arta(i); await a.pregateste(); boxa.pregateste(); guard !inchis else { return }
             arta = a; a.pastrata = nv; let s = Pictor(a); s.inainte = { [weak self] in self?.inainte($0) }; s.dupa = { [weak self] in self?.dupa() }; s.regie = regie(.vitrina); scena = s
             while !s.pregatita { try await Task.sleep(for: .milliseconds(30)); if inchis { return } }
+            // scripturile de test așteaptă semnul acesta înainte să închidă jocul: cât își pregătește efectele, nu poate răspunde
+            if demo != nil { try? Data().write(to: FileManager.default.temporaryDirectory.appendingPathComponent("pornit")) }
         } catch { if !inchis { ecran = .eroare("The game could not load its images. Reinstall it over the current one; your progress stays.") }; return }
         reglaje(); boxa.porneste(); if let d = demo { incepeDemo(d) } else if progres.coroanaStiuta { mergi(primit == nil ? .acasa : .primit) } else { exercitiu() }
     }

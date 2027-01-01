@@ -8,7 +8,10 @@ lim() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
 W=$(bash "$(dirname "$0")/simulator.sh") || exit 1
 lim 90 xcrun simctl boot "$W"; lim 420 xcrun simctl bootstatus "$W" -b >/dev/null; say "simulator pornit"
 lim 180 xcrun simctl install "$W" "$DD/Build/Products/Release-watchsimulator/WatchApp.app" || exit 1; say instalat
-lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null || lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null; sleep 12
+lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null || lim 240 xcrun simctl launch "$W" $ID -scena start >/dev/null
+# Prima pornire își pregătește efectele grafice; pe o mașină lentă durează. Închis înainte de a termina, jocul ar fi oprit forțat de sistem și ar părea o cădere.
+for k in $(seq 1 90); do P=$(lim 30 xcrun simctl get_app_container "$W" $ID data 2>/dev/null) && [ -f "$P/tmp/pornit" ] && break; sleep 2; done
+[ -f "${P:-}/tmp/pornit" ] && say "joc pregătit" || say "jocul nu a spus că este pregătit în 3 minute"; sleep 3
 BAD=0
 for s in $SCENE; do F="$OUT/$(tr ":@" "__" <<<"$s").png"
   ok=0

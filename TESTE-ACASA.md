@@ -9,6 +9,7 @@ Totul de mai jos este **netestat pe ceas**. Aici am avut doar simulatorul și un
 - [ ] După 7 zile: nu mai pornește, îl reînnoiești, progresul este la loc.
 
 ## Coroana (cel mai important)
+- [ ] De la atingerea pictogramei până la primul ecran: notează câte secunde trec la prima deschidere și la a doua. Peste 5 secunde îmi spui.
 - [ ] La prima pornire, exercițiul alege sensul natural: rotești spre lumină și nava merge acolo.
 - [ ] La sensibilitatea 3, **o jumătate de rotație** duce nava dintr-o margine în alta. Dacă este altfel, spune-mi cât rotești.
 - [ ] La margine, când schimbi sensul, nava pleacă imediat.
