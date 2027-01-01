@@ -17,7 +17,8 @@
 | Testul de haos (apăsări la întâmplare) | a trecut și cu lumea 1 întreagă: 1700 de pași în simulator, fără cădere, 39–51 MB |
 | Testele de interfață, inclusiv cumpărarea unei nave și a unei îmbunătățiri | trec în simulator; o rulare dinainte s-a blocat, cauza nu este aflată |
 | Jocul automat de 30 de minute, în simulator (`4f5b9df`, 21 de niveluri din toate lumile) | trecut: 1796 s, memorie 42 → 43 MB, maxim 48 MB, fără cădere, niciun desen sărit |
-| Versiunea v0.1.0 | toate verificările trec pe `4f5b9df`; se creează din pagina GitHub pe `54ec2fc` (același cod) |
+| Versiunea v0.1.0 | creată, dar fără fișiere: scriptul probei de 30 de minute închidea jocul prea devreme pe o mașină lentă |
+| Versiunea v0.1.1 | același joc, cu scriptul reparat; toate verificările trec pe codul din `0de3a95` (30 de minute: memorie 42 → 44 MB, maxim 67 MB); așteaptă să fie creată din pagina GitHub |
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |
