@@ -18,10 +18,11 @@ function Semnatura($cale) {
 function Verifica($cod, $versiune) {
     $lista = Invoke-RestMethod -UseBasicParsing -Headers $antet "$api/git/trees/${versiune}?recursive=1"
     if ($lista.truncated) { throw 'lista de fișiere de pe GitHub este incompletă' }
-    $F = @($lista.tree | Where-Object { $_.type -eq 'blob' }); $rele = @()
-    foreach ($f in $F) { $c = Join-Path $cod ($f.path -replace '/', '\'); if (-not (Test-Path -LiteralPath $c) -or (Semnatura $c) -ne $f.sha) { $rele += $f.path } }
-    if ($rele.Count) { $rele | Select-Object -First 10 | ForEach-Object { Write-Host "       $_" }; throw "$($rele.Count) din $($F.Count) fișiere lipsesc sau sunt diferite de original" }
-    Ok "Toate cele $($F.Count) fișiere sunt identice cu originalul."
+    $lipsa = @(); $toate = @($lista.tree | Where-Object { $_.type -eq 'blob' })   # PowerShell nu deosebește literele mari de mici: numele trebuie să fie clar diferite
+    if ($toate.Count -lt 100) { throw "lista de fișiere are doar $($toate.Count) intrări" }
+    foreach ($una in $toate) { $cale = Join-Path $cod ($una.path -replace '/', '\'); if (-not (Test-Path -LiteralPath $cale) -or (Semnatura $cale) -ne $una.sha) { $lipsa += $una.path } }
+    if ($lipsa.Count) { $lipsa | Select-Object -First 10 | ForEach-Object { Write-Host "       $_" }; throw "$($lipsa.Count) din $($toate.Count) fișiere lipsesc sau sunt diferite de original" }
+    Ok "Toate cele $($toate.Count) fișiere sunt identice cu originalul."
 }
 try {
     Write-Host ''; Write-Host '  COROANA STELARA - tot jocul pe PC' -ForegroundColor DarkYellow

@@ -137,6 +137,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/descarca
         with: { name: ipa, path: ipa, verifica: sha256sum -c CoroanaStelara.ipa.sha256 }
+      - name: Tot jocul într-un folder gol, fără nimic altceva
+        shell: powershell
+        env: { STELAR_TOKEN: '${{ github.token }}' }
+        run: |
+          $env:STELAR_TEST = '1'; $env:STELAR_COMMIT = $env:GITHUB_SHA; $env:STELAR_IPA_LOCAL = "$PWD\ipa"; $T = Join-Path $env:RUNNER_TEMP ('Jocurile mele ' + [char]0x103 + [char]0x219); $env:STELAR_TINTA = $T
+          $x = cmd /c instalare\PUNE-PE-PC.bat | Out-String; $x; if ($LASTEXITCODE -ne 0) { throw "Copierea a iesit cu $LASTEXITCODE" }
+          $N = (git ls-files | Measure-Object).Count; if ($x -notmatch "cele $N ") { throw "Nu a verificat toate cele $N fisiere" }
+          foreach ($f in 'Cod\project.yml', 'Cod\SPEC.md', 'Joc\CoroanaStelara.ipa', 'Joc\REINNOIESTE.bat', 'Joc\reinnoieste.ps1', 'versiune.txt') { if (-not (Test-Path (Join-Path $T $f))) { throw "Lipseste $f" } }
+          cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -ne 0) { throw 'A doua pornire trebuia doar sa verifice' }
+          # un fisier schimbat trebuie gasit, iar un folder ocupat trebuie refuzat si lasat neatins
+          Add-Content (Join-Path $T 'Cod\README.md') 'x'; cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -eq 0) { throw 'Nu a gasit fisierul schimbat' }
+          $O = Join-Path $env:RUNNER_TEMP 'ocupat'; New-Item -ItemType Directory $O | Out-Null; Set-Content (Join-Path $O 'al meu.txt') 'important'; $env:STELAR_TINTA = $O
+          cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -eq 0) { throw 'A scris intr-un folder ocupat' }; if (@(Get-ChildItem $O).Count -ne 1 -or (Get-Content (Join-Path $O 'al meu.txt')) -ne 'important') { throw 'A atins folderul ocupat' }
+          # singur, fara scriptul de langa el, ca atunci cand este descarcat; aici STELAR_TINTA ramane folderul ocupat, deci trebuie sa refuze
+          $B = Join-Path $env:RUNNER_TEMP 'bat'; New-Item -ItemType Directory $B | Out-Null; Copy-Item instalare\PUNE-PE-PC.bat $B; $x = cmd /c "$B\PUNE-PE-PC.bat" | Out-String; $x; if ($x -notmatch 'nu este gol') { throw 'Pornit singur, nu a gasit scriptul' }
+          exit 0
       - name: Scriptul de reînnoire, fără telefon
         shell: powershell
         run: |
@@ -152,21 +168,6 @@ jobs:
           Set-Content ipa\CoroanaStelara.ipa 'gresit'
           powershell -NoProfile -ExecutionPolicy Bypass -File instalare\reinnoieste.ps1
           if ((Get-FileHash "$env:STELAR_FOLDER\CoroanaStelara.ipa").Hash -ne $bun) { throw 'A inlocuit copia buna cu un fisier stricat' }
-          exit 0
-      - name: Tot jocul într-un folder gol, fără nimic altceva
-        shell: powershell
-        env: { STELAR_TOKEN: '${{ github.token }}' }
-        run: |
-          $env:STELAR_TEST = '1'; $env:STELAR_COMMIT = $env:GITHUB_SHA; $env:STELAR_IPA_LOCAL = "$PWD\ipa"; $T = Join-Path $env:RUNNER_TEMP ('Jocurile mele ' + [char]0x103 + [char]0x219); $env:STELAR_TINTA = $T
-          cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -ne 0) { throw "Copierea a iesit cu $LASTEXITCODE" }
-          foreach ($f in 'Cod\project.yml', 'Cod\SPEC.md', 'Joc\CoroanaStelara.ipa', 'Joc\REINNOIESTE.bat', 'Joc\reinnoieste.ps1', 'versiune.txt') { if (-not (Test-Path (Join-Path $T $f))) { throw "Lipseste $f" } }
-          cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -ne 0) { throw 'A doua pornire trebuia doar sa verifice' }
-          # un fisier schimbat trebuie gasit, iar un folder ocupat trebuie refuzat si lasat neatins
-          Add-Content (Join-Path $T 'Cod\README.md') 'x'; cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -eq 0) { throw 'Nu a gasit fisierul schimbat' }
-          $O = Join-Path $env:RUNNER_TEMP 'ocupat'; New-Item -ItemType Directory $O | Out-Null; Set-Content (Join-Path $O 'al meu.txt') 'important'; $env:STELAR_TINTA = $O
-          cmd /c instalare\PUNE-PE-PC.bat; if ($LASTEXITCODE -eq 0) { throw 'A scris intr-un folder ocupat' }; if (@(Get-ChildItem $O).Count -ne 1 -or (Get-Content (Join-Path $O 'al meu.txt')) -ne 'important') { throw 'A atins folderul ocupat' }
-          # singur, fara scriptul de langa el, ca atunci cand este descarcat; aici STELAR_TINTA ramane folderul ocupat, deci trebuie sa refuze
-          $B = Join-Path $env:RUNNER_TEMP 'bat'; New-Item -ItemType Directory $B | Out-Null; Copy-Item instalare\PUNE-PE-PC.bat $B; $x = cmd /c "$B\PUNE-PE-PC.bat" | Out-String; $x; if ($x -notmatch 'nu este gol') { throw 'Pornit singur, nu a gasit scriptul' }
           exit 0
   publicare:
     if: github.ref_type == 'tag'
