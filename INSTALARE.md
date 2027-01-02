@@ -44,6 +44,12 @@ Scriptul face singur descărcarea, verificarea sumei, pregătirea WatchBridge ș
 
 Ideal o faci în ziua a 6-a. Dacă ai uitat și jocul nu mai pornește, reînnoiește la fel: progresul este tot acolo.
 
+## Tot jocul într-un folder de pe PC
+
+`PUNE-PE-PC.bat` pune codul complet în `Cod` și fișierul de instalare în `Joc`, într-un folder gol pe care îl alegi tu. Verifică apoi fiecare fișier. Dacă folderul nu este gol, se oprește și nu atinge nimic. Pornit din nou pe același folder, doar verifică.
+
+Jocul este făcut pentru Apple Watch, deci nu pornește pe PC.
+
 ## Pe Mac
 
 Ai nevoie de Xcode, cu Apple ID-ul adăugat în **Settings > Accounts**. Descarcă `reinnoieste.command`, apoi în Terminal: `chmod +x reinnoieste.command` și `./reinnoieste.command`. Scriptul compilează, semnează și instalează pe iPhone și pe ceas.
