@@ -1,1 +1,1 @@
-lupta/9 pauza/0 pauza/0 pauza/3 pauza/5 revenire/2 revenire/0 revenire/8 pauza/7 lupta/2 lupta/0 lupta/2
+niveluri/5 niveluri/5 niveluri/6 niveluri/9 acasa/3 acasa/1 acasa/5 lupta/4 lupta/5 lupta/9 pauza/4 pauza/4
