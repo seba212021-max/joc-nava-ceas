@@ -18,9 +18,9 @@
 | Testele de interfață, inclusiv cumpărarea unei nave și a unei îmbunătățiri | trec în simulator; o rulare dinainte s-a blocat, cauza nu este aflată |
 | Lupte cu comenzi la întâmplare (`stelar-tool rezistenta`): 3.000 de lupte, 40 de ore de joc, toate navele, armele și ultimatele | trecut după o reparație: în 13 lupte unele lumini nu încăpeau în rezervă și nu se desenau o clipă. Nicio cădere, niciun blocaj |
 | Magazin și salvare, 18.000 de apăsări la întâmplare | trecut: banii ies mereu la socoteală, o scriere întreruptă se recuperează |
-| Jocul automat de 30 de minute, în simulator (`4f5b9df`, 21 de niveluri din toate lumile) | trecut: 1796 s, memorie 42 → 43 MB, maxim 48 MB, fără cădere, niciun desen sărit |
+| Jocul automat de 30 de minute, în simulator (`2d9cae5`, codul final) | trecut: 1786 s, memorie 42 → 44 MB, maxim 48 MB, fără cădere |
 | Versiunea v0.1.0 | creată, dar fără fișiere: scriptul probei de 30 de minute închidea jocul prea devreme pe o mașină lentă |
-| Versiunea v0.1.1 | așteaptă să fie creată din pagina GitHub, după ce trec toate verificările pe codul final |
+| Versiunea v0.1.1 | toate verificările au trecut pe `2d9cae5`; așteaptă să fie creată din pagina GitHub, pe acest commit |
 | Etapa 3, lumea 1: 100 de niveluri, 20 de boși (4 familii × 4 evoluții și 4 majori), 4 zone, 4 inamici noi | gata; robotul termină fiecare nivel cu echipamentul potrivit; 90 de teste trec pe Linux |
 | Fiecare atac de boss lasă un drum prin care navei îi ajunge o viteză obișnuită a mâinii | dovedit de test, pe toate fazele; cel mai îngust: 23 de locuri vecine, la distanță de 1 punct |
 | Harta nivelurilor pentru 100 de niveluri, paginile boșilor încărcate în timpul luptei | se compilează pe Mac; harta văzută în simulator |
