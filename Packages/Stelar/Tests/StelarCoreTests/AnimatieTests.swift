@@ -49,16 +49,16 @@ private let scene = ["viraj", "ultimata:1:nova", "ultimata:1:singularitate", "ul
         let d = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources"), t = try! String(contentsOf: d.appendingPathComponent("StelarRegie/Regie.swift"), encoding: .utf8)
         var n = 0; for l in t.components(separatedBy: "suna(").dropFirst() { let a = l.prefix { $0 != "," }; for q in a.components(separatedBy: "\"").enumerated() where q.offset % 2 == 1 && q.element != "lance" { n += 1; #expect(FileManager.default.fileExists(atPath: d.appendingPathComponent("StelarJoc/Resources/Sunete/\(q.element).wav").path), "\(q.element)") } }; #expect(n > 25)
     }
-    /// Mărimile grupurilor de noduri din Pictor.swift: dacă o luptă ar cere mai multe, ceva n-ar mai fi desenat.
+    /// Câte noduri pregătește Pictor.swift (`Mat.rezerva`): dacă o luptă ar cere mai multe, ceva n-ar mai fi desenat.
     @Test(arguments: [1, 2, 3, 4, 5, 13, 19, 24, 40, 50, 69, 80, 88, 90, 95, 97, 99, 100, 112, 132, 134, 154, 170, 195, 197, 200, 204, 219, 224, 245, 250, 264, 275, 294, 299, 300, 304, 319, 324, 340, 345, 350, 360, 375, 390, 394, 399, 400, 409, 419, 420, 424, 425, 434, 445, 450, 460, 469, 470, 475, 484, 490, 495, 499, 500]) func nodurileAjung(_ n: Int) throws {
-        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
-        for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
+        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8), m = Dictionary(uniqueKeysWithValues: Mat.allCases.map { ($0, $0.rezerva) })
+        #expect(t.contains("Mat.allCases.map { ($0, $0.rezerva) }"), "Pictor.swift nu mai pregătește cât spune Mat.rezerva")
         for u in ["nova", "singularitate"] { for (f, z) in [("incepator", 3), ("bun", 8), ("bun", 1)] { ruleaza("joc:\(n):\(u):\(f):\(z)", 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } } } }
     }
     /// Aceeași verificare cu toate răsplățile purtate deodată: Coasa, Eclipsa Totală, Pip, cristalizarea și cele două nave, în Carieră, în Endless și în Hangar.
     @Test(arguments: ["joc:95:totala:bun:1:coasa/infinitul/4/cpta", "joc:300:totala:bun:2:coasa/fantoma/4/cpta", "joc:470:totala:mediu:1:coasa/infinitul/4/cpta", "joc:499:totala:bun:3:coasa/infinitul/4/cpta", "endless:9:totala:bun:3/infinitul/4/cpta", "endless:14:totala:mediu:5/fantoma/4/cpta", "hangar/infinitul/3/cpta", "hangar/fantoma/3/c", "trofeu/trofeu_coroana", "trofeu/trofeu_safir"]) func nodurileAjungCuRasplati(_ n: String) throws {
-        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8); var m: [Mat: Int] = [:]
-        for k in Mat.allCases { let a = try #require(t.range(of: "(.\(k), ")), b = try #require(t[a.upperBound...].firstIndex(of: ")")); m[k] = Int(t[a.upperBound..<b]) }
+        let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StelarJoc/Pictor.swift"), t = try String(contentsOf: u, encoding: .utf8), m = Dictionary(uniqueKeysWithValues: Mat.allCases.map { ($0, $0.rezerva) })
+        #expect(t.contains("Mat.allCases.map { ($0, $0.rezerva) }"), "Pictor.swift nu mai pregătește cât spune Mat.rezerva")
         ruleaza(n, 4200) { k, r in var c: [Mat: Int] = [:]; for d in r.desene { c[d.mat, default: 0] += 1 }; for (q, v) in c where v > m[q]! { Issue.record("\(q): \(v) din \(m[q]!) la cadrul \(k)") } }
     }
     /// În pauză lupta stă, dar nava ascultă de coroană; la reluare nimic nu sare.

@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path Packages/Stelar -c release -Xswiftc -enable-testing --parallel
+      - run: swift run --package-path Packages/Stelar -c release stelar-tool rezistenta Packages/Stelar/Sources/StelarJoc/Resources/Arta/atlas.json 1000
   arta:
     runs-on: ubuntu-latest
     steps:

@@ -8,6 +8,8 @@ public enum Mat: UInt8, CaseIterable, Sendable {
     case nava, inamici, sef       // metal luminat (corp.fsh)
     case fx, lumina               // efecte: amestec normal și strat aditiv
     case inel, scut, raza, gaura, ceata  // forme calculate în shader
+    /// Câte noduri pregătește scena pentru fiecare fel. Ce trece peste nu se desenează; `stelar-tool rezistenta` verifică să nu se ajungă aici.
+    public var rezerva: Int { switch self { case .nava: 8; case .inamici: 96; case .sef: 12; case .fx: 88; case .lumina: 224; case .inel: 1; case .scut: 24; case .raza: 8; case .gaura: 1; case .ceata: 6 } }
     /// Se decupează dintr-o pagină (celelalte sunt calculate); `metal` = luminat.
     public var dinPagina: Bool { rawValue < 5 }
     public var metal: Bool { rawValue < 3 }

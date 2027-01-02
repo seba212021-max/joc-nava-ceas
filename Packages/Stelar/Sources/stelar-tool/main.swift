@@ -87,5 +87,29 @@ case "stiluri":
         print("   pe lumi:", (0..<5).map { l in String(format: "%.1f%%", repetat(T[(l * 100)..<(l * 100 + 100)].flatMap { $0 })) }.joined(separator: " ")); if repetat(tot) > 15 || !blocate.isEmpty { bine = false }
     }
     print(bine ? "TRECUT" : "PICAT"); if !bine { exit(1) }
+case "rezistenta":
+    // stelar-tool rezistenta <atlas.json> [partide]: lupte cu comenzi la întâmplare, toate navele, armele și ultimatele, cadre lungi și scurte. Nimic nu are voie să iasă din limite, să se blocheze sau să depășească nodurile pregătite (`Mat.rezerva`)
+    let c = Catalog.comun, cale = a[1], cate = a.count > 2 ? Int(a[2])! : 1500, limite = Mat.allCases.map(\.rezerva)
+    nonisolated(unsafe) var tabele: [String: Tabel] = [:], pagini: [String: PaginaSef] = [:]; for n in c.nave { tabele[n.id] = tabelul(cale, n.id) }; let dosar = URL(fileURLWithPath: cale).deletingLastPathComponent().path; for g in try! FileManager.default.contentsOfDirectory(atPath: dosar) where g.hasPrefix("sef_") && g.hasSuffix(".json") { let n = String(g.dropFirst(4).dropLast(5)); pagini[n] = pagina(cale, n) }
+    let lock = NSLock(); nonisolated(unsafe) var rau: [String: (Int, String)] = [:], stat = [String: Int](), varf = [Int](repeating: 0, count: 10), durata = 0.0
+    DispatchQueue.concurrentPerform(iterations: cate) { i in
+        var z = Zar(UInt64(i) &* 7919 &+ 5), e = Echipare(nava: c.nave[z.below(c.nave.count)].id, arma: Arma.allCases[z.below(Arma.allCases.count)].rawValue, ultimata: Ult.allCases[z.below(Ult.allCases.count)].rawValue, damage: z.below(21), atac: z.below(21), viata: z.below(21), treaptaUltimatei: z.below(6))
+        e.armaTreapta = z.below(11); e.magnet = z.below(21); e.ajutor = z.below(4) == 0; e.extra = c.extra.map(\.id).filter { _ in z.below(3) == 0 }; let endless = i % 5 == 4, nivel = endless ? 1 + z.below(500) : i % 500 + 1, fel = z.below(4), nume = "\(endless ? "endless" : "nivel") \(nivel) \(e.nava) \(e.arma) \(e.ultimata) comenzi \(fel)"
+        var l = endless ? Lupta(runda: { var r = Runda(samanta: UInt64(i), echipare: e, nivel: nivel); r.sector = z.below(12); return r }()) : Lupta(nivel: nivel, echipare: e, seed: UInt64(i)); if fel == 3 { l.nava.viata = 1 }
+        let r = Regie(tabele[e.nava]!, l); r.efecteReduse = z.below(5) == 0; r.calitate = z.below(3); var robot = Robot(.bun, seed: UInt64(i)), V = [Int](repeating: 0, count: 10), probleme: Set<String> = [], k = 0, dir = 0.0
+        while !r.plecat, k < 60 * 700 {
+            k += 1; let l = r.lupta; if fel == 1 || fel == 3 && k % 600 < 400 { let q = robot.pas(l); r.muta(q.dx); if q.atinge { r.atinge() } } else if fel == 0 { if z.below(20) == 0 { dir = z.range(-12, 12) }; r.muta(dir); if z.below(40) == 0 { r.atinge() } } else if fel == 2 { r.muta(z.below(50) == 0 ? z.range(-1e4, 1e4) : 0); r.atinge() }
+            if l.faza == .alegere, z.below(30) == 0 { r.alege(z.below(4) - (z.below(20) == 0 ? 1 : 0)) }; if z.below(900) == 0 { r.stai.toggle() } else if r.stai, z.below(60) == 0 { r.stai = false }
+            r.cadru(z.below(200) == 0 ? z.range(0, 3) : z.below(300) == 0 ? 0 : 1.0 / 60); if let g = r.sefCerut, r.sef?.nume != g { r.sef = pagini[g] }
+            let n = r.lupta; if !(n.nava.x >= 0 && n.nava.x <= 208) { probleme.insert("nava in afara ecranului") }; if n.nava.viata < 0 || n.nava.viata > n.nava.viataMax { probleme.insert("viata \(n.nava.viata) din \(n.nava.viataMax)") }; if n.monede < 0 || n.scor < 0 { probleme.insert("monede sau scor negativ") }; if !n.timp.isFinite || !n.ultimata.incarcare.isFinite { probleme.insert("timp NaN") }
+            for q in n.inamici where !q.p.x.isFinite || !q.p.y.isFinite || !q.viata.isFinite { probleme.insert("inamic NaN") }; for q in n.gloante where q.viu && (!q.p.x.isFinite || !q.p.y.isFinite) { probleme.insert("glont NaN") }; if let b = n.boss, !b.viata.isFinite || !b.p.x.isFinite { probleme.insert("boss NaN") }
+            var C = [Int](repeating: 0, count: 10); for d in r.desene { C[Int(d.mat.rawValue)] += 1; if !(d.x.isFinite && d.y.isFinite && d.sx.isFinite && d.sy.isFinite && d.rot.isFinite && d.c.x.isFinite && d.c.w.isFinite && d.p.x.isFinite && d.q.x.isFinite) { probleme.insert("desen NaN in \(d.mat)") } }
+            for m in 0..<10 { V[m] = max(V[m], C[m]); if C[m] > limite[m] { probleme.insert("prea multe noduri: \(Mat(rawValue: UInt8(m))!)") } }
+        }
+        if k >= 60 * 700, !endless { probleme.insert(fel == 1 ? "nu se termina (robot)" : "nu se termina (comenzi la intamplare)") }
+        lock.lock(); for m in 0..<10 { varf[m] = max(varf[m], V[m]) }; durata += r.lupta.timp; stat["\(r.lupta.faza)", default: 0] += 1; for p in probleme { rau[p] = ((rau[p]?.0 ?? 0) + 1, rau[p]?.1 ?? nume) }; lock.unlock()
+    }
+    print("\(cate) lupte, \(Int(durata / 3600)) ore de joc", stat, "varf", zip(Mat.allCases, varf).map { "\($0) \($1)" }.joined(separator: " ")); for (p, q) in rau.sorted(by: { $0.key < $1.key }) { print("PROBLEMA", p, "de \(q.0) ori; prima:", q.1) }
+    print(rau.isEmpty ? "TRECUT" : "PICAT"); if !rau.isEmpty { exit(1) }
 default: print("comenzi: robot [partide]")
 }
